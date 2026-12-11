@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v2.5</title>
+  <title>SETARC v2.6</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -3882,7 +3882,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.6';
 const APP_BUILD_DATE = '2026.12.11';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -3918,7 +3918,7 @@ function openLegalDocumentSheet(kind) {
         <div class="card" style="background:var(--surface-2);padding:13px 14px;font-size:12.5px;line-height:1.65;color:var(--ink-2);">
           <div><b style="color:var(--ink);">1. 일반 피트니스 참고 목적 (비의료 고지)</b><br/>본 앱에서 제공하는 운동 루틴, 중량·RIR 추천, 체성분 연동 가이드, 수분·단백질 및 유산소 제안은 <b>일반 피트니스 참고용이며 의학적 진단·치료·처방을 대체하지 않습니다.</b></div>
           <div style="margin-top:8px;"><b style="color:var(--ink);">2. 안전 및 책임</b><br/>관절 통증, 어지러움, 심혈관·근골격계 기저질환이 있는 경우 운동을 중단하고 전문 의료진과 상담하세요. 모든 운동 수행의 최종 중량·강도 선택은 사용자 본인의 책임하에 안전하게 진행해야 합니다.</div>
-          <div style="margin-top:8px;"><b style="color:var(--ink);">3. 완전 무료 제공</b><br/>SETARC v2.5는 광고 및 인앱결제 없이 모든 기능을 무료로 제공합니다.</div>
+          <div style="margin-top:8px;"><b style="color:var(--ink);">3. 완전 무료 제공</b><br/>SETARC v2.6은 광고 및 인앱결제 없이 모든 기능을 무료로 제공합니다.</div>
           <div style="margin-top:8px;"><b style="color:var(--ink);">4. 데이터 백업</b><br/>모든 기록은 기기 내부에만 저장되므로 기기 변경·초기화 전 설정의 JSON 백업 기능을 이용해 직접 보관해 주세요.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
@@ -5013,7 +5013,7 @@ function getExerciseScienceMeta(exName) {
 
 
 /* =========================================================================
-   SETARC v2.5 PREMIUM EXERCISE ART — 65 static illustrations (WebP · data URI)
+   SETARC v2.6 PREMIUM EXERCISE ART — 65 static illustrations (WebP · data URI)
    Navy / blue / gray vector style · full body + equipment · no stick figures
    ========================================================================= */
 const EX_ART_MAP = {
@@ -5232,7 +5232,7 @@ function getExerciseArtPath(exName) {
   return k ? EX_ART_MAP[k] : '';
 }
 /* =========================================================================
-   SETARC v2.5 EXERCISE ART RENDERER
+   SETARC v2.6 EXERCISE ART RENDERER
    Static premium illustration when available; otherwise a clean
    navy/blue equipment icon. The old stick-figure SVG engine was removed.
    ========================================================================= */
@@ -8754,7 +8754,358 @@ function previewRoutine(rtId) {
   ].filter(Boolean).join(' · ');
   loadSessionDraft(rt.name, exs, todayISO(), draftMemo, rt.id);
 }
+/* =========================================================================
+   SETARC v2.6 ✨ RECOMMENDED WORKOUT ENGINE
+   입력 데이터 (모두 앱 내 실제 기록):
+   ① 최근 48~72시간 운동 기록의 부위별 피로·회복 (calcMuscleRecoveryMap)
+   ② 직전 수행 루틴 + 루틴 dayTag 기준 다음 예정 루틴과의 간격
+   ③ 최신 체성분(골격근량·체지방률) + 이번 주 부위별 세트 vs MUSCLE_GUIDE
+   ========================================================================= */
+const REC_THEME_DEFS = [
+  { key: 'back',     label: '등 · 이두',        short: '등·이두',   core: ['광배', '승모'],       extra: ['이두'],               weight: 1.06 },
+  { key: 'legs',     label: '하체 · 둔근',      short: '하체·둔근', core: ['대퇴사두', '엉덩이'], extra: ['햄스트링'],           weight: 1.02 },
+  { key: 'chest',    label: '가슴 · 삼두',      short: '가슴·삼두', core: ['가슴'],              extra: ['삼두'],               weight: 1.00 },
+  { key: 'shoulder', label: '어깨 · 후면 삼각', short: '어깨',      core: ['어깨', '승모'],       extra: ['삼두'],               weight: 0.94 },
+  { key: 'ham',      label: '햄스트링 · 둔근',  short: '햄·둔근',   core: ['햄스트링', '엉덩이'], extra: ['대퇴사두'],           weight: 0.90 },
+  { key: 'core',     label: '코어 · 복근',      short: '코어',      core: ['복근', '척추기립근'], extra: [],                     weight: 0.70 }
+];
+
+const REC_MUSCLE_WEIGHT = {
+  '가슴': 1.0, '광배': 1.0, '대퇴사두': 1.0,
+  '햄스트링': 0.9, '엉덩이': 0.9, '어깨': 0.85,
+  '승모': 0.7, '이두': 0.65, '삼두': 0.65,
+  '복근': 0.6, '척추기립근': 0.55, '전완': 0.4, '종아리': 0.4
+};
+
+const REC_BIG_EX_RE = /(벤치 프레스|스쿼트|데드리프트|레그 프레스|랫 풀다운|풀업|티바 로우|바벨 로우|케이블 로우|로우 머신|숄더 프레스|오버헤드 프레스|힙 쓰러스트|딥스|런지|풀오버|켈소 슈러그|레그 익스텐션|풀 다운)/;
+const REC_ISO_RE = /(레터럴 레이즈|플라이|익스텐션|컬|푸쉬다운|킥백|리스트 컬|크런치|레그 컬|카프 레이즈|프론트 레이즈|레그 레이즈)/;
+
+function recClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function recAvg(a) { return a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0; }
+function recRound1(v) { return Math.round(v * 10) / 10; }
+function recWeight(m) { return REC_MUSCLE_WEIGHT[m] || 0.6; }
+
+function recRoutineMuscles(rt) {
+  const sets = calcMuscleSets([{ exercises: (rt && rt.exercises) || [] }], false);
+  return Object.keys(sets).filter(m => sets[m] > 0);
+}
+
+/* 루틴 dayTag(월·수·목·금 등)를 읽어 오늘 포함 7일 내 예정 루틴을 순서대로 */
+function recUpcomingRoutines() {
+  const today = todayISO();
+  const doneToday = new Set((state.workouts || []).filter(w => w.date === today).map(w => w.title));
+  const list = [];
+  for (let d = 0; d <= 7; d++) {
+    const iso = shiftDateISO(d), tag = getDayKor(iso);
+    (state.routines || []).forEach(rt => {
+      const dt = String(rt.dayTag || '');
+      if (!dt || dt.indexOf(tag) < 0) return;
+      if (d === 0 && doneToday.has(rt.name)) return;
+      if (list.some(x => x.rt.id === rt.id && x.d === d)) return;
+      list.push({ rt, d, iso, tag, muscles: recRoutineMuscles(rt) });
+    });
+  }
+  list.sort((a, b) => a.d - b.d);
+  return list;
+}
+
+function recMuscleDeficit(m, weekSets) {
+  const g = MUSCLE_GUIDE[m] || { mev: 6, mav: [8, 20], mrv: 22 };
+  const cur = weekSets[m] || 0;
+  const target = g.mav[0];
+  return { cur, target, need: Math.max(0, Math.ceil(target - cur)), ratio: recClamp((target - cur) / Math.max(1, target), 0, 1.15) };
+}
+
+function recInbodyBias(theme, ctx) {
+  const ib = state.inbody || {};
+  const gender = ib.gender === 'F' ? 'F' : 'M';
+  const highCut = gender === 'F' ? 30 : 22;
+  let pts = 0;
+  if (ctx.bfp !== null) {
+    if (ctx.bfp >= highCut + 4) {
+      if (theme.key === 'core') pts += 7;
+      if (theme.key === 'legs' || theme.key === 'back') pts += 3;
+    } else if (ctx.bfp < highCut - 6) {
+      if (theme.key === 'chest' || theme.key === 'back' || theme.key === 'legs') pts += 4;
+    }
+  }
+  if (ctx.goal && ctx.goal.effective === 'fatloss' && theme.key === 'core') pts += 3;
+  if (ctx.smmTrend !== null && ctx.smmTrend > 0.15 && (theme.key === 'legs' || theme.key === 'back' || theme.key === 'chest')) pts += 2;
+  return pts;
+}
+
+function recScoreExercise(name, ctx) {
+  const info = getMuscleInfo(name) || {};
+  const tier = ({ S: 5, A: 3.6, B: 2.2, C: 1.2 })[getExerciseTier(name)] || 2;
+  let s = tier + (EX_EFFECTIVENESS_SCORE[name] || 13) / 12;
+  if (getExerciseArtName(name)) s += 1.4;
+  const meta = ctx.meta || {};
+  const hours = Math.min.apply(null, (info.primary || []).map(m => {
+    const v = meta[m] && meta[m].lastHoursAgo;
+    return (v === null || v === undefined) ? 999 : v;
+  }).concat([999]));
+  if (hours < 48) s -= 3.5; else if (hours < 72) s -= 1.2; else if (hours > 96) s += 0.6;
+  if (!ctx.recentNames.has(name)) s += 0.8;
+  if (REC_BIG_EX_RE.test(name)) s += 1.0;
+  return s;
+}
+
+function recExerciseBlocked(name, ctx) {
+  const info = getMuscleInfo(name) || {};
+  return (info.primary || []).some(m => {
+    const f = ctx.fatigue[m] || 0;
+    const h = (ctx.meta[m] && ctx.meta[m].lastHoursAgo !== null && ctx.meta[m].lastHoursAgo !== undefined) ? ctx.meta[m].lastHoursAgo : 999;
+    return f >= 62 || (h < 24 && f >= 32);
+  });
+}
+
+/* 한 부위 테마에서 패턴·기구가 겹치지 않게 종목을 고르고, 부족하면 중복 허용으로 채움 */
+function recPickForTheme(theme, ctx, maxCount) {
+  const pool = Object.keys(EXERCISE_DB).filter(n => !HIDDEN_DUPLICATE_EX.has(n));
+  const infoOf = n => getMuscleInfo(n) || {};
+  const isCore = n => (infoOf(n).primary || []).some(m => theme.core.indexOf(m) >= 0);
+  const isExtra = n => (infoOf(n).primary || []).some(m => theme.extra.indexOf(m) >= 0);
+  const rank = list => list.map(n => ({ n, s: recScoreExercise(n, ctx) })).sort((a, b) => b.s - a.s);
+  const coreAll = rank(pool.filter(isCore));
+  const extraAll = rank(pool.filter(n => !isCore(n) && isExtra(n)));
+  const core = coreAll.filter(x => !recExerciseBlocked(x.n, ctx));
+  const extra = extraAll.filter(x => !recExerciseBlocked(x.n, ctx));
+
+  const picked = [], patterns = new Set(), equips = new Set();
+  const choose = (list, tag, opts) => {
+    const o = opts || {};
+    const cand = list.filter(x => !picked.some(p => p.name === x.n)).filter(x => {
+      const pat = getExercisePattern(x.n);
+      if (!o.allowSamePattern && pat && patterns.has(pat)) return false;
+      const big = REC_BIG_EX_RE.test(x.n), iso = REC_ISO_RE.test(x.n);
+      if (o.big === true && !big) return false;
+      if (o.big === false && big) return false;
+      if (o.iso === true && !iso) return false;
+      if (o.iso === false && iso) return false;
+      return true;
+    });
+    if (!cand.length) return false;
+    const fresh = o.equipNew === false ? [] : cand.filter(x => !equips.has(getExerciseEquipType(x.n)));
+    const pick = (fresh.length ? fresh : cand)[0];
+    picked.push({ name: pick.n, tag });
+    const pat = getExercisePattern(pick.n);
+    if (pat) patterns.add(pat);
+    equips.add(getExerciseEquipType(pick.n));
+    return true;
+  };
+  // ① 대표 복합 ② 다른 패턴의 복합/머신 ③ 같은 부위 머신·케이블 ④ 보조 부위 고립 ⑤ 보조 부위 ⑥ 고립 마무리
+  choose(core, '주력', { big: true });
+  choose(core, '주력', { iso: false });
+  choose(core, '보강', {});
+  choose(extra, '보강', { iso: true });
+  choose(extra, '보강', {});
+  choose(core, '마무리', { iso: true });
+
+  let guard = 0;
+  while (picked.length < maxCount && guard < coreAll.length + extraAll.length + 4) {
+    guard++;
+    const list = coreAll.concat(extraAll).sort((a, b) => b.s - a.s);
+    if (!list.some(x => choose([x], '마무리', {}))) break;
+  }
+  guard = 0;
+  while (picked.length < maxCount && guard < coreAll.length + extraAll.length + 4) {
+    guard++;
+    const list = coreAll.concat(extraAll).sort((a, b) => b.s - a.s);
+    if (!list.some(x => choose([x], '마무리', { allowSamePattern: true, equipNew: false }))) break;
+  }
+  return picked;
+}
+
+/* 메인 테마를 마친 뒤 부족한 작은 부위 1종목 (고립 위주) */
+function recPickAccessory(muscles, ctx) {
+  if (!muscles || !muscles.length) return null;
+  const pool = Object.keys(EXERCISE_DB).filter(n => !HIDDEN_DUPLICATE_EX.has(n) && !recExerciseBlocked(n, ctx));
+  const cand = pool.filter(n => ((getMuscleInfo(n) || {}).primary || []).some(m => muscles.indexOf(m) >= 0));
+  if (!cand.length) return null;
+  cand.sort((a, b) => recScoreExercise(b, ctx) - recScoreExercise(a, ctx));
+  const iso = cand.filter(n => REC_ISO_RE.test(n));
+  return { name: iso[0] || cand[0] };
+}
+
+function recBuildItem(name, theme, ctx, tag, isFirst) {
+  const info = getMuscleInfo(name) || {};
+  const big = REC_BIG_EX_RE.test(name);
+  const defs = theme.core.map(m => recMuscleDeficit(m, ctx.weekSets).ratio);
+  const def = recAvg(defs);
+  let sets = big ? 4 : 3;
+  if (isFirst && big && def >= 0.6) sets = 5;
+  if (def <= 0.12) sets -= 1;
+  sets = recClamp(sets, 2, 5);
+  const reps = big ? 8 : (REC_ISO_RE.test(name) ? 12 : 10);
+  const rec = (typeof getRirRecommendation === 'function') ? getRirRecommendation(name) : null;
+  let weight = (rec && rec.weight !== null && rec.weight !== undefined) ? Number(rec.weight) : null;
+  if (weight === null || !isFinite(weight)) weight = estimateSmartStarterWeight(name, reps);
+  const rir = big ? 2 : 1;
+  const kgTxt = (Number(weight) > 0) ? ` · ${recRound1(weight)}kg` : '';
+  return {
+    name, tag, sets, reps, rir, weight: Number(weight) || 0,
+    primary: (info.primary || []).join('·'),
+    hint: `${sets}세트 · ${reps}회 · RIR ${rir}${kgTxt}`
+  };
+}
+
+function recBuildReason(theme, best, ctx) {
+  const parts = [];
+  if (ctx.lastW) {
+    const h = Math.max(0, Math.round(ctx.lastHours));
+    const when = h < 1 ? '방금' : (h < 24 ? `${h}시간` : `${Math.floor(h / 24)}일 ${h % 24}시간`);
+    const ttl = String(ctx.lastW.title || '직전 운동');
+    parts.push(`직전 ${ttl.length > 12 ? ttl.slice(0, 12) + '…' : ttl} 후 ${when}`);
+  } else {
+    parts.push('기록 없음 · 전 부위 회복 상태');
+  }
+  parts.push(`${theme.short} 회복 ${best.recovery}%`);
+  const m0 = theme.core[0];
+  const d0 = recMuscleDeficit(m0, ctx.weekSets);
+  parts.push(`이번 주 ${m0} ${recRound1(d0.cur)}/${d0.target}세트`);
+  const nx = ctx.upcoming.filter(u => u.d > 0)[0];
+  if (nx) parts.push(`다음 ${nx.tag}요일 ${nx.rt.short || nx.rt.name}까지 ${nx.d}일 여유`);
+  else parts.push('남은 예정 루틴 없음');
+  return parts.join(' · ');
+}
+
+function buildRecommendedWorkout() {
+  const today = todayISO();
+  const dayKor = getDayKor(today);
+  const fatigue = calcMuscleRecoveryMap();
+  const meta = lastAnatomyMetaMap || {};
+  const wb = getWeekBounds(0);
+  const weekW = (state.workouts || []).filter(w => w.date >= wb.start && w.date <= wb.end);
+  const weekSets = calcMuscleSets(weekW, true);
+  const upcoming = recUpcomingRoutines();
+  const sorted = [...(state.workouts || [])].sort((a, b) => getWorkoutEndTimestamp(b) - getWorkoutEndTimestamp(a));
+  const lastW = sorted[0] || null;
+  const lastHours = lastW ? Math.max(0, (Date.now() - getWorkoutEndTimestamp(lastW)) / 3600000) : 999;
+  const recentNames = new Set();
+  (state.workouts || []).forEach(w => {
+    if ((Date.now() - getWorkoutEndTimestamp(w)) / 3600000 <= 240) {
+      (w.exercises || []).forEach(e => recentNames.add(e.name));
+    }
+  });
+  const ib = state.inbody || {};
+  const inbodyHist = (Array.isArray(ib.history) ? ib.history : [])
+    .filter(h => h && h.date && Number(h.weight) > 0)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  let smmTrend = null;
+  const smmEntries = inbodyHist.filter(h => Number(h.smm) > 0);
+  if (smmEntries.length >= 2) {
+    smmTrend = recRound1(Number(smmEntries[smmEntries.length - 1].smm) - Number(smmEntries[smmEntries.length - 2].smm));
+  }
+  const ctx = {
+    fatigue, meta, weekSets, upcoming, lastW, lastHours, recentNames,
+    bfp: Number(ib.bfp) > 0 ? Number(ib.bfp) : null,
+    smm: Number(ib.smm) > 0 ? Number(ib.smm) : null,
+    smmTrend,
+    goal: (typeof resolveTrainingGoal === 'function') ? resolveTrainingGoal() : { effective: 'hypertrophy' }
+  };
+
+  const scored = REC_THEME_DEFS.map(theme => {
+    const coreFat = theme.core.map(m => fatigue[m] || 0);
+    const maxFat = Math.max.apply(null, coreFat);
+    const avgFat = recAvg(coreFat);
+    const recovery = Math.round(100 - (maxFat * 0.65 + avgFat * 0.35));
+    const defs = theme.core.map(m => recMuscleDeficit(m, weekSets));
+    const wsum = theme.core.reduce((s, m) => s + recWeight(m), 0) || 1;
+    const volScore = theme.core.reduce((s, m, i) => s + defs[i].ratio * recWeight(m), 0) / wsum * 100;
+    const hoursSince = Math.min.apply(null, theme.core.map(m => {
+      const v = meta[m] && meta[m].lastHoursAgo;
+      return (v === null || v === undefined) ? 999 : v;
+    }).concat([999]));
+    const spacing = hoursSince >= 72 ? 100 : hoursSince >= 48 ? 96 : hoursSince >= 36 ? 74 : hoursSince >= 24 ? 44 : 16;
+    let penalty = 0, bonus = 0;
+    upcoming.forEach(u => {
+      const ov = theme.core.filter(m => u.muscles.indexOf(m) >= 0);
+      if (!ov.length) return;
+      const ovW = recAvg(ov.map(recWeight));
+      if (u.d === 0) bonus = Math.max(bonus, 8 * ovW);
+      else if (u.d === 1) penalty = Math.max(penalty, 30 * ovW);
+      else if (u.d === 2) penalty = Math.max(penalty, 18 * ovW);
+      else if (u.d === 3) penalty = Math.max(penalty, 6 * ovW);
+    });
+    if (maxFat >= 55) penalty += 40;
+    else if (maxFat >= 40) penalty += 12;
+    if (hoursSince < 20) penalty += 32;
+    else if (hoursSince < 30) penalty += 20;
+    else if (hoursSince < 40) penalty += 8;
+    const raw = recovery * 0.40 + volScore * 0.30 + spacing * 0.22 + bonus - penalty + recInbodyBias(theme, ctx);
+    return {
+      theme, score: raw * (theme.weight || 1), recovery, volScore,
+      maxFat, hoursSince, penalty, bonus, defs
+    };
+  }).sort((a, b) => b.score - a.score);
+
+  const best = scored[0];
+  const theme = best.theme;
+  const mainPicks = recPickForTheme(theme, ctx, 5);
+
+  // ⑥ 두 번째로 부족한 부위에서 1종목 보강 (회복·간격 조건 충족 시)
+  let accessory = null;
+  for (let i = 1; i < scored.length; i++) {
+    const cand = scored[i];
+    const okRecovery = cand.recovery >= 62 && cand.hoursSince >= 36;
+    const okVolume = cand.volScore >= 26;
+    const conflicts = upcoming.some(u => u.d > 0 && u.d <= 2 && cand.theme.core.some(m => u.muscles.indexOf(m) >= 0));
+    if (!okRecovery || !okVolume || conflicts) continue;
+    const accMuscles = (cand.theme.extra && cand.theme.extra.length) ? cand.theme.extra : cand.theme.core;
+    const pick = recPickAccessory(accMuscles, ctx);
+    if (pick) { accessory = { theme: cand.theme, name: pick.name, muscles: accMuscles }; break; }
+  }
+  if (accessory && mainPicks.length < 6 && !mainPicks.some(p => p.name === accessory.name)) {
+    mainPicks.push({ name: accessory.name, tag: `보강 · ${accessory.muscles.join('·')}` });
+  }
+  // 5개 미만이면 같은 테마에서 채움
+  if (mainPicks.length < 6) {
+    recPickForTheme(theme, ctx, 6).forEach(p => {
+      if (mainPicks.length < 6 && !mainPicks.some(x => x.name === p.name)) mainPicks.push(p);
+    });
+  }
+
+  const items = mainPicks.map((p, idx) => recBuildItem(p.name, theme, ctx, p.tag, idx === 0));
+
+  const badges = [];
+  badges.push({ type: 'ok', text: `회복 완료 · ${theme.short} ${best.recovery}%` });
+  const tired = Object.keys(fatigue)
+    .filter(m => (fatigue[m] || 0) >= 25 && theme.core.indexOf(m) < 0)
+    .sort((a, b) => (fatigue[b] || 0) - (fatigue[a] || 0)).slice(0, 2);
+  tired.forEach(m => badges.push({ type: 'warn', text: `피로 · ${m} ${fatigue[m]}%` }));
+  const d0 = best.defs[0] || recMuscleDeficit(theme.core[0], weekSets);
+  const m0 = theme.core[0];
+  badges.push({ type: 'muted', text: d0.need > 0 ? `${m0} +${d0.need}세트 필요` : `${m0} 적정 도달` });
+  if (ctx.bfp !== null) badges.push({ type: 'muted', text: `체지방 ${ctx.bfp}%${ctx.smm !== null ? ` · 골격근 ${ctx.smm}kg` : ''}` });
+  else if (ctx.smm !== null) badges.push({ type: 'muted', text: `골격근 ${ctx.smm}kg` });
+
+  const weekSessions = weekW.length;
+  const weekTotalSets = Object.keys(weekSets).reduce((s, m) => s + (weekSets[m] || 0), 0);
+  const nx = upcoming.filter(u => u.d > 0)[0] || null;
+
+  return {
+    date: today, dayKor, themeKey: theme.key, themeLabel: theme.label, themeShort: theme.short,
+    reason: recBuildReason(theme, best, ctx), badges, items,
+    metrics: {
+      recovery: best.recovery,
+      cur: Math.round(d0.cur), target: d0.target,
+      nextTag: nx ? `${nx.tag}요일` : '없음',
+      nextName: nx ? (nx.rt.short || nx.rt.name) : '',
+      nextDays: nx ? nx.d : null,
+      weekSessions, weekTotalSets: Math.round(weekTotalSets)
+    },
+    weekSets, upcoming, score: Math.round(best.score),
+    lastHours, recovery: best.recovery,
+    alternatives: scored.slice(1, 3).map(s => ({ label: s.theme.short, score: Math.round(s.score) })),
+    debugScores: scored.map(s => ({ k: s.theme.key, sc: Math.round(s.score), rec: s.recovery, vol: Math.round(s.volScore), h: Math.round(s.hoursSince), pen: s.penalty, bon: s.bonus, fat: s.maxFat }))
+  };
+}
+
 let freePickSelected = [], freePickFilter = '전체', freePickDate = null;
+
+let freePickTab = 'all';
+let recPlan = null;
+let recPickSelected = [];
 
 function previewFreeWorkout(dateISO = null) {
   if (activeSession && activeSession.started) {
@@ -8764,21 +9115,176 @@ function previewFreeWorkout(dateISO = null) {
   freePickSelected = [];
   freePickFilter = '전체';
   window.freePickEquip = 'all';
+  freePickTab = 'all';
   freePickDate = dateISO || todayISO();
+  try {
+    recPlan = buildRecommendedWorkout();
+    recPickSelected = recPlan.items.map(it => it.name);
+  } catch (e) {
+    recPlan = null; recPickSelected = [];
+  }
   const filters = ['전체','라운드숄더','가슴','등','하체','어깨','팔','복근'];
   openSheet(`
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
       <h3 style="margin:0;font-size:19px;font-weight:700;">운동 구성</h3>
       <button class="badge b-volt" style="padding:6px 10px;font-size:11.5px;" onclick="launchFreeWorkoutNow(true)">빈 화면 열기 →</button>
     </div>
-    <input id="free-search" placeholder="종목 검색 (예: 벤치, 랫풀다운, 스쿼트)..." oninput="renderFreePickerList()"
-      style="width:100%;height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:13.5px;margin-bottom:9px;"/>
-    <div class="chip-row">${filters.map(f => `<button class="chip ${f==='전체'?'active':''}" onclick="setFreePickFilter('${f}', this)">${f}</button>`).join('')}</div>
-    <div class="equip-chip-row">${[['all','전체 기구'],['machine','머신'],['dumbbell','덤벨'],['barbell','바벨'],['cable','케이블'],['bodyweight','맨몸']].map(([k,lbl]) => `<button type="button" class="equip-chip ${k==='all'?'active':''}" onclick="setFreePickEquip('${k}', this)">${lbl}</button>`).join('')}</div>
-    <div id="free-pick-list" style="max-height:40vh;overflow-y:auto;background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:0 10px;margin-bottom:12px;"></div>
+    <div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
+      <button type="button" class="seg-b active" id="fc-tab-all" onclick="setFreePickTab('all')">전체 종목</button>
+      <button type="button" class="seg-b" id="fc-tab-rec" onclick="setFreePickTab('rec')">✨ 추천 운동</button>
+    </div>
+    <div id="fc-pane-all">
+      <input id="free-search" placeholder="종목 검색 (예: 벤치, 랫풀다운, 스쿼트)..." oninput="renderFreePickerList()"
+        style="width:100%;height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:13.5px;margin-bottom:9px;"/>
+      <div class="chip-row">${filters.map(f => `<button class="chip ${f==='전체'?'active':''}" onclick="setFreePickFilter('${f}', this)">${f}</button>`).join('')}</div>
+      <div class="equip-chip-row">${[['all','전체 기구'],['machine','머신'],['dumbbell','덤벨'],['barbell','바벨'],['cable','케이블'],['bodyweight','맨몸']].map(([k,lbl]) => `<button type="button" class="equip-chip ${k==='all'?'active':''}" onclick="setFreePickEquip('${k}', this)">${lbl}</button>`).join('')}</div>
+      <div id="free-pick-list" style="max-height:40vh;overflow-y:auto;background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:0 10px;margin-bottom:12px;"></div>
+    </div>
+    <div id="fc-pane-rec" style="display:none;">
+      <div id="fc-rec-body"></div>
+    </div>
     <button id="free-start-cta" class="btn-volt" onclick="launchFreeWorkoutNow(false)">빈 화면으로 구성</button>
   `);
   renderFreePickerList();
+  renderRecommendedPanel();
+  updateFreeCta();
+}
+
+function setFreePickTab(tab) {
+  freePickTab = tab === 'rec' ? 'rec' : 'all';
+  const all = document.getElementById('fc-pane-all');
+  const rec = document.getElementById('fc-pane-rec');
+  if (all) all.style.display = freePickTab === 'all' ? '' : 'none';
+  if (rec) rec.style.display = freePickTab === 'rec' ? '' : 'none';
+  const ba = document.getElementById('fc-tab-all');
+  const br = document.getElementById('fc-tab-rec');
+  if (ba) ba.classList.toggle('active', freePickTab === 'all');
+  if (br) br.classList.toggle('active', freePickTab === 'rec');
+  updateFreeCta();
+}
+
+function updateFreeCta() {
+  const cta = document.getElementById('free-start-cta');
+  if (!cta) return;
+  if (freePickTab === 'rec') {
+    const n = recPickSelected.length;
+    cta.textContent = n ? `선택한 ${n}개 종목으로 시작` : '추천 종목을 선택하세요';
+    cta.disabled = !n;
+    cta.style.opacity = n ? '1' : '0.5';
+  } else {
+    cta.textContent = freePickSelected.length ? `선택한 ${freePickSelected.length}개 종목 담기` : '빈 화면으로 구성';
+    cta.disabled = false;
+    cta.style.opacity = '1';
+  }
+}
+
+function renderRecommendedPanel() {
+  const el = document.getElementById('fc-rec-body');
+  if (!el) return;
+  if (!recPlan || !recPlan.items.length) {
+    el.innerHTML = `<div class="card" style="text-align:center;padding:18px 14px;">
+      <div class="cap">추천에 필요한 기록을 아직 읽지 못했습니다.</div>
+      <div class="cap" style="margin-top:6px;color:var(--ink-3);">전체 종목 탭에서 직접 골라 시작할 수 있습니다.</div>
+    </div>`;
+    return;
+  }
+  const p = recPlan;
+  const m = p.metrics || {};
+  const badges = (p.badges || []).map(b => {
+    const cls = b.type === 'ok' ? 'b-volt' : (b.type === 'warn' ? 'b-warn' : 'b-muted');
+    return `<span class="badge ${cls}" style="font-size:10.5px;padding:3px 7px;">${b.text}</span>`;
+  }).join('');
+  const tile = (label, value) => `
+    <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:11px;padding:7px 8px;min-width:0;">
+      <div class="cap" style="font-size:9.5px;color:var(--ink-3);margin-bottom:2px;white-space:nowrap;">${label}</div>
+      <div class="num" style="font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${value}</div>
+    </div>`;
+  const allOn = p.items.length > 0 && p.items.every(it => recPickSelected.indexOf(it.name) >= 0);
+  const items = p.items.map(it => {
+    const on = recPickSelected.indexOf(it.name) >= 0;
+    const tier = getExerciseTier(it.name);
+    return `
+      <div class="free-pick-item" onclick="toggleRecPick('${escJs(it.name)}')">
+        <div class="ex-thumb-sm">${safeIllust(it.name, 46)}</div>
+        <div style="min-width:0;flex:1;">
+          <div class="ex-item-name" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <span class="tier-pill tier-${tier}">${tier}</span><span>${it.name}</span>
+          </div>
+          <div class="cap" style="font-size:11px;color:var(--ink-2);margin-top:2px;">${it.hint}</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-top:3px;flex-wrap:wrap;">
+            <span class="m-tag-p" style="font-size:9.5px;">${it.tag}</span>
+            <span class="cap" style="font-size:9.5px;color:var(--ink-3);">${it.primary}</span>
+          </div>
+        </div>
+        <div class="free-chk ${on ? 'on' : ''}" data-rec-name="${escJs(it.name)}">${on ? '✓' : ''}</div>
+      </div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="card" style="padding:13px 14px 12px;margin-bottom:10px;border-color:var(--volt-border);background:linear-gradient(160deg,rgba(59,122,245,0.18),rgba(59,122,245,0.02));">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="cap" style="color:var(--volt-text);font-weight:700;letter-spacing:0.2px;">오늘 추천 · ${p.dayKor}요일</span>
+        <span class="cap" style="color:var(--ink-3);font-size:10.5px;">이번 주 ${m.weekSessions || 0}회 · ${m.weekTotalSets || 0}세트</span>
+      </div>
+      <div style="font-size:23px;font-weight:800;margin:3px 0 5px;letter-spacing:-0.6px;">${p.themeLabel}</div>
+      <div class="cap" style="color:var(--ink-2);line-height:1.55;font-size:11.5px;">${p.reason}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;">
+        ${tile('회복도', `${m.recovery}%`)}
+        ${tile('이번 주 세트', `${m.cur}/${m.target}`)}
+        ${tile('다음 루틴', m.nextDays !== null && m.nextDays !== undefined ? `${m.nextTag} · ${m.nextDays}일` : '없음')}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;">${badges}</div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 7px;">
+      <span class="h2" style="font-size:14px;">추천 종목 ${p.items.length}</span>
+      <button type="button" class="badge b-volt" style="padding:5px 9px;font-size:11px;" onclick="toggleAllRecommended()">${allOn ? '전체 해제' : '추천 전체 선택'}</button>
+    </div>
+    <div style="max-height:36vh;overflow-y:auto;background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:0 10px;margin-bottom:12px;">${items}</div>
+    <div class="cap" style="color:var(--ink-3);font-size:10.5px;margin:-4px 0 10px;">무게는 최근 기록 기준 · 첫 종목은 가벼운 워밍업 1세트가 자동 포함됩니다.</div>
+  `;
+}
+
+function syncRecChecks() {
+  document.querySelectorAll('[data-rec-name]').forEach(el => {
+    const on = recPickSelected.indexOf(el.getAttribute('data-rec-name')) >= 0;
+    el.classList.toggle('on', on);
+    el.textContent = on ? '✓' : '';
+  });
+  updateFreeCta();
+}
+
+function toggleRecPick(name) {
+  const i = recPickSelected.indexOf(name);
+  if (i >= 0) recPickSelected.splice(i, 1);
+  else recPickSelected.push(name);
+  syncRecChecks();
+}
+
+function toggleAllRecommended() {
+  if (!recPlan || !recPlan.items.length) return;
+  const allOn = recPlan.items.every(it => recPickSelected.indexOf(it.name) >= 0);
+  recPickSelected = allOn ? [] : recPlan.items.map(it => it.name);
+  renderRecommendedPanel();
+  updateFreeCta();
+}
+
+function launchRecommendedWorkout() {
+  if (!recPlan || !recPlan.items.length) { showToast('추천 종목을 만들 수 없습니다'); return; }
+  const picks = recPlan.items.filter(it => recPickSelected.indexOf(it.name) >= 0);
+  if (!picks.length) { showToast('종목을 하나 이상 선택해 주세요'); return; }
+  closeSheet();
+  const exTemplates = picks.map((it, idx) => {
+    const sets = [];
+    const w = Number(it.weight) || 0;
+    if (idx === 0 && w > 0) {
+      const warm = Math.max(2.5, Math.round((w * 0.5) / 2.5) * 2.5);
+      sets.push({ w: warm, r: 10, warm: true, rir: 4 });
+    }
+    for (let i = 0; i < it.sets; i++) sets.push({ w, r: it.reps, rir: it.rir });
+    return { name: it.name, sets };
+  });
+  loadSessionDraft(`추천 운동 (${recPlan.themeShort})`, exTemplates, freePickDate || todayISO(),
+    `✨ 추천 · ${recPlan.themeLabel} · ${recPlan.dayKor}요일 기록 기준`, null, { isFreeWorkout: true });
+  showToast('추천 종목으로 구성했습니다 · 무게·세트 확인 후 시작하세요');
 }
 
 function setFreePickFilter(f, btn) {
@@ -8828,15 +9334,11 @@ function renderFreePickerList() {
       </div>`;
   }).join('') : `<div class="sub" style="text-align:center;padding:24px 0;">일치하는 종목이 없습니다.</div>`;
 
-  const cta = document.getElementById('free-start-cta');
-  if (cta) {
-    cta.textContent = freePickSelected.length > 0
-      ? `선택한 ${freePickSelected.length}개 종목 담기`
-      : '빈 화면으로 구성';
-  }
+  updateFreeCta();
 }
 
 function launchFreeWorkoutNow(forceEmpty = false) {
+  if (!forceEmpty && freePickTab === 'rec') { launchRecommendedWorkout(); return; }
   const picks = forceEmpty ? [] : [...freePickSelected];
   closeSheet();
   let title = '자유 운동';
