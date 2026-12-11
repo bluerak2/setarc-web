@@ -3,7 +3,7 @@
   "name": "SETARC",
   "short_name": "SETARC",
   "version": "2.6",
-  "description": "다크 모드 기본 · 블루 테마 · '인바디'→'체성분' · 내 루틴 바로가기 · 프리미엄 운동 일러스트 · ✨ 추천 운동 탭 (SETARC v2.6)",
+  "description": "다크 모드 기본 · 블루 테마 · 프리미엄 운동 일러스트(타겟 근육 레드 하이라이트) · ✨ 추천 운동 탭 · 해부학 근육 회복 히트맵 (SETARC v2.6)",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
