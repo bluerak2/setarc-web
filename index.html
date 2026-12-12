@@ -5830,9 +5830,13 @@ function startRoutineDrag(ev, fromIdx) {
     const cs = getComputedStyle(card);
     if (cs && cs.marginBottom) ph.style.marginBottom = cs.marginBottom;
   } catch (e) {}
-  card.parentNode.insertBefore(ph, card);
+  const parent = card.parentNode;
+  parent.insertBefore(ph, card);
 
-  /* 2) 카드 자체는 화면에 고정해 띄운다 (손가락을 그대로 따라오게) */
+  /* 2) 카드 자체는 화면에 고정해 띄운다 (손가락을 그대로 따라오게).
+     #page-train 처럼 transform 이 걸린 조상이 있으면 position:fixed 의 기준이 그 조상이 되므로,
+     드래그 중인 카드는 body 로 옮겨 뷰포트 좌표 그대로 움직이게 한다. */
+  document.body.appendChild(card);
   card.classList.add('rt-card-dragging');
   card.style.position = 'fixed';
   card.style.left = rect.left + 'px';
@@ -5933,7 +5937,10 @@ function rtDragEnd() {
     st.card.classList.remove('rt-card-dragging');
     ['position', 'left', 'top', 'width', 'height', 'margin', 'zIndex', 'pointerEvents', 'transition', 'willChange', 'transform'].forEach(k => { st.card.style[k] = ''; });
     document.body.classList.remove('rt-order-dragging');
-    if (st.ph && st.ph.parentNode) st.ph.parentNode.removeChild(st.ph);
+    if (st.ph && st.ph.parentNode) {
+      st.ph.parentNode.insertBefore(st.card, st.ph.nextSibling);   // 목록으로 되돌린 뒤 표시자 제거
+      st.ph.parentNode.removeChild(st.ph);
+    }
     if (st.handle && st.handle.releasePointerCapture && st.pointerId !== undefined && st.pointerId !== null) {
       try { st.handle.releasePointerCapture(st.pointerId); } catch (e) {}
     }
