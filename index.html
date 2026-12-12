@@ -14833,9 +14833,9 @@ function getExerciseEquipLabelKor(exName) {
   if (/스미스/.test(n)) return ALL_EX_EQUIP_LABEL.smith;
   if (isPinMachineEx(n)) return ALL_EX_EQUIP_LABEL.machine;
   if (/케이블|페이스 풀|팰로프|베이지안|카타나/.test(n)) return ALL_EX_EQUIP_LABEL.cable;
+  if (/덤벨|고블릿|크록|조트만|파머스/.test(n)) return ALL_EX_EQUIP_LABEL.dumbbell;
+  if (/머신|핵 슬라이드|핵 스쿼트|리니어|바이킹|펜듈럼|레그 ?프레스|몬스터 글루트|시티드 레그 프레스|인클라인 숄더 프레스 콤보/.test(n)) return ALL_EX_EQUIP_LABEL.machine;
   if (isFreeBarbellEx(n)) return ALL_EX_EQUIP_LABEL.barbell;
-  if (/덤벨|크록|조트만|파머스/.test(n)) return ALL_EX_EQUIP_LABEL.dumbbell;
-  if (/머신|핵 슬라이드|핵 스쿼트|리니어|바이킹|펜듈럼|레그 프레스|몬스터 글루트|시티드 레그 프레스|인클라인 숄더 프레스 콤보/.test(n)) return ALL_EX_EQUIP_LABEL.machine;
   if (/바벨|이지바|EZ바|티바|트랩바|랜드마인|메도우즈|랙 풀|플레이트|켈소/.test(n)) return ALL_EX_EQUIP_LABEL.barbell;
   return ALL_EX_EQUIP_LABEL.bodyweight;
 }
