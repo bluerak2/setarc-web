@@ -8617,11 +8617,11 @@ function renderToday() {
   document.getElementById('bento-week-sets').textContent = weekSets;
   document.getElementById('bento-mav-note').textContent = `${mavCount}/${Object.keys(MUSCLE_GUIDE).length} 부위 적정 도달`;
 
-  const wDays = ['월','화','수','목','금','토','일'], dayVols = [];
+  const dayVols = [];
   for (let i = 0; i < 7; i++) {
     const cur = new Date(mon); cur.setDate(mon.getDate() + i);
     const iso = formatDate(cur);
-    dayVols.push({ lbl: wDays[i], v: state.workouts.filter(w => w.date === iso).reduce((s, w) => s + calcWorkoutVolume(w).vol, 0), isT: iso === today });
+    dayVols.push({ lbl: String(cur.getDate()), v: state.workouts.filter(w => w.date === iso).reduce((s, w) => s + calcWorkoutVolume(w).vol, 0), isT: iso === today });
   }
   const maxV = Math.max(4000, ...dayVols.map(x => x.v));
   document.getElementById('bento-mini-bars').innerHTML = dayVols.map(x => {
