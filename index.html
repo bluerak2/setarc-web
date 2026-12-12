@@ -7539,10 +7539,11 @@ function muscleHeatGrad(fatiguePct, _unused, pfx) {
 /* v4.2 — 근육 히트맵 색: screen 블렌드에서 바탕 근육 결이 비치도록 진한 적색 + 단계별 투명도 */
 function muscleHeatTint(fatiguePct) {
   if (!fatiguePct || fatiguePct <= 5) return null;
-  if (fatiguePct >= 80) return { fill: '#ef4444', op: 0.95 };
-  if (fatiguePct >= 55) return { fill: '#dc2626', op: 0.85 };
-  if (fatiguePct >= 30) return { fill: '#b91c1c', op: 0.70 };
-  return { fill: '#7f1d1d', op: 0.50 };
+  /* 피로가 높을수록 같은 적색을 더 진하게 — 낮은 피로는 옅은 붉은 기운만 */
+  if (fatiguePct >= 80) return { fill: '#ef4444', op: 0.92 };
+  if (fatiguePct >= 55) return { fill: '#ef4444', op: 0.75 };
+  if (fatiguePct >= 30) return { fill: '#ef4444', op: 0.58 };
+  return { fill: '#ef4444', op: 0.40 };
 }
 
 function updateAnatomyLiveBadge() {
