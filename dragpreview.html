@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SETARC v4.0 드래그 캡처 (임시)</title>
+<style>html,body{margin:0;height:100%;background:#0b0e14}iframe{display:block;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<iframe id="f" src="./index.html?v=40"></iframe>
+<script>
+/* 임시 캡처용 페이지(배포본 아님). 같은 오리진의 라이브 index.html 을 iframe 으로 띄우고
+   v4.0 의 실제 startRoutineDrag/드래그 핸들러에 pointerdown → pointermove 를 넣어
+   '손가락을 따라오는 카드 + 자리 표시자' 상태를 잡아 둔다. pointerup 은 보내지 않는다. */
+(function () {
+  var f = document.getElementById('f');
+  f.addEventListener('load', function () {
+    var w = f.contentWindow, d = f.contentDocument;
+    setTimeout(function () {
+      try { w.switchTab('train'); } catch (e) {}
+      setTimeout(function () {
+        try {
+          var cards = w.rtRoutineCardEls();
+          if (!cards || cards.length < 3) return;
+          var card = cards[1];
+          var h = card.querySelector('.rt-drag-handle');
+          var r = h.getBoundingClientRect();
+          var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          function ev(type, y) {
+            return new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1,
+              pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: cx, clientY: y });
+          }
+          h.dispatchEvent(ev('pointerdown', cy));
+          var t0 = performance.now();
+          (function step() {
+            var dy = Math.min(120, (performance.now() - t0) / 4);
+            w.dispatchEvent(ev('pointermove', cy + dy));
+            if (dy < 120) requestAnimationFrame(step);
+          })();
+        } catch (e) { document.title = 'preview error: ' + e; }
+      }, 500);
+    }, 400);
+  });
+})();
+</script>
+</body>
+</html>
