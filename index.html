@@ -6369,20 +6369,25 @@ function eqStationsForExercise(exName) {
   return out.slice(0, 3);
 }
 
-/* 보유 기구로 못 할 때의 2순위 대체 (없으면 같은 패턴 종목에서 자동 생성) */
+/* 보유 기구로 못 할 때의 2순위 대체 (현재 종목·보유 기구는 제외, 부족하면 같은 패턴에서 자동 보충) */
 function eqAltForExercise(exName) {
   const pat = getExercisePattern(exName);
-  if (EQ_ALT[pat] && EQ_ALT[pat].length) return EQ_ALT[pat].slice(0, 2);
   const owned = {};
   EQ_STATIONS.forEach(st => { owned[st.name] = 1; (st.alias || []).forEach(a => { owned[a] = 1; }); });
   const out = [];
-  Object.keys(EXERCISE_DB).forEach(n => {
+  const pushAlt = (name, tip) => {
     if (out.length >= 2) return;
-    if (n === exName || owned[n] || HIDDEN_DUPLICATE_EX.has(n)) return;
-    if (getExercisePattern(n) !== pat) return;
-    const cue = getMuscleInfo(n).cue || '';
-    out.push({ name: n, tip: cue.split('. ')[0] });
-  });
+    if (!name || name === exName || owned[name]) return;
+    if (out.some(a => a.name === name)) return;
+    out.push({ name: name, tip: String(tip || '').split('. ')[0] });
+  };
+  (EQ_ALT[pat] || []).forEach(a => pushAlt(a.name, a.tip));
+  if (out.length < 2) {
+    const cands = Object.keys(EXERCISE_DB).filter(n => n !== exName && !owned[n] && !HIDDEN_DUPLICATE_EX.has(n) && getExercisePattern(n) === pat);
+    const effOf = n => (typeof EX_EFFECTIVENESS_SCORE !== 'undefined' && EX_EFFECTIVENESS_SCORE[n]) ? EX_EFFECTIVENESS_SCORE[n] : 13;
+    cands.sort((a, b) => effOf(b) - effOf(a));
+    cands.forEach(n => pushAlt(n, getMuscleInfo(n).cue));
+  }
   return out;
 }
 
