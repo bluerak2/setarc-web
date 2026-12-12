@@ -3069,6 +3069,40 @@
       word-break: keep-all;
       overflow-wrap: break-word;
     }
+    /* SETARC v3.9 — 내 루틴 카드 드래그 순서 변경 */
+    .rt-card { transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
+    .rt-drag-handle {
+      margin-left: auto;
+      flex-shrink: 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: grab;
+      padding: 5px 9px;
+      min-width: 36px;
+      min-height: 30px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--ink-3);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+    .rt-drag-handle:active { cursor: grabbing; }
+    .rt-card.rt-card-dragging {
+      position: relative;
+      z-index: 3;
+      transform: scale(1.015);
+      border-color: var(--volt);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.46);
+      opacity: 0.98;
+    }
+    body.rt-order-dragging { cursor: grabbing; }
+    body.rt-order-dragging .rt-card { pointer-events: none; }
+    body.rt-order-dragging .rt-card.rt-card-dragging { pointer-events: auto; }
 
 
     /* SETARC v1.9 Weight-Only & Full InBody Entry Mode */
@@ -5673,6 +5707,109 @@ function routineDayNo(rt, idx) {
 }
 function routineDayLabel(rt, idx) {
   return 'Day ' + routineDayNo(rt, idx);
+}
+
+/* SETARC v3.9 — 내 루틴 카드 드래그 순서 변경 (모바일 터치 · 데스크톱 마우스 공통 Pointer 이벤트)
+   · 핸들(⋮⋮)에서만 드래그가 시작되므로 카드의 시작/편집/삭제 버튼 클릭은 그대로 동작한다.
+   · 드래그 중에는 DOM 카드 순서를 바로 바꿔 보여주고, 놓는 순간 state.routines 순서를 저장해
+     Day 1~N 배지와 홈 화면 루틴 레일이 새 순서로 즉시 재정렬된다. */
+let rtDragState = null;
+
+function rtRoutineCardEls() {
+  const wrap = document.getElementById('train-routine-list');
+  if (!wrap) return [];
+  return Array.from(wrap.querySelectorAll('[data-rt-id]'));
+}
+
+/* 카드 순서(id 배열)를 state.routines 에 반영 → 저장 → 내 루틴 목록·홈 레일 재렌더 */
+function applyRoutineOrder(newIds, movedName) {
+  const list = Array.isArray(state.routines) ? state.routines : [];
+  if (!Array.isArray(newIds) || newIds.length !== list.length || !list.length) return false;
+  const byId = {};
+  list.forEach(r => { if (r && r.id) byId[r.id] = r; });
+  const next = newIds.map(id => byId[id]).filter(Boolean);
+  if (next.length !== list.length) return false;
+  const changed = next.some((r, i) => !list[i] || r.id !== list[i].id);
+  if (!changed) return false;
+  state.routines = next;
+  saveState();
+  try { renderTrainTab(); } catch (e) {}
+  try { renderToday(); } catch (e) {}
+  showToast(`${movedName ? `'${movedName}' → Day ${next.findIndex(r => r.name === movedName) + 1} · ` : ''}루틴 순서 저장 (Day 1~${next.length})`);
+  return true;
+}
+
+/* fromIdx 카드를 toIdx 자리로 옮긴다 (0-based). 성공 시 true */
+function reorderRoutine(fromIdx, toIdx) {
+  const list = Array.isArray(state.routines) ? state.routines : [];
+  const n = list.length;
+  if (n < 2) return false;
+  if (!Number.isInteger(fromIdx) || !Number.isInteger(toIdx)) return false;
+  if (fromIdx < 0 || fromIdx >= n) return false;
+  const target = Math.max(0, Math.min(n - 1, toIdx));
+  if (target === fromIdx) return false;
+  const ids = list.map(r => r.id);
+  const moved = list[fromIdx];
+  const movedId = ids.splice(fromIdx, 1)[0];
+  ids.splice(target, 0, movedId);
+  return applyRoutineOrder(ids, moved ? moved.name : '');
+}
+
+function startRoutineDrag(ev, fromIdx) {
+  if (!ev) return;
+  if (typeof ev.button === 'number' && ev.button !== 0) return;
+  const el = ev.currentTarget;
+  const card = (el && el.closest) ? el.closest('[data-rt-id]') : null;
+  if (!card) return;
+  if (ev.cancelable) ev.preventDefault();
+  ev.stopPropagation();
+  rtDragState = { card, id: card.getAttribute('data-rt-id'), startY: ev.clientY, startX: ev.clientX, dragging: false };
+  card.classList.add('rt-card-dragging');
+  document.body.classList.add('rt-order-dragging');
+  window.addEventListener('pointermove', rtDragMove, { passive: false });
+  window.addEventListener('pointerup', rtDragEnd);
+  window.addEventListener('pointercancel', rtDragEnd);
+}
+
+function rtDragMove(ev) {
+  const st = rtDragState;
+  if (!st) return;
+  if (!st.dragging) {
+    if (Math.abs(ev.clientY - st.startY) < 6) return;
+    st.dragging = true;
+  }
+  if (ev.cancelable) ev.preventDefault();
+  const wrap = document.getElementById('train-routine-list');
+  if (!wrap) return;
+  const others = rtRoutineCardEls().filter(c => c !== st.card);
+  let target = null;
+  for (const c of others) {
+    const r = c.getBoundingClientRect();
+    if (ev.clientY < r.top + r.height / 2) { target = c; break; }
+  }
+  if (target) {
+    if (st.card.nextElementSibling !== target) wrap.insertBefore(st.card, target);
+  } else if (others.length && st.card.previousElementSibling !== others[others.length - 1]) {
+    wrap.insertBefore(st.card, others[others.length - 1].nextSibling);
+  }
+}
+
+function rtDragEnd() {
+  const st = rtDragState;
+  if (!st) return;
+  rtDragState = null;
+  window.removeEventListener('pointermove', rtDragMove);
+  window.removeEventListener('pointerup', rtDragEnd);
+  window.removeEventListener('pointercancel', rtDragEnd);
+  try {
+    st.card.classList.remove('rt-card-dragging');
+    document.body.classList.remove('rt-order-dragging');
+  } catch (e) {}
+  if (!st.dragging) return; // 단순 탭은 아무 것도 하지 않는다
+  const ids = rtRoutineCardEls().map(c => c.getAttribute('data-rt-id'));
+  const moved = (state.routines || []).find(r => r && r.id === st.id);
+  const applied = applyRoutineOrder(ids, moved ? moved.name : '');
+  if (!applied) { try { renderTrainTab(); } catch (e) {} }
 }
 
 function normalizeExName(exName) {
@@ -9897,17 +10034,19 @@ function renderTrainTab() {
         <button type="button" class="badge b-volt" id="weekly-days-chip" style="padding:5px 9px;font-size:11px;" onclick="openWeeklyDaysSheet()">주 ${currentWeeklyDays()}회 ▾</button>
         <button type="button" class="cap" style="color:var(--volt-text);font-weight:600;" onclick="openOnboardingTutorial(1)">맞춤 추천 ›</button>
       </div>
-    </div>`;
+    </div>
+    <div class="cap" style="color:var(--ink-3);font-size:11px;margin:-2px 0 6px;">⋮⋮ 핸들을 잡고 위아래로 끌면 루틴 순서(Day 1~N)가 바뀝니다.</div>`;
   document.getElementById('train-routine-list').innerHTML = resumeBanner + trainTopActions + state.routines.map((rt, rtIdx) => {
     const isRec = rt.id === rec.id;
     const eff = rt.exercises.reduce((s, e) => s + e.sets.filter(x => !x.warm).length, 0);
     return `
-      <div class="card" style="${isRec?'border-color:var(--teal-border);':''}">
+      <div class="card rt-card" id="rt-card-${rt.id}" data-rt-id="${rt.id}" data-rt-idx="${rtIdx}" style="${isRec?'border-color:var(--teal-border);':''}">
         <div style="margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">
             <span class="rt-card-title">${rt.name}</span>
             <span class="badge b-muted">Day ${rtIdx + 1}</span>
             ${isRec ? `<span class="badge b-volt">추천</span>` : ''}
+            <button type="button" class="rt-drag-handle" title="드래그해서 루틴 순서 변경 (Day 1~N)" aria-label="루틴 순서 변경 손잡이" onpointerdown="startRoutineDrag(event, ${rtIdx})">⋮⋮</button>
           </div>
           <div class="cap" style="color:var(--ink-3);">${rt.exercises.length}종목 · ${eff}세트</div>
         </div>
