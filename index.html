@@ -8763,17 +8763,13 @@ function renderTrainTab() {
   const rec = pickRecommendedRoutine();
   const resumeBanner = activeSession ? `
     <div class="card" style="border-color:var(--teal-border);margin-bottom:8px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <div style="min-width:0;flex:1;">
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap;">
-            <span class="badge ${activeSession.started ? 'b-teal' : 'b-volt'}">${activeSession.started ? '● 운동 진행 중' : '미리보기 · 시작 전'}</span>
-            <span class="badge b-muted">${activeSession.exercises.length}종목</span>
-          </div>
-          <div class="rt-card-title" style="font-size:15px;">${activeSession.title}</div>
-          <div class="cap" style="color:var(--ink-3);margin-top:2px;">${activeSession.started ? '운동 기록은 그대로 유지됩니다.' : '구성은 그대로 유지됩니다.'}</div>
-        </div>
-        <button class="btn-volt" style="min-height:40px;padding:0 14px;font-size:13px;flex:0 0 auto;" onclick="resumeActiveSessionView()">${activeSession.started ? '이어하기' : '구성 보기'}</button>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+        <span class="badge ${activeSession.started ? 'b-teal' : 'b-volt'}">${activeSession.started ? '● 운동 진행 중' : '미리보기 · 시작 전'}</span>
+        <span class="badge b-muted">${activeSession.exercises.length}종목</span>
       </div>
+      <div class="rt-card-title" style="display:block;">${activeSession.title}</div>
+      <div class="cap" style="color:var(--ink-3);margin:2px 0 10px;">${activeSession.started ? '운동 기록은 그대로 유지됩니다.' : '구성은 그대로 유지됩니다.'}</div>
+      <button class="btn-volt" style="min-height:40px;font-size:13.5px;" onclick="resumeActiveSessionView()">${activeSession.started ? '운동 이어하기' : '구성 보기'}</button>
     </div>` : '';
   const trainTopActions = `
     <button type="button" class="train-free-hero" onclick="previewFreeWorkout()">
@@ -11689,7 +11685,7 @@ function currentWeeklyDays() {
   const rl = Array.isArray(state.routines) ? state.routines.length : 0;
   return (rl >= 2 && rl <= 6) ? rl : 4;
 }
-/* SETARC v2.9 — 주 운동일수를 표시하는 모든 UI를 한 곳에서 갱신 (설정 카드 · 내 루틴 칩 · 모달 등) */
+/* SETARC v2.9 — 주 운동일수를 표시하는 모든 UI를 한 곳에서 갱신 (설정 카드 · 내 루틴 칩 등) */
 function syncWeeklyDaysUI() {
   const n = currentWeeklyDays();
   const wd = document.getElementById('set-weekly-days-val');
