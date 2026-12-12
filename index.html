@@ -9039,17 +9039,20 @@ function recDaysAgoISO(iso, todayIso) {
 function recSessionSets(w) {
   return (w.exercises || []).reduce((s, e) => s + (Array.isArray(e.sets) ? e.sets.length : (Number(e.sets) || 0)), 0);
 }
-function recBuildRecoveryClock40(ctx, todayIso) {
+function recBuildRecoveryClock40(ctx, todayIso, is40) {
+  const winD = is40 ? 28 : 56, winMaxD = is40 ? 42 : 84;
   const today = todayIso || todayISO();
   const ws = (state.workouts || []).filter(w => w && w.date);
   const inRange = (d0, d1) => ws.filter(w => { const d = recDaysAgoISO(w.date, today); return d >= d0 && d < d1; });
-  const w7 = inRange(0, 7), w28 = inRange(0, 28), w42 = inRange(0, 42);
+  const w7 = inRange(0, 7), w28 = inRange(0, winD), w42 = inRange(0, winMaxD);
   const trainDays7 = new Set(w7.map(w => w.date)).size;
   const sets7 = w7.reduce((s, w) => s + recSessionSets(w), 0);
-  const setsPrev21 = inRange(7, 28).reduce((s, w) => s + recSessionSets(w), 0) / 3;
+  const setsPrev21 = inRange(7, winD).reduce((s, w) => s + recSessionSets(w), 0) / Math.max(1, (winD - 7) / 7);
   const hardSessions28 = w28.filter(w => (w.exercises || []).some(e => Number(e.rir) <= 1 || Number(e.rir) === 0)).length;
   const deloadRecent = setsPrev21 > 0 && sets7 <= setsPrev21 * 0.6;
-  const deloadNeeded = !deloadRecent && (hardSessions28 >= 8 || w28.length >= 12 || w42.length >= 16);
+  const deloadNeeded = !deloadRecent && (is40
+    ? (hardSessions28 >= 8 || w28.length >= 10)
+    : (hardSessions28 >= 18 || w28.length >= 20 || w42.length >= 30));
   const restDayNeeded = trainDays7 >= 6;
   const muscleFresh = Object.keys(ctx.fatigue || {}).filter(m => (ctx.fatigue[m] || 0) < 25).length;
   const tips = [
@@ -9062,7 +9065,8 @@ function recBuildRecoveryClock40(ctx, todayIso) {
     muscleWindow: '72~96h',
     muscleHoursMin: 72, muscleHoursDefault: 84, muscleHoursMax: 96,
     trainDays7, sets7, hardSessions28, sessions28: w28.length,
-    deloadNeeded, deloadRecent, restDayNeeded, muscleFresh, tips
+    deloadNeeded, deloadRecent, restDayNeeded, muscleFresh, tips,
+    deloadWeeks: is40 ? '4~6주' : '8~12주', deloadWinDays: winD
   };
 }
 
@@ -9127,7 +9131,7 @@ function buildRecommendedWorkout() {
 
   const age40 = Number((state.inbody || {}).age) || 0;
   const is40 = age40 >= 40;
-  const clock40 = is40 ? recBuildRecoveryClock40(ctx, today) : null;
+  const clock40 = recBuildRecoveryClock40(ctx, today, is40);
   ctx.is40 = is40; ctx.age = age40; ctx.clock40 = clock40;
 
   const scored = REC_THEME_DEFS.map(theme => {
@@ -9195,10 +9199,12 @@ function buildRecommendedWorkout() {
   }
 
   const items = mainPicks.map((p, idx) => recBuildItem(p.name, theme, ctx, p.tag, idx === 0));
+  if (clock40.deloadNeeded) items.forEach(it => { it.hint = (it.hint ? it.hint + ' · ' : '') + '디로딩 주간 · 중량 35%↓'; });
 
   const badges = [];
   badges.push({ type: 'ok', text: `회복 완료 · ${theme.short} ${best.recovery}%` });
   if (is40) badges.push({ type: 'ok', text: '40+ 4중 회복 시계 · 72~96h' });
+  if (!is40 && clock40.deloadNeeded) badges.push({ type: 'warn', text: `디로딩 주간 권장 · ${clock40.deloadWeeks} 주기` });
   const tired = Object.keys(fatigue)
     .filter(m => (fatigue[m] || 0) >= 25 && theme.core.indexOf(m) < 0)
     .sort((a, b) => (fatigue[b] || 0) - (fatigue[a] || 0)).slice(0, 2);
@@ -9365,7 +9371,14 @@ function renderRecommendedPanel() {
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;">${badges}</div>
     </div>
-    ${(p.clock40 ? `<div class="card" style="padding:12px 13px;margin:0 0 10px;border-color:rgba(255,138,92,0.42);background:linear-gradient(160deg,rgba(255,138,92,0.14),rgba(255,138,92,0.02));">
+    ${(!p.is40 && p.clock40 && p.clock40.deloadNeeded) ? `<div class="card" style="padding:12px 13px;margin:0 0 10px;border-color:rgba(245,196,84,0.42);background:linear-gradient(160deg,rgba(245,196,84,0.14),rgba(245,196,84,0.02));">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <span style="font-size:13px;font-weight:800;color:var(--ink);">디로딩 주간 권장</span>
+        <span class="badge b-warn" style="font-size:10px;padding:3px 7px;">${p.clock40.deloadWeeks} 주기</span>
+      </div>
+      <div class="cap" style="font-size:11px;color:var(--ink-2);line-height:1.55;">최근 ${p.clock40.deloadWinDays}일 훈련 ${p.clock40.sessions28}회 · 최근 7일 디로딩 기록이 없습니다. 5~7일간 <b style="color:var(--ink);">중량 30~40%(약 35%) 낮춰</b> 힘줄·관절·신경계를 회복하세요.</div>
+    </div>` : ''}
+    ${(p.clock40 && p.is40 ? `<div class="card" style="padding:12px 13px;margin:0 0 10px;border-color:rgba(255,138,92,0.42);background:linear-gradient(160deg,rgba(255,138,92,0.14),rgba(255,138,92,0.02));">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;">
         <span style="font-size:13px;font-weight:800;color:var(--ink);">40+ 4중 회복 시계</span>
         <span class="badge b-warn" style="font-size:10px;padding:3px 7px;">만 ${p.age}세 적용 중 · 72~96h</span>
