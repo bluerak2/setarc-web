@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v3.8</title>
+  <title>SETARC v3.9</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -3753,7 +3753,7 @@
       <div>
         <h1 class="h1">설정</h1>
       </div>
-      <span class="badge b-muted num" id="setup-ver-pill">v3.8</span>
+      <span class="badge b-muted num" id="setup-ver-pill">v3.9</span>
     </div>
 
     <!-- 0. 프로필 (만 나이 → 40+ 4중 회복 시계) -->
@@ -4025,7 +4025,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '3.8';
+const APP_VERSION = '3.9';
 const APP_BUILD_DATE = '2026.12.12';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -4061,7 +4061,7 @@ function openLegalDocumentSheet(kind) {
         <div class="card" style="background:var(--surface-2);padding:13px 14px;font-size:12.5px;line-height:1.65;color:var(--ink-2);">
           <div><b style="color:var(--ink);">1. 일반 피트니스 참고 목적 (비의료 고지)</b><br/>본 앱에서 제공하는 운동 루틴, 중량·RIR 추천, 체성분 연동 가이드, 수분·단백질 및 유산소 제안은 <b>일반 피트니스 참고용이며 의학적 진단·치료·처방을 대체하지 않습니다.</b></div>
           <div style="margin-top:8px;"><b style="color:var(--ink);">2. 안전 및 책임</b><br/>관절 통증, 어지러움, 심혈관·근골격계 기저질환이 있는 경우 운동을 중단하고 전문 의료진과 상담하세요. 모든 운동 수행의 최종 중량·강도 선택은 사용자 본인의 책임하에 안전하게 진행해야 합니다.</div>
-          <div style="margin-top:8px;"><b style="color:var(--ink);">3. 완전 무료 제공</b><br/>SETARC v3.8는 광고 및 인앱결제 없이 모든 기능을 무료로 제공합니다.</div>
+          <div style="margin-top:8px;"><b style="color:var(--ink);">3. 완전 무료 제공</b><br/>SETARC v3.9는 광고 및 인앱결제 없이 모든 기능을 무료로 제공합니다.</div>
           <div style="margin-top:8px;"><b style="color:var(--ink);">4. 데이터 백업</b><br/>모든 기록은 기기 내부에만 저장되므로 기기 변경·초기화 전 설정의 JSON 백업 기능을 이용해 직접 보관해 주세요.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
@@ -8457,7 +8457,13 @@ function getRirRecommendation(exName) {
     };
   }
 
-  const baseW = activeSession ? (activeSession.exercises.find(e => e.name === exName)?.sets.filter(s => !s.warm)[0]?.w ?? w) : w;
+  /* v3.9 — 추천 기준 중량은 항상 '직전 실제 기록'의 top 중량(rec.top.w).
+     미시작 드래프트나 잘못된 템플릿 무게(예: 12kg)가 추천 배너를 왜곡하지 않도록,
+     이번 세션에서 이미 완료(done)한 워킹 세트가 있을 때만 그 값을 참고한다. */
+  const doneWorkSet = activeSession
+    ? (activeSession.exercises.find(e => e.name === exName)?.sets || []).filter(s => !s.warm && s.done && Number(s.w) > 0)[0]
+    : null;
+  const baseW = doneWorkSet ? Number(doneWorkSet.w) : w;
   if (isAssistedPullup(exName)) {
     const aStep = step > 0 ? step : 5;
     const lighterAssist = Math.max(0, Math.round((baseW - aStep) * 10) / 10);
@@ -10686,7 +10692,7 @@ function launchFreeWorkoutNow(forceEmpty = false) {
   loadSessionDraft(title, exTemplates, freePickDate || todayISO(), '', null, { isFreeWorkout: true });
   showToast(picks.length ? "무게·세트를 확인한 뒤 '운동 시작하기'를 눌러주세요" : "종목을 추가한 뒤 '운동 시작하기'를 눌러주세요");
 }
-function copyWorkoutAsSession(wId) { const w = state.workouts.find(x => x.id === wId); if (w) loadSessionDraft(w.title, w.exercises, todayISO(), `${w.date.slice(5)} 기록 따라하기`, null); }
+function copyWorkoutAsSession(wId) { const w = state.workouts.find(x => x.id === wId); if (w) loadSessionDraft(w.title, w.exercises, todayISO(), `${w.date.slice(5)} 기록 따라하기`, null, { keepTemplateWeights: true }); }
 
 function startCardioOnlySession(dateISO = null) {
   if (activeSession && activeSession.started) {
@@ -10707,6 +10713,9 @@ function startCardioOnlySession(dateISO = null) {
   switchTab('train');
 }
 
+/* v3.9 — 무게 기준 정리
+   · 이전 기록이 있는 종목은 루틴/템플릿에 저장된 낡은 무게보다 '이전 기록 기반 RIR 추천 중량'을 우선한다.
+   · 추천 배너(getRirRecommendation)도 직전 기록 top 중량을 기준으로만 계산한다. */
 function loadSessionDraft(title, exTemplate, dateISO, memo, sourceRtId = null, opts = {}) {
   uiState.lastActiveExIdx = 0;
   uiState.trainListMode = false;
@@ -10722,10 +10731,14 @@ function loadSessionDraft(title, exTemplate, dateISO, memo, sourceRtId = null, o
     exercises: exTemplate.map(ex => {
       const rirRec = getRirRecommendation(ex.name);
       const defW = rirRec.weight !== null ? rirRec.weight : (ex.sets?.[0]?.w ?? 20);
+      /* v3.9 — 이전 기록이 있으면(rirRec.weight !== null) 워킹 세트 무게는 무조건 defW(이전 기록 기반).
+         템플릿·루틴에 저장된 낡은 무게(예: 40×10 기록이 있는데 12kg)가 기준 중량을 덮어쓰지 못하게 한다.
+         opts.keepTemplateWeights === true(명시적 편집·'기록 따라하기')일 때만 템플릿 무게를 그대로 쓴다. */
+      const usePriorW = rirRec.weight !== null && !opts.keepTemplateWeights;
       return {
         name: ex.name,
         ...(ex.postureTag ? { postureTag: ex.postureTag, postureReason: ex.postureReason || '' } : {}),
-        sets: (ex.sets || []).map(s => ({ w: s.warm ? (s.w ?? 0) : (s.w ?? defW), r: s.r ?? 10, warm: !!s.warm, rir: typeof s.rir === 'number' ? s.rir : (state.prefs.targetRir || 2), done: false }))
+        sets: (ex.sets || []).map(s => ({ w: s.warm ? (s.w ?? 0) : (usePriorW ? defW : (s.w ?? defW)), r: s.r ?? 10, warm: !!s.warm, rir: typeof s.rir === 'number' ? s.rir : (state.prefs.targetRir || 2), done: false }))
       };
     })
   };
