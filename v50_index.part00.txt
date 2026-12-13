@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.0</title>
+  <title>SETARC v5.1</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4348,7 +4348,7 @@
       <div>
         <h1 class="h1">설정</h1>
       </div>
-      <span class="badge b-muted num" id="setup-ver-pill">v5.0</span>
+      <span class="badge b-muted num" id="setup-ver-pill">v5.1</span>
     </div>
 
     <!-- 0. 프로필 (만 나이 → 40+ 4중 회복 시계) -->
@@ -4635,7 +4635,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.0';
+const APP_VERSION = '5.1';
 const APP_BUILD_DATE = '2026.12.13';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {

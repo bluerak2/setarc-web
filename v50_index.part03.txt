@@ -6197,7 +6197,9 @@ function renderSessionStudio() {
           + ((rirRec.options && rirRec.options.length) ? (
               '<div class="prog-label">탭하면 세트에 바로 적용</div>'
               + '<div class="prog-opts-row">' + rirRec.options.map(function(opt, oi) {
-                  const sel = (typeof ex.progPick === 'number') ? ex.progPick === oi : !!opt.primary;
+                  const curW = work.length ? Number(work[0].w) : null;
+                  const curR = work.length ? Number(work[0].r) : null;
+                  const sel = (curW !== null) ? (Number(opt.w) === curW && Number(opt.r) === curR) : !!opt.primary;
                   return '<button type="button" class="prog-opt ' + (sel ? 'on' : '') + '" onclick="applyProgressionChoice(' + ei + ', ' + opt.w + ', ' + opt.r + ', \'' + escJs(opt.label) + '\', ' + oi + ')">'
                     + '<span class="prog-radio">✓</span><span class="prog-txt">' + opt.label + '</span></button>';
                 }).join('') + '</div>'
