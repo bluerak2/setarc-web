@@ -3785,9 +3785,11 @@
     .anatomy-plate { background: #eef2f7 !important; border-color: #e2e8f0 !important; }
     .anatomy-card-col { background: #ffffff !important; border-color: #e6ebf3 !important; }
     .anatomy-view-lbl { color: #64748b !important; }
-    .anatomy-base {
+    .anatomy-base,
+    body.theme-light .anatomy-base,
+    body.theme-dark .anatomy-base {
       filter: grayscale(1) invert(1) contrast(1.35) brightness(0.98)
-              drop-shadow(0 1px 2px rgba(15,23,42,0.12));
+              drop-shadow(0 1px 2px rgba(15,23,42,0.12)) !important;
     }
     .anatomy-heat-g { mix-blend-mode: normal; }
     .anatomy-hit { stroke: rgba(15,23,42,0.12); stroke-width: 1.1; }
@@ -16702,10 +16704,9 @@ function libRowHtml(n) {
   const prim = (getMuscleInfo(n).primary || []).join(' · ') || '전신';
   const fav = isFavoriteExercise(n);
   return `<div class="lib-row" onclick="openExercisePreviewSheet('${escJs(n)}')">
-    <button type="button" class="lib-star ${fav ? 'on' : ''}" aria-label="즐겨찾기" onclick="toggleFavoriteExercise('${escJs(n)}', event)">${fav ? '★' : '☆'}</button>
     ${allExThumbHtml(n)}
     <span class="lib-meta"><span class="lib-name">${n}</span><span class="lib-sub">${prim} · ${getExerciseEquipLabelKor(n)}</span></span>
-    <span style="color:var(--ink-3);font-size:15px;line-height:1;">›</span>
+    <button type="button" class="lib-star ${fav ? 'on' : ''}" aria-label="즐겨찾기" onclick="toggleFavoriteExercise('${escJs(n)}', event)">${fav ? '★' : '☆'}</button>
   </div>`;
 }
 function renderLibraryTab() {
