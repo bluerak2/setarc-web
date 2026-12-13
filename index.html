@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.4</title>
+  <title>SETARC v5.5</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -3965,7 +3965,7 @@
       <div class="v54-sub-actions">
         <button type="button" class="v54-sub-btn" onclick="previewFreeWorkout()">+ 자유 운동</button>
         <button type="button" class="v54-sub-btn" onclick="openRoutineListFromHome()">내 루틴</button>
-        <button type="button" class="v54-sub-btn" id="cockpit-cardio-btn" onclick="startCardioOnlySession()">유산소</button>
+        <button type="button" class="v54-sub-btn" id="cockpit-cardio-btn" onclick="startCardioOnlySession()"><span>유산소</span></button>
       </div>
     </section>
 
@@ -4678,7 +4678,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.4';
+const APP_VERSION = '5.5';
 const APP_BUILD_DATE = '2026.12.13';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -11151,7 +11151,7 @@ function switchTab(tab) {
   else if (tab === 'train') {
     renderTrainTab();
     setTrainSub(window.__v54ToLib ? 'library' : 'today');
-    if (activeSession && activeSession.started) {
+    if (activeSession && activeSession.started && uiState.trainSub !== 'library') {
       requestAnimationFrame(() => scrollToCurrentWorkoutExercise(false));
     } else if (prevTab !== 'train') {
       window.scrollTo(0, 0);
@@ -11280,7 +11280,10 @@ function renderToday() {
 
   document.getElementById('bento-week-cnt').textContent = `${weekW.length}회`;
   document.getElementById('bento-week-sets').textContent = weekSets;
-  document.getElementById('bento-mav-note').textContent = `${mavCount}/${Object.keys(homeGuide).length} 부위 적정 도달`;
+  /* v5.5 — 종아리는 기본 분할 루틴에 거의 없어 홈 달성률 분모에서 제외 (13부위 기준) */
+  const homeGuideKeys = Object.keys(homeGuide).filter(m => m !== '종아리');
+  const mavCountMain = homeGuideKeys.filter(m => (weekM[m] || 0) >= (homeGuide[m] ? homeGuide[m].mev : 0)).length;
+  document.getElementById('bento-mav-note').textContent = `${mavCountMain}/${homeGuideKeys.length} 부위 적정 도달`;
 
   const dayVols = [];
   for (let i = 0; i < 7; i++) {
@@ -12026,7 +12029,7 @@ function previewFreeWorkout(dateISO = null) {
   } catch (e) {
     recPlan = null; recPickSelected = [];
   }
-  const filters = ['전체','라운드숄더','가슴','등','하체','어깨','팔','복근'];
+  const filters = ['전체','★ 즐겨찾기','라운드숄더','가슴','등','하체','어깨','팔','복근'];
   openSheet(`
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
       <h3 style="margin:0;font-size:19px;font-weight:700;">운동 구성</h3>
@@ -12244,9 +12247,10 @@ function renderFreePickerList() {
   const list = Object.keys(EXERCISE_DB).filter(n => {
     if (HIDDEN_DUPLICATE_EX.has(n)) return false;
     if (eqF !== 'all' && getExerciseEquipType(n) !== eqF) return false;
-    if (q) return matchesExerciseSearch(n, q);
+    if (q) return matchesExerciseSearch(n, q) && (freePickFilter === '★ 즐겨찾기' ? isFavoriteExercise(n) : true);
     return matchesFilter(n, freePickFilter, []);
-  }).sort((a, b) => (EX_EFFECTIVENESS_SCORE[b] || 13) - (EX_EFFECTIVENESS_SCORE[a] || 13));
+  }).sort((a, b) => (isFavoriteExercise(b) ? 1 : 0) - (isFavoriteExercise(a) ? 1 : 0))
+    .sort((a, b) => (EX_EFFECTIVENESS_SCORE[b] || 13) - (EX_EFFECTIVENESS_SCORE[a] || 13));
   const el = document.getElementById('free-pick-list');
   if (!el) return;
   el.innerHTML = list.length ? list.map(n => {
@@ -12690,6 +12694,7 @@ function renderSessionStudio() {
 function toggleSessionMemo() {
   if (!activeSession) return;
   activeSession._memoOpen = !activeSession._memoOpen;
+  saveActiveSession();
   renderSessionStudio();
   if (activeSession._memoOpen) {
     setTimeout(function () {
@@ -12763,7 +12768,7 @@ function renderSessionCardioCard() {
     return `<optgroup label="${cat}">${items.map(([n]) => `<option value="${n}" ${n===curName?'selected':''}>${n}</option>`).join('')}</optgroup>`;
   }).join('');
 
-  const cOpen = !!activeSession.cardioOpen;
+  const cOpen = activeSession.isCardioOnly ? (activeSession.cardioOpen !== false) : !!activeSession.cardioOpen;
   const summary = activeSession.cardioMin > 0
     ? `${curName} · ${activeSession.cardioMin}분 · ~${kcal}kcal`
     : '생략';
@@ -12854,7 +12859,7 @@ function selectCardioExercise(name) {
 function updateStickyActionBar() {
   const bar = document.getElementById('session-action-bar');
   const restVisible = document.getElementById('float-rest').classList.contains('visible');
-  if (uiState.currentTab !== 'train' || !activeSession || restVisible || uiState.trainListMode) { bar.classList.remove('show'); return; }
+  if (uiState.currentTab !== 'train' || !activeSession || restVisible || uiState.trainListMode || uiState.trainSub === 'library') { bar.classList.remove('show'); return; }
   bar.classList.add('show');
   if (!activeSession.started) {
     bar.innerHTML = `<button id="sticky-start-btn" class="start-floating-cta" onclick="startActiveWorkout()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>운동 시작하기</span></button>`;
@@ -13679,7 +13684,7 @@ function renderPickerList() {
     if (HIDDEN_DUPLICATE_EX.has(n)) return false;
     if (cur && n === cur.name) return false;
     if (pEquip !== 'all' && getExerciseEquipType(n) !== pEquip) return false;
-    if (q) return matchesExerciseSearch(n, q);
+    if (q) return matchesExerciseSearch(n, q) && (pFilter === '★ 즐겨찾기' ? isFavoriteExercise(n) : true);
     return matchesFilter(n, pFilter, tm);
   });
   if (!q && pFilter === '추천' && !list.length && cur) {
@@ -16902,7 +16907,7 @@ function setAppLang(val) {
   const _origRenderBody = renderBodyTab;
   renderBodyTab = function() {
     _origRenderBody();
-    if (isEn()) translateElementTree(document.getElementById('page-body'));
+    if (isEn()) translateElementTree(document.getElementById('rep-body'));
   };
   const _origSyncSetup = syncSetupUI;
   syncSetupUI = function() {
