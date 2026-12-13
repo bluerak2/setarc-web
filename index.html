@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.7</title>
+  <title>SETARC v5.8</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4685,7 +4685,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.7';
+const APP_VERSION = '5.8';
 const APP_BUILD_DATE = '2026.12.13';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -11469,6 +11469,10 @@ function renderTrainTab() {
   if (uiState.trainSub === 'library' && !window.__v54ToLib) uiState.trainSub = 'today';
   const _libView = document.getElementById('train-library-view');
   if (_libView) _libView.style.display = uiState.trainSub === 'library' ? 'block' : 'none';
+  /* v5.8 — 위 가드로 today로 돌아올 때 세그먼트(.active)도 함께 맞춘다 */
+  const _tsT = document.getElementById('ts-today'), _tsL = document.getElementById('ts-library');
+  if (_tsT) _tsT.classList.toggle('active', uiState.trainSub !== 'library');
+  if (_tsL) _tsL.classList.toggle('active', uiState.trainSub === 'library');
   document.getElementById('dock-live-dot').classList.toggle('show', !!(activeSession && activeSession.started));
   if (activeSession && !uiState.trainListMode) {
     document.getElementById('train-idle').style.display = 'none';
@@ -12261,8 +12265,12 @@ function renderFreePickerList() {
     if (eqF !== 'all' && getExerciseEquipType(n) !== eqF) return false;
     if (q) return matchesExerciseSearch(n, q) && (freePickFilter === '★ 즐겨찾기' ? isFavoriteExercise(n) : true);
     return matchesFilter(n, freePickFilter, []);
-  }).sort((a, b) => (isFavoriteExercise(b) ? 1 : 0) - (isFavoriteExercise(a) ? 1 : 0))
-    .sort((a, b) => (EX_EFFECTIVENESS_SCORE[b] || 13) - (EX_EFFECTIVENESS_SCORE[a] || 13));
+  }).sort((a, b) => {
+    /* v5.8 — 즐겨찾기 우선 정렬과 점수 정렬을 한 비교기로 합쳐, 점수 정렬이 즐겨찾기 고정을 덮어쓰지 않게 */
+    const fa = isFavoriteExercise(a) ? 1 : 0, fb = isFavoriteExercise(b) ? 1 : 0;
+    if (fa !== fb) return fb - fa;
+    return (EX_EFFECTIVENESS_SCORE[b] || 13) - (EX_EFFECTIVENESS_SCORE[a] || 13);
+  });
   const el = document.getElementById('free-pick-list');
   if (!el) return;
   el.innerHTML = list.length ? list.map(n => {
@@ -12881,7 +12889,7 @@ function updateStickyActionBar() {
   if (next) {
     bar.innerHTML = `
       <div class="next-set-bar">
-        <div style="min-width:0;flex:1;cursor:pointer;" onclick="document.getElementById('ex-card-${next.ei}').scrollIntoView({behavior:'smooth',block:'center'})">
+        <div style="min-width:0;flex:1;cursor:pointer;" onclick="scrollToExCard(${next.ei})">
           <div style="font-size:11px;font-weight:700;color:var(--ink-2);">다음 · ${next.exName} (${next.label})</div>
           <div style="font-size:15.5px;font-weight:700;color:var(--ink);margin-top:1px;" class="num">${next.set.w > 0 ? next.set.w + 'kg × ' : ''}${next.set.r}회 <span style="font-size:12px;color:var(--volt-text);">· RIR ${next.set.rir}</span></div>
         </div>
