@@ -6199,7 +6199,8 @@ function renderSessionStudio() {
               + '<div class="prog-opts-row">' + rirRec.options.map(function(opt, oi) {
                   const curW = work.length ? Number(work[0].w) : null;
                   const curR = work.length ? Number(work[0].r) : null;
-                  const sel = (curW !== null) ? (Number(opt.w) === curW && Number(opt.r) === curR) : !!opt.primary;
+                  const anyMatch = (curW !== null) && rirRec.options.some(function(o) { return Number(o.w) === curW && Number(o.r) === curR; });
+                  const sel = anyMatch ? (Number(opt.w) === curW && Number(opt.r) === curR) : !!opt.primary;
                   return '<button type="button" class="prog-opt ' + (sel ? 'on' : '') + '" onclick="applyProgressionChoice(' + ei + ', ' + opt.w + ', ' + opt.r + ', \'' + escJs(opt.label) + '\', ' + oi + ')">'
                     + '<span class="prog-radio">✓</span><span class="prog-txt">' + opt.label + '</span></button>';
                 }).join('') + '</div>'
