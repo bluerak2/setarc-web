@@ -1,0 +1,27 @@
+name: SETARC v5.1 assemble
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join index.html parts
+        run: cat v50_index.part00.txt v50_index.part01.txt v50_index.part02.txt v50_index.part03.txt > index.html
+      - name: Verify build
+        run: |
+          grep -c "const APP_VERSION = '5.1';" index.html
+          wc -c index.html
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "SETARC v5.1 index"
+          git push
