@@ -1,0 +1,1502 @@
+lex:1;" onclick="openOnboardingTutorial(1)">30초 맞춤 루틴 세팅 시작 →</button>
+      </div>
+      <button class="ob-restore-link" onclick="document.getElementById('import-file').click()">
+        기존 SETARC 사용자이신가요? <b style="color:var(--volt-text);">백업 파일(JSON) 불러오기 →</b>
+      </button>`;
+  } else if (obStep === 1) {
+    bodyHtml = `
+      <div class="ob-illus teal">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <h3 class="ob-title">내 신체 정보를 알려주세요</h3>
+      <p class="ob-desc">키·몸무게·나이·성별에 맞춰 시작 중량과 하루 권장 수분·단백질을 자동 계산합니다.</p>
+      <div class="ob-choice-grid" style="margin-bottom:9px;">
+        <button class="ob-choice ${obDraft.gender==='M'?'on':''}" style="text-align:center;align-items:center;" onclick="setObField('gender','M',true)"><b>남성</b></button>
+        <button class="ob-choice ${obDraft.gender==='F'?'on':''}" style="text-align:center;align-items:center;" onclick="setObField('gender','F',true)"><b>여성</b></button>
+      </div>
+      <div class="ob-form-grid">
+        <div class="ob-field"><label>키 (cm)</label><input type="number" step="0.5" value="${obDraft.height}" oninput="setObField('height', Number(this.value))" /></div>
+        <div class="ob-field"><label>몸무게 (kg)</label><input type="number" step="0.5" value="${obDraft.weight}" oninput="setObField('weight', Number(this.value))" /></div>
+        <div class="ob-field" style="grid-column:span 2;"><label>나이 (만 나이 · 세)</label><input type="number" value="${obDraft.age}" oninput="setObField('age', Number(this.value))" /></div>
+      </div>
+      <div id="ob-body-preview" class="cap num" style="text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:14px;"></div>
+      <div class="ob-foot">
+        <button class="btn-out" style="flex:0.35;" onclick="openOnboardingTutorial(0)">이전</button>
+        <button class="btn-volt" style="flex:1;" onclick="openOnboardingTutorial(2)">다음 (목표 · 주간 횟수)</button>
+      </div>`;
+  } else if (obStep === 2) {
+    const goals = [
+      ['fatloss', '체지방 감량 집중 (유산소 중심)', '유산소 35~40분 + 가벼운 전신 · 웨이트 부담 없이 감량', true],
+      ['cut', '감량 · 근보존', '웨이트 + 유산소 병행', false],
+      ['hypertrophy', '근비대 · 몸만들기', '근육량 · 부위별 볼륨', false],
+      ['strength', '근력 · 중량 향상', '복합관절 6~8회 스트렝스', false],
+      ['balanced', '체력 · 건강 균형', '무리 없는 전신 균형 관리', false]
+    ];
+    bodyHtml = `
+      <div class="ob-illus">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+      </div>
+      <h3 class="ob-title">운동 목표와 주간 횟수는?</h3>
+      <p class="ob-desc">선택하신 전략과 주간 횟수에 맞춰 가장 효율적인 루틴과 유산소를 설계합니다.</p>
+      <div class="ob-choice-grid">
+        ${goals.map(([k, t, d, full]) => `
+          <button class="ob-choice ${obDraft.goal===k?'on':''}" ${full ? 'style="grid-column:span 2;"' : ''} onclick="setObField('goal','${k}',true)">
+            <b>${t}</b><span>${d}</span>
+          </button>`).join('')}
+      </div>
+      <div class="cap" style="text-align:left;margin-bottom:6px;color:var(--ink);">일주일에 몇 번 운동하시나요?</div>
+      <div class="ob-freq-row step7">
+        ${[1,2,3,4,5,6,7].map(n => `<button class="ob-freq-btn ${Number(obDraft.weeklyDays)===n?'on':''}" onclick="setObField('weeklyDays',${n},true)">${n}</button>`).join('')}
+      </div>
+      <div class="cap" style="margin:-8px 0 12px;color:var(--ink-3);">${weeklyDaysNote(Number(obDraft.weeklyDays) || 4)}</div>
+      ${Number(obDraft.weeklyDays) === 4 ? `
+      <label class="ob-toggle-row" style="margin-top:-4px;margin-bottom:12px;">
+        <span style="font-size:12px;">팔·어깨 집중 보강 (하체 날 초반 팔 선배치)</span>
+        <input type="checkbox" ${obDraft.armFocus ? 'checked' : ''} onchange="setObField('armFocus', this.checked, true)" style="width:17px;height:17px;accent-color:var(--volt);" />
+      </label>` : ''}
+      <div class="ob-foot">
+        <button class="btn-out" style="flex:0.35;" onclick="openOnboardingTutorial(1)">이전</button>
+        <button class="btn-volt" style="flex:1;" onclick="openOnboardingTutorial(3)">다음 (운동 경험 · 근력)</button>
+      </div>`;
+  } else if (obStep === 3) {
+    const L = obDraft.lifts || {};
+    const bodyLine = `${obDraft.gender === 'F' ? '여성' : '남성'} · ${Number(obDraft.age) || 28}세 · ${Number(obDraft.height) || 175}cm · ${Number(obDraft.weight) || 70}kg`;
+    bodyHtml = `
+      <h3 class="ob-title" style="margin-bottom:4px;">5대 운동 최고 기록</h3>
+      <p class="ob-desc" style="margin-bottom:8px;">아는 종목만 적어주세요. 나머지는 신체 정보로 맞춥니다.</p>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 11px;margin-bottom:10px;">
+        <span class="cap num" style="color:var(--ink-2);">${bodyLine}</span>
+        <button type="button" class="cap" style="color:var(--volt-text);font-weight:700;" onclick="openOnboardingTutorial(1)">수정</button>
+      </div>
+      <div class="ob-choice-grid" style="margin-bottom:10px;">
+        <button class="ob-choice ${!obDraft.hasExperience ? 'on' : ''}" style="text-align:center;align-items:center;" onclick="setObField('hasExperience', false, true)"><b>처음이에요</b></button>
+        <button class="ob-choice ${obDraft.hasExperience ? 'on' : ''}" style="text-align:center;align-items:center;" onclick="setObField('hasExperience', true, true)"><b>경험 있어요</b></button>
+      </div>
+      ${obDraft.hasExperience ? `
+        <div class="ob-lift-list">
+          ${LIFT_KEYS_V50.map(l => {
+            const rec = L[l.key] || {};
+            const e1 = epley1RM(rec.w, rec.r);
+            return `<div class="lift-row">
+              <div class="lift-name">${l.name}<small>${l.tag}${e1 ? ` · 1RM ${e1}kg` : ''}</small></div>
+              <input class="lift-in" type="number" inputmode="decimal" step="2.5" min="0" placeholder="kg" value="${rec.w || ''}" oninput="setObLiftField('${l.key}','w',this.value)" />
+              <input class="lift-in" type="number" inputmode="numeric" step="1" min="1" max="30" placeholder="회" value="${rec.r || ''}" oninput="setObLiftField('${l.key}','r',this.value)" />
+            </div>`;
+          }).join('')}
+        </div>
+        <div id="ob-lift-preview" class="cap num" style="text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:10px 0 12px;line-height:1.45;"></div>
+      ` : `
+        <div class="card" style="background:var(--surface-2);padding:12px 14px;margin-bottom:14px;text-align:left;font-size:12.5px;color:var(--ink-2);line-height:1.55;">
+          체중·성별·나이 기준의 <b>안전한 입문 중량</b>으로 자동 세팅합니다.
+        </div>
+      `}
+      <div class="ob-foot">
+        <button class="btn-out" style="flex:0.35;" onclick="openOnboardingTutorial(2)">이전</button>
+        <button class="btn-volt" style="flex:1;" onclick="openOnboardingTutorial(4)">다음</button>
+      </div>
+      <button class="ob-restore-link" onclick="skipLiftRecordsAndNext()">기록 모름 · 신체 정보로 자동 설정 →</button>`;
+  } else if (obStep === 4) {
+    const plan = generateRecommendedPlan(obDraft);
+    const cal = plan.cal;
+    const calBadge = cal && !cal.fallbackExp
+      ? ` · ${cal.enteredCount}종목 근력 맞춤 (${cal.tier})`
+      : (cal && cal.fallbackExp ? ' · 경험자 맞춤' : ' · 입문 안전 세팅');
+    bodyHtml = `
+      <div style="text-align:center;margin-bottom:8px;">
+        <span class="badge b-solid-volt" style="margin-bottom:6px;">주 ${obDraft.weeklyDays}회 · ${plan.repCfg.goalName}${calBadge}</span>
+        <h3 class="ob-title" style="font-size:18.5px;margin-bottom:6px;">${plan.splitTitle}</h3>
+        <p class="ob-desc" style="margin-bottom:10px;font-size:12.5px;">${plan.splitReason}</p>
+      </div>
+      <div class="ob-plan-box">
+        ${plan.routines.map((rt, idx) => `
+          <div class="ob-plan-row">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+              <span class="badge b-volt" style="font-size:10px;padding:2px 6px;">Day ${idx + 1}</span>
+              <b style="font-size:13px;color:var(--ink);">${rt.name}</b>
+              <span class="cap" style="margin-left:auto;font-size:11px;">${rt.exercises.length}종목</span>
+            </div>
+            <div class="cap" style="font-size:11px;color:var(--ink-3);line-height:1.45;">${rt.exercises.map(e => {
+              const work = (e.sets || []).filter(s => !s.warm);
+              const w0 = work[0] ? work[0].w : 0;
+              const r0 = work[0] ? work[0].r : 10;
+              return `${e.name}${w0 > 0 ? `(${w0}kg×${r0}·${work.length}셋)` : ''}`;
+            }).join(' · ')}</div>
+          </div>`).join('')}
+      </div>
+      <label class="ob-toggle-row">
+        <span>이 추천 분할·루틴을 내 루틴으로 바로 적용</span>
+        <input type="checkbox" ${obDraft.applyRoutines ? 'checked' : ''} onchange="setObField('applyRoutines', this.checked, true)" style="width:18px;height:18px;accent-color:var(--volt);" />
+      </label>
+      <div class="ob-foot">
+        <button class="btn-out" style="flex:0.35;" onclick="openOnboardingTutorial(3)">이전</button>
+        <button class="btn-volt" style="flex:1;" onclick="openOnboardingTutorial(5)">다음 (핵심 기능 안내)</button>
+      </div>`;
+  } else {
+    bodyHtml = `
+      <div class="ob-illus teal">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      </div>
+      <h3 class="ob-title">SETARC 스마트 코칭 3가지</h3>
+      <p class="ob-desc">운동 기록이 쌓일수록 내 몸에 맞춰 무게와 휴식시간을 자동으로 최적화해 드려요.</p>
+      <div class="ob-points">
+        <div class="ob-pt"><span class="ob-pt-badge">RIR</span><span><b>여유 횟수(RIR) 자동 강도 조절</b> — 세트 후 더 들 수 있던 횟수를 기록하면 다음 세트 횟수와 다음 주 증량(+2.5/+5kg)을 자동 제안해요.</span></div>
+        <div class="ob-pt"><span class="ob-pt-badge">몸</span><span><b>체성분 기록 연동</b> — 하단 <b>체성분</b> 탭에 체성분을 입력하면 수분·단백질 목표, 유산소 시간, 근손실 방어 강도까지 연동됩니다.</span></div>
+        <div class="ob-pt"><span class="ob-pt-badge">⏱</span><span><b>음악 방해 없는 상단바 타이머</b> — 세트 완료 시 맞춤 휴식이 시작되며 10초 전·완료 순간에만 음악 소리를 살짝 줄여 알려줘요.</span></div>
+      </div>
+      <p class="cap" style="text-align:left;font-size:11.5px;color:var(--ink-3);margin:0 0 12px;line-height:1.5;">
+        ※ 본 앱의 운동·체성분·영양 정보는 일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
+      </p>
+      <div class="ob-foot">
+        <button class="btn-out" style="flex:0.32;" onclick="openOnboardingTutorial(4)">이전</button>
+        <button class="btn-volt" style="flex:1;" onclick="applyOnboardingPlanAndStart()">맞춤 설정 적용하고 시작!</button>
+      </div>`;
+  }
+
+  card.innerHTML = `
+    <div class="ob-top">
+      <div class="ob-dots">${dots}</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="ob-lang-pill">
+          <button type="button" class="ob-lang-btn ${getLang()==='ko'?'on':''}" onclick="setAppLang('ko')">한국어</button>
+          <button type="button" class="ob-lang-btn ${getLang()==='en'?'on':''}" onclick="setAppLang('en')">EN</button>
+        </div>
+        <button onclick="closeOnboardingTutorial()" style="font-size:12.5px;font-weight:600;color:var(--ink-2);padding:4px 6px;">건너뛰기</button>
+      </div>
+    </div>
+    ${bodyHtml}`;
+
+  if (obStep === 1) updateObBodyPreview();
+  if (obStep === 3 && obDraft.hasExperience) updateObLiftPreview();
+}
+
+/* =========================================================================
+   SETARC v4.2 — 전체 운동 목록 (전 종목 2프레임 동작 미리보기)
+   · 설정 맨 아래의 조용한 보조 버튼에서 열린다.
+   · EXERCISE_DB 223종 전체를 검색·부위 필터와 함께 보여주고,
+     각 카드는 96px 썸네일 2프레임이 교대로 재생된다.
+   · 카드를 누르면 기존 openExercisePreviewSheet 의 큰 2프레임이 열리고,
+     닫으면 보던 필터·스크롤 위치 그대로 목록으로 돌아온다.
+   ========================================================================= */
+let allExState = { q: '', cat: '전체', scroll: 0 };
+let allExPreviewReturn = false;
+const ALL_EX_CATS = [
+  { key: '전체' },
+  { key: '가슴', groups: ['가슴'] },
+  { key: '등', groups: ['광배', '승모', '등'] },
+  { key: '어깨', groups: ['어깨'] },
+  { key: '하체', groups: ['대퇴사두', '햄스트링', '엉덩이', '종아리', '내전근'] },
+  { key: '이두', groups: ['이두'] },
+  { key: '삼두', groups: ['삼두'] },
+  { key: '전완', groups: ['전완'] },
+  { key: '복근/코어', groups: ['복근', '코어', '척추기립근'] }
+];
+const ALL_EX_EQUIP_LABEL = { smith: '스미스', cable: '케이블', machine: '머신', dumbbell: '덤벨', barbell: '바벨', bodyweight: '맨몸' };
+function getAllExerciseNames() { return Object.keys(EXERCISE_DB || {}); }
+/* v4.2 — 목록 배지용 장비 판별 (이름 키워드만 보는 getExerciseEquipType 보다 실제 기구에 가깝게) */
+function getExerciseEquipLabelKor(exName) {
+  const n = String(exName || '');
+  if (!n) return ALL_EX_EQUIP_LABEL.bodyweight;
+  if (/스미스/.test(n)) return ALL_EX_EQUIP_LABEL.smith;
+  if (isPinMachineEx(n)) return ALL_EX_EQUIP_LABEL.machine;
+  if (/케이블|페이스 풀|팰로프|베이지안|카타나/.test(n)) return ALL_EX_EQUIP_LABEL.cable;
+  if (/덤벨|고블릿|크록|조트만|파머스/.test(n)) return ALL_EX_EQUIP_LABEL.dumbbell;
+  if (/머신|핵 슬라이드|핵 스쿼트|리니어|바이킹|펜듈럼|레그 ?프레스|몬스터 글루트|시티드 레그 프레스|인클라인 숄더 프레스 콤보/.test(n)) return ALL_EX_EQUIP_LABEL.machine;
+  if (isFreeBarbellEx(n)) return ALL_EX_EQUIP_LABEL.barbell;
+  if (/바벨|이지바|EZ바|티바|트랩바|랜드마인|메도우즈|랙 풀|플레이트|켈소/.test(n)) return ALL_EX_EQUIP_LABEL.barbell;
+  return ALL_EX_EQUIP_LABEL.bodyweight;
+}
+function matchAllExCat(exName, cat) {
+  if (cat === '전체') return true;
+  const conf = ALL_EX_CATS.find(c => c.key === cat);
+  if (!conf || !conf.groups) return true;
+  const prim = getMuscleInfo(exName).primary || [];
+  return prim.some(m => conf.groups.indexOf(m) >= 0);
+}
+function getAllExFilteredNames() {
+  const q = normSearchStr(allExState.q);
+  return getAllExerciseNames().filter(n => {
+    if (!matchAllExCat(n, allExState.cat)) return false;
+    if (!q) return true;
+    const prim = (getMuscleInfo(n).primary || []).join(' ');
+    return normSearchStr(n).indexOf(q) >= 0 || normSearchStr(prim).indexOf(q) >= 0;
+  });
+}
+function allExThumbHtml(exName) {
+  const a = getExerciseArtThumbPath(exName, false);
+  const b = getExerciseArtThumbPath(exName, true);
+  if (a && b && a !== b) {
+    return `<span class="allex-thumb"><img class="alx-a" src="${a}" alt="" loading="lazy" decoding="async"/><img class="alx-b" src="${b}" alt="" loading="lazy" decoding="async"/></span>`;
+  }
+  if (a) return `<span class="allex-thumb"><img src="${a}" alt="" loading="lazy" decoding="async"/></span>`;
+  return `<span class="allex-thumb">${exArtIconSvg(getExerciseEquipKind(exName), 40)}</span>`;
+}
+function allExRowHtml(exName) {
+  const info = getMuscleInfo(exName);
+  const prim = (info.primary || []).join(' · ') || '전신';
+  return `<button type="button" class="allex-row" data-ex-name="${escJs(exName)}" onclick="openAllExPreview('${escJs(exName)}')">
+    ${allExThumbHtml(exName)}
+    <span class="allex-meta">
+      <span class="allex-name">${exName}</span>
+      <span class="allex-badges"><span class="badge b-teal">주동근 · ${prim}</span><span class="badge b-muted">${getExerciseEquipLabelKor(exName)}</span></span>
+    </span>
+    <span style="color:var(--ink-3);font-size:16px;line-height:1;">›</span>
+  </button>`;
+}
+function renderAllExercisesRows() {
+  const box = document.getElementById('allex-list');
+  if (!box) return;
+  const list = getAllExFilteredNames();
+  const cnt = document.getElementById('allex-count');
+  if (cnt) cnt.textContent = `${list.length} / ${getAllExerciseNames().length} 종목`;
+  box.innerHTML = list.length ? list.map(allExRowHtml).join('') : '<div class="allex-empty">검색 결과가 없습니다</div>';
+}
+function openAllExercisesModal(keepState) {
+  allExPreviewReturn = false;
+  if (!keepState) allExState = { q: '', cat: '전체', scroll: 0 };
+  const total = getAllExerciseNames().length;
+  openSheet(`
+    <div class="allex-top">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <div>
+          <div style="font-size:17px;font-weight:700;">전체 운동 목록</div>
+          <div class="cap" style="margin-top:2px;">전 종목 2프레임 동작 미리보기 · ${total}종목</div>
+        </div>
+        <button type="button" class="badge b-muted" style="padding:6px 10px;cursor:pointer;" onclick="closeSheet()">닫기</button>
+      </div>
+      <input class="allex-search" id="allex-q" type="search" inputmode="search" placeholder="종목명·부위 검색" value="${escJs(allExState.q)}" oninput="allExOnSearch(this.value)" />
+      <div class="allex-chips">${ALL_EX_CATS.map(c => `<button type="button" class="allex-chip ${c.key === allExState.cat ? 'active' : ''}" data-cat="${c.key}" onclick="allExSetCat('${c.key}')">${c.key}</button>`).join('')}</div>
+      <div class="allex-count" id="allex-count"></div>
+    </div>
+    <div id="allex-list"></div>
+    <div class="cap" style="text-align:center;margin:10px 0 2px;">항목을 누르면 큰 2프레임 동작이 열립니다</div>
+  `);
+  renderAllExercisesRows();
+  const sheet = document.querySelector('#sheet-bg .sheet');
+  if (sheet && keepState && allExState.scroll) sheet.scrollTop = allExState.scroll;
+}
+function allExOnSearch(v) {
+  allExState.q = String(v || '');
+  renderAllExercisesRows();
+}
+function allExSetCat(cat) {
+  allExState.cat = cat;
+  document.querySelectorAll('#sheet-content .allex-chip').forEach(el => el.classList.toggle('active', el.getAttribute('data-cat') === cat));
+  renderAllExercisesRows();
+}
+function openAllExPreview(name) {
+  const sheet = document.querySelector('#sheet-bg .sheet');
+  allExState.scroll = sheet ? sheet.scrollTop : 0;
+  allExPreviewReturn = true;
+  openExercisePreviewSheet(name, true);
+}
+
+function openSheet(html) { document.getElementById('sheet-content').innerHTML = html; document.getElementById('sheet-bg').classList.add('open'); const _s0 = document.querySelector('#sheet-bg .sheet'); if (_s0) _s0.scrollTop = 0; startExerciseHeroAnim(); }
+function closeSheet() {
+  stopExerciseHeroAnim();
+  /* v4.2 — 전체 운동 목록에서 연 미리보기는 닫으면 목록으로 돌아간다 */
+  if (allExPreviewReturn) { allExPreviewReturn = false; openAllExercisesModal(true); return; }
+  document.getElementById('sheet-bg').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+function openGuideSheet() {
+  const guideMap = getMuscleGuideMap();
+  const rows = Object.entries(guideMap).map(([m, g]) => `
+    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;">
+      <b>${m}${g.focus ? ' <span class="cap" style="color:var(--volt-text);">보강</span>' : ''}</b><span class="cap">최소 ${g.mev} · <b style="color:var(--volt-text);">적정 ${g.mav[0]}~${g.mav[1]}</b> · 최대 ${g.mrv}</span>
+    </div>`).join('');
+  openSheet(`
+    <h3 style="margin:0 0 6px;font-size:19px;font-weight:700;">RIR · 주당 적정 세트 가이드</h3>
+    <p class="sub" style="margin:0 0 8px;"><b>RIR</b>은 세트 종료 시 더 들 수 있는 여유 횟수입니다. 이번 주 RIR과 부위별 세트 결과를 바탕으로 다음 주 루틴을 자동 최적화합니다.</p>
+    <div style="margin-bottom:12px;"><span class="badge b-teal b-txt">${getVolumeBasisLabel()}</span></div>
+    <div class="card" style="padding:4px 14px;margin-bottom:14px;">${rows}</div>
+    <button class="btn-out" onclick="closeSheet()">닫기</button>
+  `);
+}
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('pwa-install-box').style.display = 'flex'; });
+document.getElementById('pwa-install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') { document.getElementById('pwa-install-box').style.display = 'none'; showToast('SETARC 설치 완료'); }
+  deferredPrompt = null;
+});
+async function forceRefreshAppCache() {
+  try {
+    showToast('최신 버전으로 새로고침하는 중...');
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+  } catch (e) {}
+  location.replace(location.pathname + '?v=' + APP_VERSION + '&t=' + Date.now());
+}
+
+
+function isIosSafariBrowser() {
+  try {
+    const ua = navigator.userAgent || '';
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
+    return isIos && !isStandalone && !getNativeRestPlugin();
+  } catch (e) { return false; }
+}
+function dismissIosInstallBanner() {
+  try { localStorage.setItem('setarc_ios_banner_dismissed', '1'); } catch (e) {}
+  const el = document.getElementById('ios-install-box');
+  if (el) el.style.display = 'none';
+}
+function openIosInstallGuideSheet() {
+  openSheet(`
+    <div style="text-align:left;">
+      <h3 style="margin:0 0 8px;font-size:19px;font-weight:700;">아이폰 홈 화면에 앱으로 추가</h3>
+      <p class="sub" style="margin:0 0 12px;">Safari에서 한 번만 추가하면 주소창 없이 일반 앱처럼 바로 실행할 수 있어요.</p>
+      <div class="card" style="background:var(--surface-2);padding:14px;font-size:13px;line-height:1.7;color:var(--ink-2);">
+        <div><b style="color:var(--volt-text);">1단계.</b> 반드시 <b>Safari 브라우저</b>로 이 주소를 엽니다. (카카오톡 내부 브라우저라면 오른쪽 아래 Safari로 열기)</div>
+        <div style="margin-top:6px;"><b style="color:var(--volt-text);">2단계.</b> Safari 하단 가운데 <b>공유 아이콘(□↑)</b>을 누릅니다.</div>
+        <div style="margin-top:6px;"><b style="color:var(--volt-text);">3단계.</b> 아래로 내려 <b>'홈 화면에 추가'</b>를 누른 뒤 오른쪽 위 <b>'추가'</b>를 누르면 완료!</div>
+      </div>
+      <div class="cap" style="margin:0 0 12px;color:var(--ink-3);line-height:1.5;">
+        ※ 모든 운동 기록은 아이폰 내부에만 독립 저장됩니다. iOS 정책상 화면을 켜둔 상태에서 휴식 타이머 알림이 가장 정확히 동작합니다.
+      </div>
+      <button type="button" class="btn-volt" onclick="closeSheet()">확인했어요</button>
+    </div>
+  `);
+}
+if (isIosSafariBrowser()) {
+  try {
+    if (!localStorage.getItem('setarc_ios_banner_dismissed')) {
+      const ibox = document.getElementById('ios-install-box');
+      if (ibox) ibox.style.display = 'flex';
+    }
+  } catch (e) {}
+}
+
+if (!getNativeRestPlugin() && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  let _swRefreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (_swRefreshing) return;
+    _swRefreshing = true;
+    location.reload();
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+      swRegRef = reg;
+      reg.update().catch(() => {});
+      if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            nw.postMessage({ type: 'SKIP_WAITING' });
+          }
+        });
+      });
+    }).catch(() => {});
+  });
+}
+
+
+/* =========================================================================
+   21. FULL BILINGUAL ENGINE (KOREAN / ENGLISH · AUTO SYSTEM LANGUAGE DETECT)
+       Preserves canonical Korean storage keys so switching languages never
+       breaks history, charts, or JSON backups!
+   ========================================================================= */
+function getLang() {
+  const pref = state?.prefs?.lang || 'auto';
+  if (pref === 'ko') return 'ko';
+  if (pref === 'en') return 'en';
+  try {
+    const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+    return nav.startsWith('ko') ? 'ko' : 'en';
+  } catch (e) {
+    return 'ko';
+  }
+}
+function isEn() { return getLang() === 'en'; }
+
+const EX_EN = {
+  '바벨 벤치 프레스': 'Barbell Bench Press',
+  '스미스 머신 벤치 프레스': 'Smith Machine Bench Press',
+  '덤벨 벤치 프레스': 'Dumbbell Bench Press',
+  '인클라인 벤치 프레스': 'Incline Barbell Bench Press',
+  '스미스 인클라인 벤치 프레스': 'Smith Incline Bench Press',
+  '인클라인 덤벨 프레스': 'Incline Dumbbell Press',
+  '디클라인 벤치 프레스': 'Decline Bench Press',
+  '체스트 프레스 머신': 'Chest Press Machine',
+  '인클라인 체스트 프레스 머신': 'Incline Chest Press Machine',
+  '펙 플라이 머신': 'Pec Fly Machine',
+  '덤벨 플라이': 'Dumbbell Fly',
+  '인클라인 덤벨 플라이': 'Incline Dumbbell Fly',
+  '케이블 크로스오버': 'Cable Crossover',
+  '로우 케이블 플라이': 'Low Cable Fly',
+  '딥스': 'Dips',
+  '어시스트 딥스': 'Assisted Dips',
+  '중량 딥스': 'Weighted Dips',
+  '푸쉬업': 'Push-Up',
+  '랜드마인 프레스': 'Landmine Press',
+  '풀업 (턱걸이)': 'Pull-Up',
+  '친업 (언더그립 풀업)': 'Chin-Up',
+  '중량 풀업': 'Weighted Pull-Up',
+  '뉴트럴그립 풀업': 'Neutral-Grip Pull-Up',
+  '어시스트 풀 업': 'Assisted Pull-Up',
+  '랫 풀다운': 'Lat Pulldown',
+  '언더그립 랫 풀다운': 'Underhand Lat Pulldown',
+  '맥그립 랫 풀다운': 'MAG-Grip Lat Pulldown',
+  '원암 랫 풀다운': 'Single-Arm Lat Pulldown',
+  '와이드 그립 케이블 로우': 'Wide-Grip Cable Row',
+  '켈소 슈러그': 'Kelso Shrug',
+  '원암 케이블 리버스 플라이': 'Single-Arm Cable Reverse Fly',
+  '원암 케이블 오버헤드 익스텐션': 'Single-Arm Cable Overhead Extension',
+  '글루트 햄 레이즈': 'Glute-Ham Raise',
+  '시티드 케이블 로우': 'Seated Cable Row',
+  '시티드 로우 머신': 'Seated Row Machine',
+  '하이 로우 머신': 'High Row Machine',
+  '로우 로우 머신': 'Low Row Machine',
+  '티바 로우': 'T-Bar Row',
+  '체스트 서포티드 티바 로우': 'Chest-Supported T-Bar Row',
+  '인클라인 덤벨 로우 (씰 로우)': 'Incline Dumbbell Row',
+  '바벨 로우': 'Barbell Row',
+  '펜들레이 로우': 'Pendlay Row',
+  '스트레이트 암 풀다운': 'Straight-Arm Pulldown',
+  '덤벨 풀오버': 'Dumbbell Pullover',
+  '바벨 슈러그': 'Barbell Shrug',
+  '덤벨 슈러그': 'Dumbbell Shrug',
+  '바벨 오버헤드 프레스 (밀리터리)': 'Barbell Overhead Press',
+  '스미스 숄더 프레스': 'Smith Shoulder Press',
+  '스미스 머신 오버헤드 프레스': 'Smith Overhead Press',
+  '덤벨 숄더 프레스': 'Dumbbell Shoulder Press',
+  '아놀드 프레스': 'Arnold Press',
+  '숄더 프레스 머신': 'Shoulder Press Machine',
+  '머신 레터럴 레이즈': 'Machine Lateral Raise',
+  '덤벨 레터럴 레이즈': 'Dumbbell Lateral Raise',
+  '케이블 레터럴 레이즈': 'Cable Lateral Raise',
+  '이지바 프론트 레이즈': 'EZ-Bar Front Raise',
+  '덤벨 프론트 레이즈': 'Dumbbell Front Raise',
+  '플레이트 프론트 레이즈': 'Plate Front Raise',
+  '리버스 펙 덱 플라이': 'Reverse Pec Deck Fly',
+  '펙 덱 리어 델트': 'Pec Deck Rear Delt',
+  '벤트오버 덤벨 리어 델트 레이즈': 'Bent-Over Rear Delt Raise',
+  '리버스 케이블 플라이': 'Reverse Cable Fly',
+  '페이스 풀': 'Face Pull',
+  '바벨 업라이트 로우': 'Barbell Upright Row',
+  '케이블 업라이트 로우': 'Cable Upright Row',
+  '바벨 스쿼트': 'Barbell Squat',
+  '프론트 스쿼트': 'Front Squat',
+  '고블릿 스쿼트': 'Goblet Squat',
+  '스미스 스쿼트': 'Smith Machine Squat',
+  '핵 스쿼트': 'Hack Squat',
+  '핵 스쿼트 머신': 'Hack Squat Machine',
+  'V스쿼트 머신': 'V-Squat Machine',
+  '펜듈럼 스쿼트': 'Pendulum Squat',
+  '레그 프레스': 'Leg Press',
+  '불가리안 스플릿 스쿼트': 'Bulgarian Split Squat',
+  '덤벨 런지': 'Dumbbell Lunge',
+  '워킹 런지': 'Walking Lunge',
+  '스텝 업': 'Step-Up',
+  '머신 레그 익스텐션': 'Leg Extension Machine',
+  '레그 익스텐션': 'Leg Extension',
+  '컨벤셔널 데드리프트': 'Conventional Deadlift',
+  '스모 데드리프트': 'Sumo Deadlift',
+  '트랩바 데드리프트': 'Trap Bar Deadlift',
+  '바벨 루마니안 데드리프트': 'Barbell Romanian Deadlift',
+  '루마니안 데드리프트': 'Romanian Deadlift',
+  '덤벨 루마니안 데드리프트': 'Dumbbell Romanian Deadlift',
+  '굿모닝': 'Good Morning',
+  '머신 시티드 레그 컬': 'Seated Leg Curl Machine',
+  '시티드 레그 컬': 'Seated Leg Curl',
+  '라잉 레그 컬': 'Lying Leg Curl',
+  '스탠딩 레그 컬': 'Standing Leg Curl',
+  '힙 쓰러스트': 'Barbell Hip Thrust',
+  '힙 쓰러스트 머신': 'Hip Thrust Machine',
+  '케이블 킥백': 'Cable Glute Kickback',
+  '힙 어브덕션 머신 (아웃타이)': 'Hip Abduction Machine',
+  '힙 어덕션 머신 (이너타이)': 'Hip Adduction Machine',
+  '카프 레이즈': 'Calf Raise',
+  '스탠딩 카프 레이즈': 'Standing Calf Raise',
+  '시티드 카프 레이즈': 'Seated Calf Raise',
+  '바벨 컬': 'Barbell Curl',
+  '바벨 컬 (이지바)': 'EZ-Bar Curl',
+  '덤벨 바이셉 컬': 'Dumbbell Bicep Curl',
+  '인클라인 덤벨 컬': 'Incline Dumbbell Curl',
+  '프리처 컬 머신': 'Preacher Curl Machine',
+  '이지바 프리처 컬': 'EZ-Bar Preacher Curl',
+  '컨센트레이션 컬': 'Concentration Curl',
+  '스파이더 컬': 'Spider Curl',
+  '케이블 바이셉 컬': 'Cable Bicep Curl',
+  '덤벨 해머 컬': 'Dumbbell Hammer Curl',
+  '케이블 로프 해머 컬': 'Cable Rope Hammer Curl',
+  '리버스 바벨 컬': 'Reverse Barbell Curl',
+  '바벨 리스트 컬': 'Barbell Wrist Curl',
+  '리버스 바벨 리스트 컬': 'Reverse Barbell Wrist Curl',
+  '파머스 워크': "Farmer's Walk",
+  '케이블 트라이셉 푸쉬다운': 'Cable Tricep Pushdown',
+  '케이블 로프 푸쉬다운': 'Cable Rope Pushdown',
+  '오버헤드 케이블 트라이셉 익스텐션 I': 'Overhead Cable Tricep Extension',
+  '케이블 로프 트라이셉 익스텐션': 'Cable Rope Tricep Extension',
+  '덤벨 오버헤드 트라이셉 익스텐션': 'Dumbbell Overhead Tricep Extension',
+  '라잉 트라이셉 익스텐션 (스컬 크러셔)': 'Skull Crusher (Lying Tricep Ext.)',
+  '라잉 트라이셉 익스텐션': 'Lying Tricep Extension',
+  '클로즈그립 벤치 프레스': 'Close-Grip Bench Press',
+  '덤벨 킥백': 'Dumbbell Tricep Kickback',
+  '행잉 레그 레이즈': 'Hanging Leg Raise',
+  '행잉 니 레이즈': 'Hanging Knee Raise',
+  '버티컬 레그 레이즈': 'Vertical Leg Raise',
+  '캡틴스 체어 레그 레이즈': "Captain's Chair Leg Raise",
+  '라잉 레그 레이즈': 'Lying Leg Raise',
+  '케이블 크런치': 'Cable Crunch',
+  '크런치': 'Crunch',
+  '머신 크런치': 'Machine Crunch',
+  '디클라인 크런치': 'Decline Crunch',
+  '바이시클 크런치': 'Bicycle Crunch',
+  '플랭크': 'Plank',
+  '사이드 플랭크': 'Side Plank',
+  '러시안 트위스트': 'Russian Twist',
+  '팰로프 프레스': 'Pallof Press',
+  '백 익스텐션': 'Back Extension',
+  // v1.4 Expanded Exercises
+  '인클라인 바벨 벤치 프레스': 'Incline Barbell Bench Press',
+  '수렴형 머신 체스트 프레스': 'Converging Machine Chest Press',
+  '시티드 케이블 체스트 플라이': 'Seated Cable Chest Fly',
+  '케이블 프레스 어라운드': 'Cable Press-Around',
+  '디클라인 덤벨 프레스': 'Decline Dumbbell Press',
+  '디피싯 푸쉬업': 'Deficit Push-Up',
+  '중량 푸쉬업': 'Weighted Push-Up',
+  '하이투로우 케이블 플라이': 'High-to-Low Cable Fly',
+  '플로어 프레스': 'Floor Press',
+  '뉴트럴 그립 랫 풀다운': 'Neutral-Grip Lat Pulldown',
+  '하프 닐링 원암 랫 풀다운': 'Half-Kneeling Single-Arm Lat Pulldown',
+  '원암 덤벨 로우': 'One-Arm Dumbbell Row',
+  '메도우즈 로우': 'Meadows Row',
+  '크로스바디 랫 풀어라운드': 'Cross-Body Lat Pull-Around',
+  '아이소레터럴 로우 머신': 'Iso-Lateral Row Machine',
+  '크록 로우': 'Kroc Row',
+  '인버티드 로우': 'Inverted Row',
+  '45도 백 익스텐션': '45° Back Extension',
+  '머신 슈러그': 'Machine Shrug',
+  '케이블 슈러그': 'Cable Shrug',
+  '랙 풀': 'Rack Pull',
+  '스티프 레그 데드리프트': 'Stiff-Leg Deadlift',
+  '싱글 레그 루마니안 데드리프트': 'Single-Leg RDL',
+  '케이블 힙 어브덕션': 'Cable Hip Abduction',
+  '스미스 머신 런지': 'Smith Machine Lunge',
+  '스미스 머신 힙 쓰러스트': 'Smith Machine Hip Thrust',
+  '바벨 글루트 브릿지': 'Barbell Glute Bridge',
+  '싱글 레그 힙 쓰러스트': 'Single-Leg Hip Thrust',
+  '케이블 풀스루': 'Cable Pull-Through',
+  '시시 스쿼트': 'Sissy Squat',
+  '노르딕 햄스트링 컬': 'Nordic Hamstring Curl',
+  '리버스 노르딕 컬': 'Reverse Nordic Curl',
+  '레그프레스 카프 레이즈': 'Leg Press Calf Raise',
+  '싱글 레그 카프 레이즈': 'Single-Leg Calf Raise',
+  '스미스 머신 카프 레이즈': 'Smith Machine Calf Raise',
+  '커시 런지': 'Curtsy Lunge',
+  '덩키 킥': 'Donkey Kick',
+  '클램셸': 'Clamshell',
+  '원암 케이블 레터럴 레이즈': 'Single-Arm Cable Lateral Raise',
+  '비하인드 더 백 케이블 레터럴 레이즈': 'Behind-the-Back Cable Lateral Raise',
+  '린어웨이 덤벨 레터럴 레이즈': 'Lean-Away Dumbbell Lateral Raise',
+  '케이블 Y 레이즈': 'Cable Y-Raise',
+  '스탠딩 덤벨 숄더 프레스': 'Standing Dumbbell Shoulder Press',
+  '시티드 바벨 오버헤드 프레스': 'Seated Barbell Overhead Press',
+  '케이블 프론트 레이즈': 'Cable Front Raise',
+  '리버스 케이블 크로스오버': 'Reverse Cable Crossover',
+  '체스트 서포티드 리어 델트 로우': 'Chest-Supported Rear Delt Row',
+  '인클라인 벤치 리버스 플라이': 'Incline Bench Reverse Fly',
+  '베이지안 케이블 컬': 'Bayesian Cable Curl',
+  '덤벨 프리처 컬': 'Dumbbell Preacher Curl',
+  '프리처 해머 컬': 'Preacher Hammer Curl',
+  '크로스바디 해머 컬': 'Cross-Body Hammer Curl',
+  '바이셉스 컬 머신': 'Biceps Curl Machine',
+  '라잉 덤벨 컬': 'Lying Dumbbell Curl',
+  '조트만 컬': 'Zottman Curl',
+  '드래그 컬': 'Drag Curl',
+  '원암 덤벨 오버헤드 익스텐션': 'Single-Arm DB Overhead Extension',
+  '카타나 케이블 익스텐션': 'Katana Cable Extension',
+  '덤벨 스컬 크러셔': 'Dumbbell Skull Crusher',
+  '스미스 JM 프레스': 'Smith Machine JM Press',
+  '케이블 트라이셉 킥백': 'Cable Triceps Kickback',
+  '머신 딥스': 'Machine Dips',
+  '벤치 딥스': 'Bench Dips',
+  '다이아몬드 푸쉬업': 'Diamond Push-Up',
+  '리버스 그립 푸쉬다운': 'Reverse-Grip Pushdown',
+  '앱휠 롤아웃': 'Ab Wheel Rollout', 'AB 휠 (롤아웃)': 'Ab Wheel Rollout',
+  '웨이티드 디클라인 싯업': 'Weighted Decline Sit-Up',
+  '웨이티드 크런치': 'Weighted Crunch',
+  '리버스 크런치': 'Reverse Crunch',
+  '케이블 사이드 벤드': 'Cable Side Bend',
+  '케이블 우드찹': 'Cable Woodchop',
+  '웨이티드 사이드 플랭크': 'Weighted Side Plank',
+  '데드버그': 'Dead Bug',
+  '바디쏘 플랭크': 'Body Saw Plank',
+  'V업': 'V-Up',
+  '코펜하겐 플랭크': 'Copenhagen Plank',
+  '마운틴 클라이머': 'Mountain Climber',
+  '리니어 로우': 'Linear Row',
+  '핵 슬라이드': 'Hack Slide',
+  '시티드 레그 프레스': 'Seated Leg Press',
+  '몬스터 글루트 머신': 'Monster Glute Machine',
+  '바이킹 프레스': 'Viking Press',
+  '미드 로우 머신': 'Mid Row Machine',
+  '시티드 롱풀 머신': 'Seated Long Pull',
+  '인클라인 숄더 프레스 콤보': 'Incline Shoulder Press Combo'
+};
+
+const CARDIO_EN = {
+  '트레드밀 (런닝머신) 경사 걷기': 'Treadmill Incline Walk',
+  '트레드밀 (런닝머신) 조깅': 'Treadmill Jogging',
+  '트레드밀 (런닝머신) 걷기·조깅 인터벌': 'Treadmill Walk-Jog Interval',
+  '무동력 트레드밀 (커브 트레드밀)': 'Curved Non-Motorized Treadmill',
+  '야외 러닝 (조깅)': 'Outdoor Running',
+  '야외 파워워킹 · 식후 산책': 'Outdoor Power Walk',
+  '가벼운 등산 · 트레킹': 'Hiking / Trekking',
+  '실내 사이클 (입식/스핀)': 'Indoor Spin Bike',
+  '좌식 사이클 (리컴번트)': 'Recumbent Bike',
+  '스텝밀 (천국의 계단)': 'StairMaster / StepMill',
+  '일립티컬 (크로스 트레이너)': 'Elliptical Trainer',
+  '로잉 머신 (실내 조정)': 'Rowing Machine',
+  '트레드밀 러닝': 'Treadmill Running'
+};
+
+const PHRASE_EN = [
+  // Exact & longer phrases first
+  ['딱 3가지로 시작하는 SETARC', 'Start SETARC in 3 Simple Steps'],
+  ['복잡한 설정 없이 오늘 운동 시작 · 루틴 짜기 · 운동 달력 중심으로 바로 운동을 기록할 수 있어요.', 'Jump straight into workouts, custom routines, and calendar tracking with zero clutter.'],
+  ['오늘 운동 시작 — 홈 화면 메인 버튼으로 추천 루틴·자유 운동을 바로 시작해요.', 'Start Today — Tap the main button on Home to launch your recommended or free workout.'],
+  ['맞춤 루틴 짜기 — 다음 화면에서 신체·목표만 고르면 내 분할 루틴을 자동 추천해 드려요.', 'Personalized Split — Enter your profile & goal next to get a tailored split automatically.'],
+  ['운동 달력 확인 — 하단 달력 탭에서 날짜별 기록·칼로리·근육 회복률을 한눈에 봐요.', 'Workout Calendar — Check your history, calories, and muscle recovery in the Calendar tab.'],
+  ['30초 맞춤 루틴 세팅 시작 →', 'Start 30s Setup →'],
+  ['기존 SETARC 사용자이신가요?', 'Already use SETARC?'],
+  ['백업 파일(JSON) 불러오기 →', 'Import Backup (JSON) →'],
+  ['내 신체 정보를 알려주세요', 'Tell Us About Your Body'],
+  ['키·몸무게·나이·성별에 맞춰 시작 중량과 하루 권장 수분·단백질을 자동 계산합니다.', 'Used to estimate starter weights and daily water & protein targets.'],
+  ['나이 (만 나이 · 세)', 'Age (years)'],
+  ['다음 (목표 · 주간 횟수)', 'Next (Goal & Frequency)'],
+  ['운동 목표와 주간 횟수는?', 'Your Goal & Weekly Days'],
+  ['선택하신 목표와 주간 횟수에 맞춰 가장 효율적인 분할과 루틴을 설계합니다.', 'We design the most effective split and rep scheme for your schedule.'],
+  ['체지방 감량', 'Fat Loss'],
+  ['고밀도 12회 · 유산소 병행', '12 reps · Higher density + cardio'],
+  ['근비대 · 몸만들기', 'Hypertrophy'],
+  ['표준 10~12회 · 부위별 볼륨', '10–12 reps · Balanced muscle volume'],
+  ['근력 · 중량 향상', 'Strength'],
+  ['복합관절 6~8회 · 스트렝스', '6–8 reps · Heavy compound lifts'],
+  ['체력 · 건강 균형', 'General Fitness'],
+  ['무리 없는 전신 균형 관리', 'Sustainable full-body balance'],
+  ['일주일에 몇 번 운동하시나요?', 'How many days per week?'],
+  ['내 맞춤 분할 추천 보기 →', 'See My Recommended Split →'],
+  ['이 추천 분할·루틴을 내 루틴으로 바로 적용', 'Apply this recommended split as my routines'],
+  ['다음 (핵심 기능 안내)', 'Next (Smart Features)'],
+  ['SETARC 스마트 코칭 3가지', '3 Smart Features in SETARC'],
+  ['운동 기록이 쌓일수록 내 몸에 맞춰 무게와 휴식시간을 자동으로 최적화해 드려요.', 'As you log sessions, SETARC automatically tunes your loads and rest times.'],
+  ['여유 횟수(RIR) 자동 강도 조절 — 세트 후 더 들 수 있던 횟수를 기록하면 다음 세트 횟수와 다음 주 증량(+2.5/+5kg)을 자동 제안해요.', 'RIR Auto-Progression — Log Reps in Reserve to get smart weight & rep suggestions next session.'],
+  ['체성분 기록 연동 — 하단 체성분 탭에 체성분을 입력하면 수분·단백질 목표, 유산소 시간, 근손실 방어 강도까지 연동됩니다.', 'Optional Body Composition Sync — Add body composition anytime for tailored cardio & nutrition targets.'],
+  ['음악 방해 없는 상단바 타이머 — 세트 완료 시 맞춤 휴식이 시작되며 10초 전·완료 순간에만 음악 소리를 살짝 줄여 알려줘요.', 'Music-Friendly Rest Timer — Live status-bar countdown ducks audio briefly only when chiming.'],
+  ['맞춤 설정 적용하고 시작!', 'Apply & Start Training!'],
+  ['주 2회 전신 2분할', '2-Day Full Body Split'],
+  ['주 3회 밀기·당기기·하체 (PPL)', '3-Day Push / Pull / Legs (PPL)'],
+  ['주 4회 상·하체 / 4분할', '4-Day Upper / Lower Split'],
+  ['주 5회 5분할 (부위 집중)', '5-Day Body-Part Split'],
+  ['건너뛰기', 'Skip'],
+  ['이전', 'Back'],
+  ['닫기', 'Close'],
+  ['취소', 'Cancel'],
+  ['수정', 'Edit'],
+  ['삭제', 'Delete'],
+  ['추가', 'Add'],
+  ['저장', 'Save'],
+
+  // Home & Navigation
+  ['오늘 추천 운동', "TODAY'S PICK"],
+  ['오늘 운동 시작하기', 'Start Workout'],
+  ['자유 운동 시작', 'Free Workout'],
+  ['자유 운동', 'Free Workout'],
+  ['유산소만 하기', 'Cardio Only'],
+  ['루틴 짜기 · 관리', 'Routines'],
+  ['루틴 짜기', 'Routines'],
+  ['운동 달력 · 리포트', 'Calendar & Report'],
+  ['운동 달력', 'Calendar'],
+  ['체성분 연동', 'Body Comp'],
+  ['내 운동 루틴', 'My Routines'],
+  ['전체 관리', 'Manage All'],
+  ['+ 새 루틴 짜기', '+ New Routine'],
+  ['이번 주 운동', 'This Week'],
+  ['오늘 수분', 'Water'],
+  ['반 컵', 'Half'],
+  ['한 컵', 'Cup'],
+  ['두 컵', '2 Cups'],
+  ['단백질', 'Protein'],
+  ['음식별 단백질 추가', 'Add Protein'],
+  ['스마트 코칭 · 자동 최적화', 'Smart Coaching'],
+  ['RIR·체성분 연동', 'Auto-Tune'],
+  ['자동 증량 · 종목 교체 · 컨디션 모드', 'Progression · Swaps · Fatigue Mode'],
+  ['다음 주 최적 루틴 자동 세팅', 'Auto-Plan Next Week'],
+  ['이번 주 기록 기반 중량·세트 자동 계산', 'Auto-calculate next week loads & sets'],
+  ['컨디션 저하 · 보조 -1세트', 'Low Energy Mode (-1 Aux Set)'],
+  ['최근 완료 운동', 'Latest Workout'],
+  ['아직 기록이 없어요', 'No workouts yet'],
+  ['첫 운동을 완료하면 달력에 자동 저장됩니다', 'Complete your first workout to track it here'],
+  ['내 목표·주간 횟수 맞춤 분할 추천받기', 'Get Personalized Split Recommendation'],
+  ['내 목표·주간 횟수로 맞춤 분할·루틴 다시 추천받기', 'Re-run Personalized Split Wizard'],
+  ['SETARC 단독 앱으로 설치', 'Install SETARC App'],
+  ['주소창 없이 홈 화면에서 바로 실행', 'Launch fullscreen from your home screen'],
+
+  // Bottom Dock
+  ['홈', 'Home'],
+  ['운동', 'Workout'],
+  ['분석', 'Analytics'],
+  ['운동 분석 · 달력', 'Workout Analytics'],
+  ['라이트 모드 (기본)', 'Light Mode (Default)'],
+  ['다크 모드', 'Dark Mode'],
+  ['RIR 10초 가이드', '10s RIR Guide'],
+  ['RIR이 뭔가요?', 'What is RIR?'],
+  ['RIR이란?', 'What is RIR?'],
+  ['원판 계산', 'Plates'],
+  ['원판 계산기', 'Plate Calculator'],
+  ['영상 접기 ▴', 'Hide Video ▴'],
+  ['영상 펼치기 ▾', 'Show Video ▾'],
+  ['전체 기구', 'All Equip'],
+  ['머신', 'Machine'],
+  ['덤벨', 'Dumbbell'],
+  ['바벨', 'Barbell'],
+  ['케이블', 'Cable'],
+  ['맨몸', 'Bodyweight'],
+  ['웨이트 운동 경험이 있으신가요?', 'Do you have lifting experience?'],
+  ['처음이에요 (입문)', 'Beginner'],
+  ['경험 있어요', 'Experienced'],
+  ['체중 기반 안전 중량으로 시작', 'Safe bodyweight-based loads'],
+  ['최근 수행 중량·세트 반영', 'Calibrate by recent lifts'],
+  ['밀기 기준', 'Push Benchmark'],
+  ['당기기 기준', 'Pull Benchmark'],
+  ['하체 기준', 'Leg Benchmark'],
+  ['무게 (kg)', 'Weight (kg)'],
+  ['가능 횟수', 'Reps'],
+  ['세트 수', 'Sets'],
+  ['▶ 영상', '▶ Video'],
+  ['영상 ▴', 'Hide ▴'],
+  ['한 손 기준', 'Per Hand'],
+  ['추정 1RM(한손)', 'Est. 1RM (1H)'],
+  ['완료 볼륨(양손)', 'Done Vol (2H)'],
+  ['예정 볼륨(양손)', 'Plan Vol (2H)'],
+  ['체성분', 'Body'],
+  ['설정', 'Setup'],
+
+  // Report & Calendar
+  ['근육 회복·볼륨', 'Recovery'],
+  ['종목별 성장', 'Progress'],
+  ['월간', 'Month'],
+  ['주간(1줄)', 'Week'],
+  ['색상 진하기 = 당일 운동 강도', 'Darker shade = Higher workout intensity'],
+  ['부위 · kcal', 'Muscle · kcal'],
+  ['실시간 근육 회복 · 피로 히트맵', 'Real-Time Muscle Recovery Heatmap'],
+  ['경과 시간(시간 단위) · 세트 강도(RIR) 실시간 반영', 'Hourly recovery decay · RIR intensity weighted'],
+  ['부위를 눌러 회복률과 잔여 피로 확인', 'Tap any muscle to inspect recovery'],
+  ['완전 회복', 'Fresh'],
+  ['고피로', 'Fatigued'],
+  ['전면', 'Front'],
+  ['후면', 'Back'],
+  ['이번 주 부위별 적정 세트', 'Weekly Sets by Muscle'],
+  ['이번 주 결과로 다음 주 루틴 자동 세팅', 'Auto-Plan Next Week from Results'],
+  ['최근 4주 총 볼륨 추이', '4-Week Volume Trend'],
+  ['주당 총 리프팅 중량(kg)', 'Total lifting volume per week (kg)'],
+  ['종목별 RIR 분석 · 추정 1RM', 'Exercise RIR & Est. 1RM'],
+  ['최근 수행 RIR 기준으로 다음 중량을 제안합니다', 'Next load suggestion based on your recent RIR'],
+  ['이번주', 'This Wk'],
+  ['3대 운동 추정 1RM 합계', 'Big 3 Est. 1RM Total'],
+  ['스쿼트', 'Squat'],
+  ['벤치', 'Bench'],
+  ['데드', 'Deadlift'],
+  ['아직 수행 기록이 없는 종목입니다', 'No records for this exercise yet'],
+  ['첫 기록을 저장하면 추정 1RM 그래프와 3대 중량에 자동 반영됩니다.', 'Log your first session to plot your 1RM trend.'],
+
+  // Body Comp Tab
+  ['내 몸 · 체성분', 'Body Comp'],
+  ['일일 권장 수분 · 단백질', 'Daily Water & Protein Targets'],
+  ['기본 신체 기준', 'Profile-Based'],
+  ['체성분 정밀 연동', 'Body Comp Synced'],
+  ['하루 권장 수분', 'Daily Water'],
+  ['하루 권장 단백질', 'Daily Protein'],
+  ['체중 × 32ml 기준', 'Weight × 32ml'],
+  ['체성분 연동 · 운동 전략', 'Body & Training Strategy'],
+  ['신체 정보와 체성분을 바탕으로 운동 강도를 조절합니다.', 'Adapts workout volume & cardio to your profile or body composition.'],
+  ['우선 보강 부위', 'Focus Area'],
+  ['균형', 'Balanced'],
+  ['상체', 'Upper'],
+  ['팔·어깨', 'Arms/Shldr'],
+  ['하체', 'Lower'],
+  ['운동 목적', 'Training Goal'],
+  ['체성분 자동', 'Auto'],
+  ['감량·밀도', 'Fat Loss'],
+  ['근비대', 'Hypertrophy'],
+  ['근력·증량', 'Strength'],
+  ['라운드숄더 보강 자동 포함', 'Auto Round-Shoulder Care'],
+  ['자동 포함 ON (추천)', 'Auto ON (Rec.)'],
+  ['자동 포함 OFF', 'Auto OFF'],
+  ['유산소 강도 · 추천 모드', 'Cardio Mode'],
+  ['신체·목표에 맞춰 유산소 시간과 강도를 추천합니다.', 'Auto-tunes cardio duration and incline to your profile.'],
+  ['Zone 2 중강도 우선', 'Zone 2 Moderate'],
+  ['일반 · 고강도 포함', 'Standard + HIIT'],
+  ['신체 · 체성분 수치 입력', 'Body Profile & Body Composition'],
+  ['측정 날짜', 'Date'],
+  ['나이 (세)', 'Age'],
+  ['성별', 'Gender'],
+  ['남성', 'Male'],
+  ['여성', 'Female'],
+  ['신장 (cm)', 'Height (cm)'],
+  ['현재 체중 (kg)', 'Weight (kg)'],
+  ['골격근량 (kg)', 'Skeletal Muscle (kg)'],
+  ['체지방률 (%)', 'Body Fat (%)'],
+  ['목표 체중 (kg)', 'Target Weight (kg)'],
+  ['단백질 계수 (g/kg)', 'Protein Factor (g/kg)'],
+  ['단백질 목표 기준', 'Protein Target'],
+  ['1.4g/kg (일상 근비대)', '1.4 g/kg (Daily)'],
+  ['1.6g/kg (표준·감량)', '1.6 g/kg (Standard)'],
+  ['1.8g/kg (고강도 방어)', '1.8 g/kg (High)'],
+  ['1.3g/kg (휴식·가벼움)', '1.3 g/kg (Light)'],
+  ['직접 입력 (g)', 'Custom (g)'],
+  ['하루 단백질 목표 직접 입력 (g)', 'Custom Daily Protein Goal (g)'],
+  ['체중만 빠르게 기록', 'Weight Only'],
+  ['체성분 전체 기록', 'Full Body Comp'],
+  ['오늘 체중 저장 & 목표·루틴 반영', 'Save Weight & Update Plan'],
+  ['체성분 기록 저장 & 목표·루틴 반영', 'Save Body Comp & Update Plan'],
+  ['체중 · 체성분 변화 기록', 'Weight & Body Comp History'],
+  ['체중 추이 연동', 'Weight Trend Sync'],
+  ['체중만 기록', 'Weight Only'],
+  ['운동 전략', 'Training Strategy'],
+  ['운동 전략 기준', 'Training Strategy'],
+  ['체지방 감량 집중', 'Fat Loss Focus'],
+  ['유산소 중심 · 가벼운 전신', 'Cardio-first · Light Full Body'],
+  ['감량 · 근보존', 'Cut · Muscle Retention'],
+  ['웨이트 + 유산소 병행', 'Weights + Cardio'],
+  ['근육량 · 라인 중심', 'Hypertrophy · Volume'],
+  ['고중량 스트렝스', 'Heavy Strength'],
+  ['샘플 기록 불러오기 (남/여)', 'Load Sample Data (M/F)'],
+  ['한국 평균 남성 샘플', 'Korean Average Male Sample'],
+  ['한국 평균 여성 샘플', 'Korean Average Female Sample'],
+  ['루틴 시작', 'Start Routine'],
+  ['운동 시작', 'Start Workout'],
+  ['운동 구성', 'Build Workout'],
+  ['빈 화면 열기 →', 'Open Empty →'],
+  ['빈 화면으로 구성', 'Build from Empty'],
+  ['내 루틴', 'My Routines'],
+  ['+ 종목 추가하기', '+ Add Exercise'],
+  ['기록 저장 & 수분·단백질 목표 반영', 'Save & Update Daily Targets'],
+  ['체성분 변화 기록', 'Body Composition History'],
+  ['항목 터치로 날짜·수치 수정', 'Tap an entry to edit'],
+  ['기록된 체성분 내역이 없습니다.', 'No body composition entries yet (optional).'],
+  ['다음 체성분 추천 측정일', 'Suggested Next Check-in'],
+
+  // Setup Tab
+  ['앱 정보 · 현재 버전', 'App Info & Version'],
+  ['현재 설치된 앱 버전', 'Current installed build'],
+  ['앱 이름', 'App Name'],
+  ['현재 버전', 'Version'],
+  ['빌드 일자', 'Build Date'],
+  ['앱 캐시 초기화 · 최신 화면 강제 새로고침 (기록 유지)', 'Clear Cache & Reload (Keeps Data)'],
+  ['화면 테마', 'Appearance'],
+  ['다크 · 라이트 화면 테마 선택', 'Choose dark or light theme'],
+  ['다크 모드 (기본)', 'Dark Mode'],
+  ['라이트 모드', 'Light Mode'],
+  ['휴식 타이머 · 백그라운드 알림', 'Rest Timer & Alerts'],
+  ['종목·강도에 맞춰 휴식시간 자동 계산 및 백그라운드 알림', 'Smart rest durations & background notifications'],
+  ['맞춤 자동 휴식 (추천)', 'Smart Auto Rest'],
+  ['고정 시간 사용', 'Fixed Duration'],
+  ['운동 목적 기준', 'Goal Basis'],
+  ['고정 휴식 시간', 'Fixed Rest Time'],
+  ['알림 시 다른 앱 음악 줄이기 (오디오 덕킹)', 'Audio Ducking During Chimes'],
+  ['배경 음악 줄이기 ON (추천)', 'Duck Music ON'],
+  ['음악과 함께 섞기 OFF', 'Mix Audio OFF'],
+  ['휴식 종료 10초 전 단발 알림 (소리+진동 1회)', '10s Pre-Alert Chime'],
+  ['10초 전 알림 ON (추천)', '10s Alert ON'],
+  ['10초 전 알림 OFF', '10s Alert OFF'],
+  ['알림 순간에만 배경 음악을 살짝 줄이고 즉시 복귀합니다.', 'Briefly lowers music volume only while chiming.'],
+  ['소리+진동 알림', 'Sound + Vibrate'],
+  ['소리+진동', 'Sound+Vibe'],
+  ['진동만', 'Vibrate Only'],
+  ['무음', 'Mute'],
+  ['즉시 테스트', 'Test Now'],
+  ['백그라운드 알림 권한 허용하기', 'Allow Background Alerts'],
+  ['상단바 실시간 타이머 알림 허용하기', 'Allow Status-Bar Timer Alerts'],
+  ['⏱ 15초 백그라운드 알림 테스트 (누르고 화면 끄기)', '⏱ 15s Background Alarm Test (Turn Screen Off)'],
+  ['화면 · 테마 · 언어', 'Display · Theme · Language'],
+  ['주간 시작 요일', 'Week Starts On'],
+  ['월요일 시작', 'Monday'],
+  ['일요일 시작', 'Sunday'],
+  ['분석 탭 달력·주간 세트·다음 주 루틴 계산이 같은 주간 기준을 씁니다.', 'Calendar, weekly sets and next-week plan all use this week start.'],
+  ['포인트 컬러', 'Accent Color'],
+  ['블루 (기본)', 'Blue (Default)'],
+  ['틸', 'Teal'],
+  ['라벤더', 'Lavender'],
+  ['핑크', 'Pink'],
+  ['앰버', 'Amber'],
+  ['블루', 'Blue'],
+  ['최적 대체', 'Best Swap'],
+  ['오늘 유사 종목', 'Similar Today'],
+  ['오늘 포함됨', 'In Today'],
+  ['루틴 유사 종목', 'Similar in Routine'],
+  ['루틴 포함됨', 'In Routine'],
+  ['화면 모드', 'Appearance'],
+  ['고급 트레이닝 설정', 'Advanced Training Settings'],
+  ['정확한 알람 허용', 'Allow Exact Alarms'],
+  ['배터리 제한 해제', 'Unrestricted Battery'],
+  ['정확한 알람', 'Exact Alarm'],
+  ['배터리 절전', 'Battery'],
+  ['알림 권한', 'Notifications'],
+  ['오늘 수분 · 단백질', 'Today Hydration & Protein'],
+  ['수분 섭취', 'Water'],
+  ['단백질 섭취', 'Protein'],
+  ['상체 루틴 추천에 후면 어깨 보강 종목을 자동 포함합니다.', 'Automatically adds rear-delt work to upper-body splits.'],
+  ['RIR 증량 제안 민감도', 'RIR Progression Sensitivity'],
+  ['컨디션에 맞춰 다음 주 자동 증량 기준을 선택하세요', 'Choose how aggressively loads progress'],
+  ['표준 근비대 (RIR 1~2)', 'Standard (RIR 1–2)'],
+  ['피로 보호 (RIR 2~3)', 'Conservative (RIR 2–3)'],
+  ['기구 증량 단위 설정', 'Machine Weight Increment'],
+  ['핀 머신·케이블 기본 증량 단위 선택', 'Default step for pin machines & cables'],
+  ['머신·케이블 2.5kg', 'Machines 2.5 kg'],
+  ['머신·케이블도 5kg', 'Machines 5 kg'],
+  ['첫 세트 미달 시 다음 세트 횟수 자동 조절', 'Auto-Adjust Remaining Sets'],
+  ['여력(RIR)에 맞춰 남은 세트 목표 횟수를 자동 조절합니다.', 'Adapts remaining set reps based on RIR.'],
+  ['자동 조절 ON (추천)', 'Auto-Adjust ON'],
+  ['자동 조절 OFF', 'Auto-Adjust OFF'],
+  ['데이터 내보내기 · 기기 백업', 'Export & Local Backup'],
+  ['계정 없이 기기 내부에만 안전하게 저장됩니다', 'Stored 100% locally on your device'],
+  ['CSV 내보내기 (엑셀 / 구글 시트)', 'Export CSV (Excel / Sheets)'],
+  ['JSON 백업', 'Backup JSON'],
+  ['백업 복원', 'Restore JSON'],
+  ['앱 사용법 튜토리얼 다시 보기', 'Replay Onboarding Tutorial'],
+  ['샘플 기록 불러오기', 'Load Sample Data'],
+  ['기록 전체 초기화', 'Reset All Data'],
+
+  // Workout Studio & Timer
+  ['루틴 미리보기 · 시작 전', 'Preview · Ready'],
+  ['운동 진행 중', 'Live Session'],
+  ['일시정지됨', 'Paused'],
+  ['운동 시작하기', 'Start Workout'],
+  ['운동 완료', 'Finish'],
+  ['일시정지', 'Pause'],
+  ['재개', 'Resume'],
+  ['⏱ 휴식 타이머', '⏱ Rest Timer'],
+  ['세트 휴식 중', 'Resting'],
+  ['휴식 완료 · 다음 세트 시작!', 'Rest Done · Next Set!'],
+  ['+ 종목 추가하기', '+ Add Exercise'],
+  ['종목 추가', 'Add Exercise'],
+  ['세트 추가', '+ Set'],
+  ['워밍업 추가', '+ Warmup'],
+  ['완료', 'Done'],
+  ['유산소 추가', 'Add Cardio'],
+  ['유산소 기록', 'Cardio Log'],
+
+  // Routine Names & Muscle Names
+  ['가슴, 삼두', 'Chest & Triceps'],
+  ['등, 이두', 'Back & Biceps'],
+  ['어깨, 하체', 'Shoulders & Legs'],
+  ['가슴·삼두', 'Chest/Tri'],
+  ['등·이두', 'Back/Bi'],
+  ['어깨·하체', 'Shldr/Leg'],
+  ['상체 A (미는 날)', 'Upper A (Push)'],
+  ['상체 B (당기는 날)', 'Upper B (Pull)'],
+  ['하체 A (대퇴 중심)', 'Lower A (Quads)'],
+  ['하체 B (둔근·후면)', 'Lower B (Glutes/Ham)'],
+  ['전신 A', 'Full Body A'],
+  ['전신 B', 'Full Body B'],
+  ['밀기 (가슴·어깨·삼두)', 'Push (Chest/Shldr/Tri)'],
+  ['당기기 (등·이두)', 'Pull (Back/Biceps)'],
+  ['하체 (스쿼트·후면)', 'Legs'],
+  ['밀기 A (가슴·어깨·삼두)', 'Push A (Chest/Shldr/Tri)'],
+  ['당기기 A (광배·등상부·이두)', 'Pull A (Lats/Upper Back/Biceps)'],
+  ['하체 A (사두·둔근·코어)', 'Legs A (Quads/Glutes/Core)'],
+  ['밀기 B (인클라인·플라이·어깨)', 'Push B (Incline/Fly/Shoulder)'],
+  ['당기기 B (광배·후면·이두)', 'Pull B (Lats/Rear Delt/Biceps)'],
+  ['하체 B (힙힌지·사두·둔근)', 'Legs B (Hinge/Quads/Glutes)'],
+  ['밀기', 'Push'],
+  ['당기기', 'Pull'],
+  ['대퇴사두', 'Quads'],
+  ['햄스트링', 'Hamstrings'],
+  ['척추기립근', 'Lower Back'],
+  ['엉덩이', 'Glutes'],
+  ['종아리', 'Calves'],
+  ['가슴', 'Chest'],
+  ['광배', 'Lats'],
+  ['승모', 'Traps'],
+  ['어깨', 'Shoulders'],
+  ['이두', 'Biceps'],
+  ['삼두', 'Triceps'],
+  ['전완', 'Forearms'],
+  ['복근', 'Abs'],
+
+  // Common Short Tokens
+  ['증량 가능', 'Ready'],
+  ['강도 유지', 'Maintain'],
+  ['회복 권장', 'Recover'],
+  ['저볼륨 모드', 'Low Vol'],
+  ['자동 최적화', 'Auto-Plan'],
+  ['세팅 추천', 'Ready'],
+  ['적용 완료 ✓', 'Applied ✓'],
+  ['네이티브 알림 허용됨 ✓', 'Alerts On ✓'],
+  ['백그라운드 허용됨 ✓', 'Alerts On ✓'],
+  ['허용 필요', 'Allow Needed'],
+  ['주동근', 'Primary'],
+  ['협응근', 'Secondary'],
+  ['협응', 'Secondary'],
+  ['볼륨', 'Vol'],
+  ['세트', 'sets'],
+  ['종목', 'ex'],
+  ['분', 'min'],
+  ['초', 's'],
+  ['회', 'reps'],
+  ['편집', 'Edit'],
+  ['시작', 'Start'],
+  ['미수행', 'None'],
+  ['적정', 'Optimal'],
+  ['초과 주의', 'High'],
+  ['개인용 전면 무료', 'Personal All-Free'],
+  ['스토어 에디션 · Free/Pro', 'Store Edition · Free/Pro'],
+  ['권장 템포 · 워밍업 (ACSM 2026)', 'Tempo & Warm-Up (ACSM 2026)'],
+  ['수행 포인트 · 해부학 팁', 'Form Cue & Anatomy Tip'],
+  ['수축 방향', 'Concentric'],
+  ['이완 통제(2~3초)', 'Eccentric (2-3s)'],
+  ['팔·어깨 집중 보강 (하체 날 초반 팔 선배치)', 'Arm Focus (Arms at Start of Lower Days)'],
+  ['7일 무료 체험 시작하기', 'Start 7-Day Free Trial'],
+  ['연간 구독', 'Yearly Plan'],
+  ['월간 구독', 'Monthly Plan'],
+  ['구매 내역 복원', 'Restore Purchases'],
+  ['나중에 하기', 'Maybe Later'],
+  ['앱 정보 · 법적 고지', 'App Info & Legal'],
+  ['완전 무료 · 광고 없음 · 기기 내 안전 보관', '100% Free · No Ads · Stored Locally on Device'],
+  ['오픈소스 라이선스', 'Open-Source Licenses'],
+  ['개인정보처리방침', 'Privacy Policy'],
+  ['이용약관 · 면책', 'Terms & Disclaimer'],
+  ['화면 캐시 새로고침', 'Refresh App Cache'],
+  ['완전 무료', '100% Free'],
+  ['피트니스 참고 안내', 'Fitness Reference Notice'],
+  ['본 앱의 운동·체성분·영양 정보는 일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.', 'Workout, body composition, and nutrition info in this app is for general fitness reference only and does not replace medical diagnosis or treatment.'],
+  ['체성분', 'Body Comp']
+];
+
+const _SORTED_EX_ENTRIES = Object.entries({ ...CARDIO_EN, ...EX_EN }).sort((a, b) => b[0].length - a[0].length);
+
+function translateTextEn(str) {
+  if (!str || typeof str !== 'string') return str;
+  if (!/[가-힣]/.test(str)) return str;
+  let s = str;
+  // Pattern replacements for dates & counts
+  s = s.replace(/(\d{4})년\s*(\d{1,2})월/g, (_, y, m) => `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(m)-1] || m} ${y}`);
+  s = s.replace(/이번 주\s*(\d+)\/(\d+)\s*완료/g, '$1/$2 splits done');
+  s = s.replace(/이번 달\s*(\d+)회/g, '$1 this mo');
+  s = s.replace(/(\d+)개 루틴 편집/g, '$1 routines');
+  s = s.replace(/주\s*(\d+)회/g, '$1d/wk');
+  s = s.replace(/(\d+)주전/g, '$1w ago');
+  s = s.replace(/본세트\s*(\d+)세트/g, '$1 work sets');
+  s = s.replace(/마지막\s*(\d{2}\/\d{2})/g, 'Last $1');
+  s = s.replace(/첫 수행/g, 'First time');
+  s = s.replace(/선택 입력/g, 'Optional');
+  s = s.replace(/미입력\s*\(선택\)/g, 'Optional');
+  s = s.replace(/진행 중인\s*(.+?)\s*이어하기/g, 'Resume $1');
+  s = s.replace(/오늘 운동 시작하기\s*·\s*/g, 'Start · ');
+  s = s.replace(/이번 주 유산소\s*(\d+)분/g, 'Cardio $1 min/wk');
+  s = s.replace(/신체 기준\s*·\s*체중×([\d.]+)g/g, 'Profile · $1 g/kg');
+  s = s.replace(/체중×([\d.]+)g\s*\(제지방\s*([\d.]+)g\/kg\)/g, '$1 g/kg (FFM $2 g/kg)');
+  s = s.replace(/(\d+)\s*종목/g, '$1 ex');
+  s = s.replace(/(\d+)\s*세트/g, '$1 sets');
+  s = s.replace(/(\d+)\s*회/g, '$1x');
+
+  // Exercise & cardio exact names
+  for (const [ko, en] of _SORTED_EX_ENTRIES) {
+    if (s.includes(ko)) s = s.split(ko).join(en);
+  }
+  // UI phrase dictionary
+  for (const [ko, en] of PHRASE_EN) {
+    if (s.includes(ko)) s = s.split(ko).join(en);
+  }
+  // Single weekday labels
+  const dayMap = { '월': 'Mon', '화': 'Tue', '수': 'Wed', '목': 'Thu', '금': 'Fri', '토': 'Sat', '일': 'Sun' };
+  const trim = s.trim();
+  if (dayMap[trim]) return dayMap[trim];
+  s = s.replace(/\(([월화수목금토일])\)/g, (_, d) => `(${dayMap[d]})`);
+  s = s.replace(/(\d{1,2}\.\d{2})\s+([월화수목금토일])$/g, (_, dt, d) => `${dt} ${dayMap[d]}`);
+  return s;
+}
+
+function translateElementTree(root) {
+  if (!isEn() || !root) return;
+  try {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const pTag = node.parentElement && node.parentElement.tagName;
+      if (pTag === 'SCRIPT' || pTag === 'STYLE') continue;
+      const orig = node.nodeValue;
+      if (orig && /[가-힣]/.test(orig)) {
+        const next = translateTextEn(orig);
+        if (next !== orig) node.nodeValue = next;
+      }
+    }
+    root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+      const ph = el.getAttribute('placeholder');
+      if (ph && /[가-힣]/.test(ph)) el.setAttribute('placeholder', translateTextEn(ph));
+    });
+    root.querySelectorAll('option').forEach(opt => {
+      if (opt.textContent && /[가-힣]/.test(opt.textContent)) {
+        opt.textContent = translateTextEn(opt.textContent);
+      }
+    });
+  } catch (e) {}
+}
+
+// Store original Korean static DOM snapshot once so switching EN -> KO restores 100% cleanly!
+const _origStaticText = new WeakMap();
+const _origStaticAttr = new WeakMap();
+
+function captureStaticKoreanSnapshot() {
+  if (window._koSnapDone) return;
+  window._koSnapDone = true;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    const pTag = node.parentElement && node.parentElement.tagName;
+    if (pTag === 'SCRIPT' || pTag === 'STYLE') continue;
+    if (node.nodeValue && /[가-힣]/.test(node.nodeValue)) {
+      _origStaticText.set(node, node.nodeValue);
+    }
+  }
+  document.body.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+    const ph = el.getAttribute('placeholder');
+    if (ph && /[가-힣]/.test(ph)) _origStaticAttr.set(el, ph);
+  });
+}
+
+function restoreStaticKoreanSnapshot() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (_origStaticText.has(node)) node.nodeValue = _origStaticText.get(node);
+  }
+  document.body.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+    if (_origStaticAttr.has(el)) el.setAttribute('placeholder', _origStaticAttr.get(el));
+  });
+}
+
+function applyAppLanguage() {
+  captureStaticKoreanSnapshot();
+  const lang = getLang();
+  document.documentElement.lang = lang;
+  const pref = state.prefs.lang || 'auto';
+  document.querySelectorAll('#set-lang-seg .seg-b').forEach(b => b.classList.toggle('active', b.dataset.lang === pref));
+  if (lang === 'ko') {
+    restoreStaticKoreanSnapshot();
+  } else {
+    translateElementTree(document.body);
+  }
+}
+
+function setAppLang(val) {
+  state.prefs.lang = val;
+  saveState();
+  // Re-render current views cleanly in new language
+  restoreStaticKoreanSnapshot();
+  renderToday();
+  renderTrainTab();
+  renderReportTab();
+  renderBodyTab();
+  syncSetupUI();
+  const ov = document.getElementById('onboarding-overlay');
+  if (ov && ov.classList.contains('open')) renderOnboardingSlide();
+  applyAppLanguage();
+  const lbl = val === 'auto' ? (isEn() ? 'Auto (English)' : '자동 (한국어)') : (val === 'en' ? 'English' : '한국어');
+  showToast(isEn() ? `Language: ${lbl}` : `언어 설정: ${lbl}`);
+}
+
+// English search matching is handled cleanly inside renderPickerList & renderFreePickerList
+
+// Wrap toast, sheet, and key dynamic renderers to seamlessly apply English translation when active
+(function wrapDynamicRenderersForI18n() {
+  const _origToast = showToast;
+  showToast = function(msg) {
+    _origToast(isEn() ? translateTextEn(msg) : msg);
+  };
+  const _origOpenSheet = openSheet;
+  openSheet = function(h) {
+    _origOpenSheet(h);
+    if (isEn()) translateElementTree(document.getElementById('sheet-content'));
+  };
+  const _origRenderOb = renderOnboardingSlide;
+  renderOnboardingSlide = function() {
+    _origRenderOb();
+    if (isEn()) translateElementTree(document.getElementById('onboarding-card'));
+  };
+  const _origRenderToday = renderToday;
+  renderToday = function() {
+    _origRenderToday();
+    if (isEn()) translateElementTree(document.getElementById('page-today'));
+  };
+  const _origRenderTrain = renderTrainTab;
+  renderTrainTab = function() {
+    _origRenderTrain();
+    if (isEn()) translateElementTree(document.getElementById('page-train'));
+  };
+  const _origRenderSession = renderSessionStudio;
+  renderSessionStudio = function() {
+    _origRenderSession();
+    if (isEn()) translateElementTree(document.getElementById('train-session'));
+  };
+  const _origUpdateSticky = updateStickyActionBar;
+  updateStickyActionBar = function() {
+    _origUpdateSticky();
+    if (isEn()) translateElementTree(document.getElementById('session-action-bar'));
+  };
+  const _origRenderReport = renderReportTab;
+  renderReportTab = function() {
+    _origRenderReport();
+    if (isEn()) translateElementTree(document.getElementById('page-report'));
+  };
+  const _origRenderCal = renderCalendarView;
+  renderCalendarView = function() {
+    _origRenderCal();
+    if (isEn()) translateElementTree(document.getElementById('rep-calendar'));
+  };
+  const _origRenderVol = renderVolumeView;
+  renderVolumeView = function() {
+    _origRenderVol();
+    if (isEn()) translateElementTree(document.getElementById('rep-volume'));
+  };
+  const _origRenderTrend = renderTrendChart;
+  renderTrendChart = function() {
+    _origRenderTrend();
+    if (isEn()) translateElementTree(document.getElementById('rep-trend'));
+  };
+  const _origRenderBody = renderBodyTab;
+  renderBodyTab = function() {
+    _origRenderBody();
+    if (isEn()) translateElementTree(document.getElementById('page-body'));
+  };
+  const _origSyncSetup = syncSetupUI;
+  syncSetupUI = function() {
+    _origSyncSetup();
+    const pref = state.prefs.lang || 'auto';
+    document.querySelectorAll('#set-lang-seg .seg-b').forEach(b => b.classList.toggle('active', b.dataset.lang === pref));
+    if (isEn()) translateElementTree(document.getElementById('page-setup'));
+  };
+})();
+
+
+/* =========================================================================
+   SETARC v5.0 — 5대 운동 최고 기록 · 즐겨찾기 · 종목 탭
+   ========================================================================= */
+const LIFT_KEYS_V50 = [
+  { key: 'bench',    name: '바벨 벤치 프레스', short: '벤치',   tag: '가슴' },
+  { key: 'squat',    name: '바벨 스쿼트',       short: '스쿼트', tag: '하체' },
+  { key: 'deadlift', name: '컨벤셔널 데드리프트', short: '데드', tag: '후면' },
+  { key: 'ohp',      name: '바벨 오버헤드 프레스 (밀리터리)', short: 'OHP', tag: '어깨' },
+  { key: 'row',      name: '바벨 로우',         short: '로우',   tag: '등' }
+];
+
+/* Epley 1RM: 무게 × (1 + 횟수/30) */
+function epley1RM(w, r) {
+  const ww = Number(w) || 0;
+  const reps = Math.max(1, Math.min(30, Number(r) || 0));
+  if (!(ww > 0)) return 0;
+  return Math.round(ww * (1 + reps / 30) * 10) / 10;
+}
+
+/* ---------------- 즐겨찾기 ---------------- */
+function getFavorites() {
+  if (!state.prefs) state.prefs = {};
+  if (!Array.isArray(state.prefs.favoriteExercises)) state.prefs.favoriteExercises = [];
+  return state.prefs.favoriteExercises;
+}
+function isFavoriteExercise(name) { return getFavorites().indexOf(name) >= 0; }
+function toggleFavoriteExercise(name, ev) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (ev && ev.preventDefault) ev.preventDefault();
+  const list = getFavorites();
+  const i = list.indexOf(name);
+  if (i >= 0) list.splice(i, 1); else list.push(name);
+  state.prefs.favoriteExercises = list.slice();
+  saveState();
+  try { if (document.getElementById('lib-list')) renderLibraryTab(); } catch (e) {}
+  try { if (document.getElementById('p-list')) renderPickerList(); } catch (e) {}
+  showToast(i >= 0 ? '즐겨찾기 해제' : '★ 즐겨찾기 추가');
+}
+
+/* ---------------- 종목 탭 ---------------- */
+let libState = { q: '', cat: '전체' };
+function getLibraryFilteredNames() {
+  const q = normSearchStr(libState.q);
+  return getAllExerciseNames().filter(n => {
+    if (libState.cat === '★ 즐겨찾기') { if (!isFavoriteExercise(n)) return false; }
+    else if (!matchAllExCat(n, libState.cat)) return false;
+    if (!q) return true;
+    const prim = (getMuscleInfo(n).primary || []).join(' ');
+    return normSearchStr(n).indexOf(q) >= 0 || normSearchStr(prim).indexOf(q) >= 0;
+  }).sort((a, b) => (isFavoriteExercise(b) ? 1 : 0) - (isFavoriteExercise(a) ? 1 : 0));
+}
+function libRowHtml(n) {
+  const prim = (getMuscleInfo(n).primary || []).join(' · ') || '전신';
+  const fav = isFavoriteExercise(n);
+  return `<div class="lib-row" onclick="openExercisePreviewSheet('${escJs(n)}')">
+    ${allExThumbHtml(n)}
+    <span class="lib-meta"><span class="lib-name">${n}</span><span class="lib-sub">${prim} · ${getExerciseEquipLabelKor(n)}</span></span>
+    <button type="button" class="lib-star ${fav ? 'on' : ''}" aria-label="즐겨찾기" onclick="toggleFavoriteExercise('${escJs(n)}', event)">${fav ? '★' : '☆'}</button>
+  </div>`;
+}
+function renderLibraryTab() {
+  const chips = document.getElementById('lib-chips');
+  const cats = ['★ 즐겨찾기'].concat(ALL_EX_CATS.map(c => c.key));
+  if (chips) {
+    chips.innerHTML = cats.map(c => `<button type="button" class="allex-chip ${c === libState.cat ? 'active' : ''}" onclick="libSetCat('${c}')">${c}</button>`).join('');
+  }
+  const list = getLibraryFilteredNames();
+  const cnt = document.getElementById('lib-count');
+  if (cnt) cnt.textContent = `${list.length} / ${getAllExerciseNames().length}`;
+  const box = document.getElementById('lib-list');
+  if (!box) return;
+  box.innerHTML = list.length ? list.map(libRowHtml).join('') : '<div class="lib-empty">종목이 없습니다</div>';
+}
+function libOnSearch(v) { libState.q = String(v || ''); renderLibraryTab(); }
+function libSetCat(c) { libState.cat = c; renderLibraryTab(); }
+
+/* ---------------- 5대 운동 기록 시트 (설정) ---------------- */
+let liftRecDraft = null;
+function openLiftRecordSheet() {
+  const ib = state.inbody || {};
+  const saved = (ib.lifts && typeof ib.lifts === 'object') ? ib.lifts : {};
+  liftRecDraft = {};
+  LIFT_KEYS_V50.forEach(l => {
+    const sv = saved[l.key] || {};
+    liftRecDraft[l.key] = { w: Number(sv.w) || '', r: Number(sv.r) || 8 };
+  });
+  renderLiftRecordSheet();
+}
+function renderLiftRecordSheet() {
+  const ph = getDefaultLiftPlaceholders({ gender: (state.inbody || {}).gender, weight: (state.inbody || {}).weight });
+  openSheet(`
+    <div style="text-align:left;">
+      <h3 style="margin:0 0 4px;font-size:19px;font-weight:800;">5대 운동 최고 기록</h3>
+      <div class="cap" style="margin-bottom:10px;">무게 × 횟수 · 모르면 비워두세요</div>
+      ${LIFT_KEYS_V50.map(l => {
+        const rec = liftRecDraft[l.key] || {};
+        const e1 = epley1RM(rec.w, rec.r);
+        return `<div class="lift-row">
+          <div class="lift-name">${l.name}<small>${l.tag}${e1 ? ` · 1RM ${e1}kg` : ''}</small></div>
+          <input class="lift-in" type="number" inputmode="decimal" step="2.5" min="0" placeholder="예: ${ph[l.key] || 40}" value="${rec.w || ''}" oninput="setLiftRecField('${l.key}','w',this.value)" />
+          <input class="lift-in" type="number" inputmode="numeric" step="1" min="1" max="30" placeholder="8" value="${rec.r || ''}" oninput="setLiftRecField('${l.key}','r',this.value)" />
+        </div>`;
+      }).join('')}
+      <div id="lift-rec-preview" class="cap num" style="text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:10px 0 12px;line-height:1.45;"></div>
+      <button class="btn-volt" style="width:100%;margin-bottom:8px;" onclick="saveLiftRecordsFromSheet()">저장 · 루틴 무게 반영</button>
+      <button class="btn-out" style="width:100%;margin-bottom:8px;" onclick="skipLiftRecordsFromSheet()">기록 모름 · 신체 정보로 자동</button>
+      <button class="btn-out" style="width:100%;" onclick="closeSheet()">닫기</button>
+    </div>`);
+  updateLiftRecPreview();
+}
+function setLiftRecField(liftKey, field, val) {
+  if (!liftRecDraft) liftRecDraft = {};
+  if (!liftRecDraft[liftKey]) liftRecDraft[liftKey] = { w: '', r: 8 };
+  liftRecDraft[liftKey][field] = val === '' ? '' : Number(val);
+  const rec = liftRecDraft[liftKey];
+  document.querySelectorAll('#sheet-content .lift-row').forEach((row) => {
+    const input = row.querySelector(`input[oninput*="'${liftKey}','${field}'"]`);
+    if (!input) return;
+    const small = row.querySelector('.lift-name small');
+    if (small) {
+      const meta = LIFT_KEYS_V50.find(l => l.key === liftKey);
+      const e1 = epley1RM(rec.w, rec.r);
+      small.textContent = (meta ? meta.tag : '') + (e1 ? ` · 1RM ${e1}kg` : '');
+    }
+  });
+  updateLiftRecPreview();
+}
+function updateLiftRecPreview() {
+  const el = document.getElementById('lift-rec-preview');
+  if (!el) return;
+  const draft = {
+    gender: (state.inbody || {}).gender || 'M',
+    age: Number((state.inbody || {}).age) || 28,
+    height: Number((state.inbody || {}).height) || 175,
+    weight: Number((state.inbody || {}).weight) || 70,
+    hasExperience: true,
+    lifts: liftRecDraft || {}
+  };
+  const cal = computeOnboardingStrengthCalibration(draft);
+  if (!cal || cal.enteredCount === 0) {
+    el.innerHTML = '입력한 종목은 1RM 기준, 나머지는 신체 정보로 맞춥니다.';
+    return;
+  }
+  const parts = LIFT_KEYS_V50.filter(l => cal.e1rms[l.key]).map(l => `${l.short} <b style="color:var(--ink);">${cal.e1rms[l.key]}kg</b>`);
+  el.innerHTML = `<span class="badge b-volt" style="font-size:10.5px;padding:2px 6px;margin-right:4px;">${cal.tier}</span> ${parts.join(' · ')}`;
+}
+function applyCalibrationToRoutineWeights() {
+  const ib = state.inbody || {};
+  const draft = {
+    gender: ib.gender || 'M',
+    age: Number(ib.age) || 28,
+    height: Number(ib.height) || 175,
+    weight: Number(ib.weight) || 70,
+    hasExperience: true,
+    lifts: ib.lifts || {}
+  };
+  const cal = computeOnboardingStrengthCalibration(draft);
+  let cnt = 0;
+  (state.routines || []).forEach(rt => {
+    (rt.exercises || []).forEach(ex => {
+      if (!ex || !ex.name) return;
+      const work = (ex.sets || []).filter(s => !s.warm);
+      const reps = work.length ? (Number(work[0].r) || 8) : 8;
+      const spec = getBaseMale70StarterWeight(ex.name);
+      if (!spec || !(spec.base > 0)) return;
+      const w = normalizeExerciseWeight(ex.name, calcRecommendedStarterLoad(spec.base, getExerciseStep(ex.name), draft, ex.name, spec.compound, reps, cal));
+      if (!(w >= 0)) return;
+      (ex.sets || []).forEach(s => { if (!s.warm) s.w = w; });
+      cnt++;
+    });
+  });
+  return cnt;
+}
+function saveLiftRecordsFromSheet() {
+  const recs = {};
+  let any = false;
+  LIFT_KEYS_V50.forEach(l => {
+    const r = (liftRecDraft || {})[l.key] || {};
+    if (Number(r.w) > 0 && Number(r.r) > 0) {
+      recs[l.key] = { w: Number(r.w), r: Number(r.r), s: 4 };
+      any = true;
+    }
+  });
+  state.inbody = state.inbody || {};
+  state.inbody.lifts = recs;
+  state.inbody.experience = any ? 'experienced' : 'beginner';
+  const n = applyCalibrationToRoutineWeights();
+  saveState();
+  closeSheet();
+  try { renderTrainTab(); } catch (e) {}
+  try { renderToday(); } catch (e) {}
+  showToast(any ? `기록 저장 · 루틴 ${n}종목 무게 반영` : '신체 정보 기준으로 무게를 다시 맞췄습니다');
+}
+function skipLiftRecordsFromSheet() {
+  liftRecDraft = {};
+  saveLiftRecordsFromSheet();
+}
+
+loadState();
+initNativeRestBridge();
+captureStaticKoreanSnapshot();
+const _restored = restoreActiveSession();
+renderToday();
+syncSetupUI();
+syncAge40UI();
+applyAppLanguage();
+if (_restored && activeSession && activeSession.started) {
+  switchTab('train');
+  showToast(`진행 중이던 '${activeSession.title}' 운동을 이어합니다`);
+} else if (!state.prefs.onboardingDone) {
+  openOnboardingTutorial(0);
+}
+</script>
+</body>
+</html>
