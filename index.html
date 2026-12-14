@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.19</title>
+  <title>SETARC v5.20</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -574,7 +574,7 @@
     }
     .float-rest {
       width: 100%; background: var(--dock-bg); backdrop-filter: blur(18px);
-      color: var(--ink); border-radius: 20px; padding: 14px 16px;
+      color: var(--ink); border-radius: 16px; padding: 7px 12px 8px;
       border: 1.5px solid var(--volt-border); box-shadow: var(--shadow-float);
       opacity: 0; transform: translateY(18px) scale(0.97); pointer-events: none;
       transition: transform 260ms var(--ease), opacity 200ms var(--ease);
@@ -582,13 +582,13 @@
     .float-rest.visible { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
     .float-rest.warn { border-color: var(--warn); }
     .float-rest.finish { background: var(--rest-done-bg); border-color: var(--teal); }
-    .fr-time { font-size: 30px; font-weight: 700; letter-spacing: -1px; color: var(--volt-text); font-variant-numeric: tabular-nums; line-height: 1.05; }
-    .fr-reason { font-size: 11px; font-weight: 700; color: var(--ink-2); margin-top: 5px; line-height: 1.35; display: none; }
-    .fr-reason.show { display: block; }
+    .fr-time { font-size: 23px; font-weight: 700; letter-spacing: -0.03em; color: var(--volt-text); font-variant-numeric: tabular-nums; line-height: 1.05; }
+    /* v5.20 — 사유 문구(#fr-reason)는 세로 공간을 차지해 숨긴다. 요소·ID·JS 토글은 그대로 둔다. */
+    .fr-reason { display: none !important; }
     .rest-info-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; padding: 3px 7px; border-radius: 7px; background: var(--volt-soft); color: var(--volt-text); border: 1px solid var(--volt-border); cursor: pointer; }
-    .fr-track { height: 5px; background: var(--surface-3); border-radius: 99px; overflow: hidden; margin: 10px 0; }
+    .fr-track { height: 2px; background: var(--surface-3); border-radius: 99px; overflow: hidden; margin: 6px 0 5px; }
     .fr-fill { height: 100%; background: var(--volt); border-radius: 99px; transition: width 220ms linear; }
-    .fr-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); font-size: 12px; font-weight: 700; padding: 7px 10px; border-radius: 9px; min-height: 34px; }
+    .fr-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); font-size: 11.5px; font-weight: 700; padding: 6px 9px; border-radius: 8px; min-height: 32px; }
     .fr-btn.active { background: var(--volt); border-color: var(--volt); color: var(--on-brand); font-weight: 600; }
 
     /* Segments, Calendar, Bars, Sheets */
@@ -1236,15 +1236,36 @@
     }
     .seg-b.active { font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
 
-    /* Floating Rest Timer: Crisp Figure-Ground Hierarchy */
+    /* v5.20 — Floating Rest Timer: 남은 시간은 그대로, 세로 높이 약 절반(2줄) */
     .float-rest {
-      border-radius: 18px; padding: 14px 16px;
+      border-radius: 16px; padding: 7px 12px 8px;
       border: 1px solid var(--volt-border);
       backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
     }
-    .fr-time { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; }
-    .fr-track { height: 4px; margin: 10px 0; }
-    .fr-btn { border: none; font-size: 12px; font-weight: 600; border-radius: 8px; min-height: 32px; }
+    .fr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .fr-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto; }
+    .fr-status { font-size: 10.5px; font-weight: 700; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fr-presets { display: flex; gap: 3px; flex-shrink: 0; }
+    .fr-presets .fr-btn { padding: 5px 8px; }
+    .fr-time { font-size: 23px; font-weight: 700; letter-spacing: -0.03em; }
+    .fr-track { height: 2px; margin: 6px 0 5px; }
+    .fr-actions { display: flex; align-items: center; gap: 5px; }
+    .fr-btn { border: none; font-size: 11.5px; font-weight: 600; border-radius: 8px; min-height: 32px; padding: 6px 9px; }
+    .fr-alert { margin-left: auto; background: var(--volt-soft); color: var(--volt-text); border: 1px solid var(--volt-border) !important; }
+    .fr-skip { background: var(--surface-3); }
+
+    /* v5.20 — 일반 세트 무게/횟수 일괄 변경 확인 시트 */
+    .bulk-ask-head { display: flex; align-items: flex-start; gap: 10px; }
+    .bulk-ask-icon {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--volt-soft); color: var(--volt-text); border: 1px solid var(--volt-border);
+    }
+    .bulk-ask-icon svg { stroke: currentColor; }
+    .bulk-ask-title { margin: 2px 0 0; font-size: 16.5px; font-weight: 700; line-height: 1.42; letter-spacing: -0.01em; color: var(--ink); }
+    .bulk-ask-sub { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+    .bulk-ask-actions { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; margin-top: 16px; }
+    .bulk-ask-actions .btn-out, .bulk-ask-actions .btn-volt { min-height: 44px; }
 
     /* Onboarding Modal Craft */
     .ob-card {
@@ -4644,7 +4665,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:12.5px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.19 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.20 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:11.5px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -4664,30 +4685,26 @@
 
   <div class="float-rest-wrap">
     <div id="float-rest" class="float-rest">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <div>
-          <div style="font-size:11.5px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:8px;">
-            <span id="fr-status">세트 휴식 중</span>
-            <button id="fr-alert-lbl" onclick="cycleAlertMode()" style="color:var(--volt-text);font-size:11.5px;font-weight:600;">소리+진동</button>
-          </div>
+      <div class="fr-top">
+        <div class="fr-left">
           <div id="fr-countdown" class="fr-time">01:30</div>
+          <div id="fr-status" class="fr-status">세트 휴식 중</div>
         </div>
-        <div style="display:flex;gap:4px;">
+        <div class="fr-presets">
           <button class="fr-btn" data-p="60" onclick="restartRestPreset(60)">60초</button>
           <button class="fr-btn" data-p="90" onclick="restartRestPreset(90)">90초</button>
           <button class="fr-btn" data-p="120" onclick="restartRestPreset(120)">2분</button>
         </div>
       </div>
-      <div id="fr-reason" class="fr-reason"></div>
       <div class="fr-track"><div id="fr-fill" class="fr-fill" style="width:100%;"></div></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-        <div style="display:flex;gap:5px;">
-          <button class="fr-btn" onclick="adjustRest(-15)">-15초</button>
-          <button class="fr-btn" onclick="adjustRest(15)">+15초</button>
-          <button class="fr-btn" onclick="adjustRest(30)">+30초</button>
-        </div>
-        <button class="fr-btn" style="background:var(--surface-3);" onclick="stopRest()">건너뛰기</button>
+      <div class="fr-actions">
+        <button class="fr-btn" onclick="adjustRest(-15)">-15초</button>
+        <button class="fr-btn" onclick="adjustRest(15)">+15초</button>
+        <button class="fr-btn" onclick="adjustRest(30)">+30초</button>
+        <button id="fr-alert-lbl" class="fr-btn fr-alert" onclick="cycleAlertMode()">소리+진동</button>
+        <button class="fr-btn fr-skip" onclick="stopRest()">건너뛰기</button>
       </div>
+      <div id="fr-reason" class="fr-reason"></div>
     </div>
   </div>
 
@@ -4728,7 +4745,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.19';
+const APP_VERSION = '5.20';
 const APP_BUILD_DATE = '2026.12.14';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -12823,8 +12840,8 @@ function renderSessionStudio() {
         const prevSet = (!s.warm && prevSetsVary && prevSetsArr[wIdx - 1]) ? prevSetsArr[wIdx - 1] : null;
         return '<div class="set-row ' + (s.done ? 'is-done' : (isNextRow ? 'is-next' : '')) + '">'
           + '<button class="set-idx ' + (s.warm ? 'warm' : '') + '" onclick="toggleWarm(' + ei + ',' + si + ')">' + (s.warm ? 'W' : wIdx) + '</button>'
-          + '<input class="num-in" type="number" step="' + inputStep + '" min="' + getExerciseMinWeightKg(ex.name) + '" value="' + s.w + '" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].w=Number(this.value);saveActiveSession();" onchange="activeSession.exercises[' + ei + '].sets[' + si + '].w=normalizeExerciseWeight(\'' + escJs(ex.name) + '\', activeSession.exercises[' + ei + '].sets[' + si + '].w);renderSessionStudio();" />'
-          + '<input class="num-in" type="number" value="' + s.r + '" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].r=Number(this.value);saveActiveSession();" onchange="renderSessionStudio();" />'
+          + '<input class="num-in" type="number" step="' + inputStep + '" min="' + getExerciseMinWeightKg(ex.name) + '" value="' + s.w + '" onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'w\')" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].w=Number(this.value);saveActiveSession();" onchange="commitSetField(' + ei + ',' + si + ',\'w\',this.value);" />'
+          + '<input class="num-in" type="number" value="' + s.r + '" onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'r\')" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].r=Number(this.value);saveActiveSession();" onchange="commitSetField(' + ei + ',' + si + ',\'r\',this.value);" />'
           + '<div class="rir-box"><button onclick="stepRir(' + ei + ',' + si + ',-1)">−</button><span>R' + s.rir + '</span><button onclick="stepRir(' + ei + ',' + si + ',1)">+</button></div>'
           + '<button class="chk-pill ' + (s.done ? 'on' : (!started ? 'standby' : '')) + '" onclick="toggleSetDone(' + ei + ',' + si + ')">'
           + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
@@ -13692,6 +13709,129 @@ function addWarmupSet(ei) {
   updateStickyActionBar();
 }
 function removeSet(ei, si) { const a = activeSession.exercises[ei].sets; if (a.length > 1) { a.splice(si, 1); renderSessionStudio(); updateStickyActionBar(); } }
+
+/* ===== v5.20 — 일반 세트 무게/횟수 변경 → 남은 일반 세트 일괄 변경 확인 =====
+   · 웜업 세트(s.warm)는 절대 묻지 않는다.
+   · 지금 세트 뒤에 있는 '미완료 일반 세트' 중 값이 다른 세트가 있을 때만 묻는다.
+   · 동의하면 완료 세트(t.done)·웜업 세트(t.warm)는 그대로 두고 나머지에만 같은 값을 적용한다.
+   · 브라우저 confirm() 대신 앱 시트(openSheet)로 다크/라이트 테마에 맞춰 묻는다. */
+let setsEditOrigin = null;
+let bulkSetApplyAsk = null;
+
+/* 입력칸에 포커스가 들어올 때의 원래 값 — 값을 안 바꾸고 나오면 묻지 않기 위해 */
+function rememberSetEditOrigin(ei, si, field) {
+  const ex = (activeSession && activeSession.exercises) ? activeSession.exercises[ei] : null;
+  const s = (ex && Array.isArray(ex.sets)) ? ex.sets[si] : null;
+  setsEditOrigin = s ? { ei: ei, si: si, field: field, value: Number(s[field]) || 0 } : null;
+}
+
+/* 무게/횟수 커밋의 단일 관문 — 정규화 · 저장 · 렌더 후 필요할 때만 일괄 변경을 묻는다 */
+function commitSetField(ei, si, field, rawVal) {
+  const ex = (activeSession && activeSession.exercises) ? activeSession.exercises[ei] : null;
+  if (!ex || !Array.isArray(ex.sets) || !ex.sets[si]) return;
+  const s = ex.sets[si];
+  bulkSetApplyAsk = null;   /* 새 입력이 들어오면 이전 확인 대기는 폐기 */
+  const origin = (setsEditOrigin && setsEditOrigin.ei === ei && setsEditOrigin.si === si && setsEditOrigin.field === field)
+    ? setsEditOrigin.value : null;
+  setsEditOrigin = null;
+  const rawStr = String(rawVal === null || rawVal === undefined ? '' : rawVal).trim();
+  const rawNum = Number(rawStr);
+  /* 빈 칸·숫자 아님 → 직전 값으로 되돌리고 묻지 않는다 */
+  if (rawStr === '' || !isFinite(rawNum)) {
+    if (origin !== null) s[field] = origin;
+    renderSessionStudio();
+    updateStickyActionBar();
+    return;
+  }
+  const val = field === 'w'
+    ? normalizeExerciseWeight(ex.name, rawNum)
+    : Math.max(0, Math.round(rawNum));
+  s[field] = val;
+  saveActiveSession();
+  renderSessionStudio();
+  updateStickyActionBar();
+  if (s.warm) return;                                              /* 웜업 세트는 묻지 않음 */
+  if (origin !== null && Math.abs(origin - val) < 0.0001) return;   /* 값이 그대로면 묻지 않음 */
+  const n = countRemainingSetTargets(ex, si, field, val);
+  if (n > 0) openBulkSetAskSheet(ei, si, field, val, n);
+}
+
+/* 지금 세트(si) 뒤에 있는 '미완료 일반 세트' 중 값이 다른 세트 수 */
+function countRemainingSetTargets(ex, si, field, value) {
+  if (!ex || !Array.isArray(ex.sets)) return 0;
+  let n = 0;
+  for (let i = si + 1; i < ex.sets.length; i++) {
+    const t = ex.sets[i];
+    if (!t || t.warm || t.done) continue;
+    if (field === 'w') {
+      if (Math.abs((Number(t.w) || 0) - (Number(value) || 0)) > 0.0001) n++;
+    } else if ((Number(t.r) || 0) !== (Number(value) || 0)) {
+      n++;
+    }
+  }
+  return n;
+}
+
+function bulkSetValueLabel(exName, field, value) {
+  if (field === 'r') {
+    const isHold = (typeof isIsometricHold === 'function') && isIsometricHold(exName);
+    return (Number(value) || 0) + (isHold ? '초' : '회');
+  }
+  const w = Number(value) || 0;
+  return w > 0 ? w + 'kg' : '맨몸';
+}
+
+function bulkSetJosa(field) { return field === 'w' ? '으로' : '로'; }
+
+function openBulkSetAskSheet(ei, si, field, value, n) {
+  const ex = (activeSession && activeSession.exercises) ? activeSession.exercises[ei] : null;
+  if (!ex) return;
+  const isHold = (typeof isIsometricHold === 'function') && isIsometricHold(ex.name);
+  const isAssist = isAssistedPullup(ex.name);
+  const what = field === 'w' ? (isAssist ? '보조 무게' : '무게') : (isHold ? '시간' : '횟수');
+  bulkSetApplyAsk = { ei: ei, si: si, field: field, value: value, count: n };
+  openSheet(
+    '<div class="bulk-ask">'
+    + '<div class="bulk-ask-head">'
+    + '<span class="bulk-ask-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span>'
+    + '<h3 class="bulk-ask-title">남은 ' + n + '개 일반 세트의 ' + what + '도 <span class="num" style="color:var(--volt-text);">' + bulkSetValueLabel(ex.name, field, value) + '</span>' + bulkSetJosa(field) + ' 변경할까요?</h3>'
+    + '</div>'
+    + '<p class="bulk-ask-sub">' + ex.name + '에서 방금 바꾼 값입니다. 완료한 세트와 웜업 세트는 그대로 둡니다.</p>'
+    + '<div class="bulk-ask-actions">'
+    + '<button type="button" class="btn-out" onclick="resolveBulkSetAsk(false)">이 세트만</button>'
+    + '<button type="button" class="btn-volt" onclick="resolveBulkSetAsk(true)">남은 세트 모두 적용</button>'
+    + '</div>'
+    + '</div>'
+  );
+}
+
+/* true = 남은 일반 세트 모두 적용 / false = 이 세트만 */
+function resolveBulkSetAsk(apply) {
+  const ask = bulkSetApplyAsk;
+  const ex = (ask && activeSession && activeSession.exercises) ? activeSession.exercises[ask.ei] : null;
+  bulkSetApplyAsk = null;
+  let changed = 0;
+  if (apply && ask && ex && Array.isArray(ex.sets)) {
+    for (let i = ask.si + 1; i < ex.sets.length; i++) {
+      const t = ex.sets[i];
+      if (!t || t.warm || t.done) continue;      /* 완료·웜업 세트 보호 */
+      if (ask.field === 'w') {
+        if (Math.abs((Number(t.w) || 0) - ask.value) > 0.0001) { t.w = ask.value; changed++; }
+      } else if ((Number(t.r) || 0) !== ask.value) {
+        t.r = ask.value;
+        changed++;
+      }
+    }
+  }
+  closeSheet();
+  if (!ask) return;
+  saveActiveSession();
+  renderSessionStudio();
+  updateStickyActionBar();
+  if (!apply) { showToast('이 세트만 변경했습니다'); return; }
+  if (changed <= 0) { showToast('이미 남은 세트가 같은 값입니다'); return; }
+  showToast('남은 ' + changed + '개 세트를 ' + bulkSetValueLabel(ex ? ex.name : '', ask.field, ask.value) + bulkSetJosa(ask.field) + ' 맞췄습니다');
+}
 function removeLiveEx(ei) { activeSession.exercises.splice(ei, 1); renderSessionStudio(); updateStickyActionBar(); }
 function copyLastRecordToEx(ei) { const ex = activeSession.exercises[ei], prev = getLastExerciseRecord(ex.name); if (!prev) { showToast('이전 기록이 없는 종목입니다'); return; } ex.sets = prev.sets.map(s => ({ w: s.w, r: s.r, warm: false, rir: s.rir ?? 2, done: false })); renderSessionStudio(); updateStickyActionBar(); showToast(`${prev.date.slice(5)} 기록 복사됨`); }
 
@@ -13784,7 +13924,9 @@ function clearSession() { clearInterval(elapsedTimer); stopRest(); releaseWakeLo
 /* =========================================================================
    13. FLOATING REST TIMER (WITH BACKGROUND KEEP-ALIVE & SW NOTIFICATION)
    · v5.19 — 네이티브 휴식 알림의 둘째 줄(np.startRest reason)은 '다음 세트' 정보만 쓴다.
-     휴식 사유(예: '대근육 복합 · 체성분 감량 밀도 -15초')는 인앱 플로팅 타이머(#fr-reason)에만 남긴다.
+     휴식 사유(예: '대근육 복합 · 체성분 감량 밀도 -15초')는 인앱 플로팅 타이머(#fr-reason)에 남긴다.
+   · v5.20 — 하단 휴식 타이머는 2줄 콤팩트 레이아웃(남은 시간·프리셋·조정·건너뛰기 유지).
+     사유 문구(#fr-reason)는 세로 공간 절약을 위해 숨기되 요소·ID·JS 토글은 그대로 둔다(널 참조 없음).
    ========================================================================= */
 let restTotal = 90, restEnd = 0, restInt = null, lastBeep = -1, warned10s = false, restHide = null, restReasonText = '', restIsTransition = false;
 function openManualRest() {
