@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.20</title>
+  <title>SETARC v5.21</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -535,9 +535,23 @@
     .set-idx.warm { background: var(--warn-soft); color: var(--warn); border: 1px dashed var(--warn); }
     .set-row.is-done .set-idx { background: var(--teal); color: #ffffff; }
     .num-in { width: 100%; min-width: 0; height: 36px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); text-align: center; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .rir-box { height: 36px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
-    .rir-box button { width: 20px; height: 30px; font-size: 15px; font-weight: 600; color: var(--ink-2); border-radius: 6px; }
-    .rir-box span { font-size: 11.5px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    /* v5.21 — RIR 단일 칩: 조그만 -/+ 대신 한 번에 선택창을 여는 넓은 탭 버튼 */
+    .rir-chip { width: 100%; height: 36px; padding: 0 4px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+    .rir-chip .rir-caret { font-size: 9.5px; line-height: 1; color: var(--ink-3); }
+    .rir-chip:active { background: var(--surface-3); }
+    .set-row.is-next .rir-chip { border-color: var(--border-strong); }
+    .set-row.is-done .rir-chip { color: var(--teal-text); border-color: var(--teal-border); }
+
+    /* v5.21 — RIR 원터치 선택 시트 (R0~R4+ 큰 버튼) */
+    .rir-pick-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 4px; }
+    .rir-pick-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 9px 13px; border-radius: 13px; border: 1.5px solid var(--border); background: var(--surface-2); color: var(--ink); text-align: left; }
+    .rir-pick-btn.on { border-color: var(--teal-border); background: var(--teal-soft); }
+    .rir-pick-code { flex: 0 0 44px; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .rir-pick-btn.on .rir-pick-code { color: var(--teal-text); }
+    .rir-pick-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .rir-pick-lbl { font-size: 14px; font-weight: 700; }
+    .rir-pick-sub { font-size: 11.5px; line-height: 1.35; color: var(--ink-2); }
+    .rir-pick-check { margin-left: auto; font-size: 15px; font-weight: 800; color: var(--teal-text); }
     .chk-pill { height: 36px; border-radius: 10px; padding: 0 5px; background: var(--surface-2); border: 1.5px solid var(--border-strong); color: var(--ink-2); font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
     .chk-pill.standby { opacity: 0.45; border-style: dashed; }
     .chk-pill.on { background: var(--teal); border-color: var(--teal); color: #ffffff; }
@@ -574,7 +588,7 @@
     }
     .float-rest {
       width: 100%; background: var(--dock-bg); backdrop-filter: blur(18px);
-      color: var(--ink); border-radius: 15px; padding: 6px 11px 7px;
+      color: var(--ink); border-radius: 15px; padding: 8px 12px 9px;
       border: 1.5px solid var(--volt-border); box-shadow: var(--shadow-float);
       opacity: 0; transform: translateY(18px) scale(0.97); pointer-events: none;
       transition: transform 260ms var(--ease), opacity 200ms var(--ease);
@@ -582,7 +596,7 @@
     .float-rest.visible { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
     .float-rest.warn { border-color: var(--warn); }
     .float-rest.finish { background: var(--rest-done-bg); border-color: var(--teal); }
-    .fr-time { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: var(--volt-text); font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .fr-time { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; color: var(--volt-text); font-variant-numeric: tabular-nums; line-height: 1.05; }
     /* v5.20 — 사유 문구(#fr-reason)는 세로 공간을 차지해 숨긴다. 요소·ID·JS 토글은 그대로 둔다. */
     .fr-reason { display: none; }
     .rest-info-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; padding: 3px 7px; border-radius: 7px; background: var(--volt-soft); color: var(--volt-text); border: 1px solid var(--volt-border); cursor: pointer; }
@@ -1213,8 +1227,7 @@
       height: 36px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--bg-2); font-size: 14px; font-weight: 600;
     }
-    .rir-box { height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-2); }
-    .rir-box span { font-size: 11.5px; font-weight: 600; }
+    .rir-chip { height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-2); }
     .chk-pill {
       height: 36px; border-radius: 9px;
       border: 1px solid var(--border-strong); background: var(--surface-2);
@@ -1236,24 +1249,25 @@
     }
     .seg-b.active { font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
 
-    /* v5.20 — Floating Rest Timer: 남은 시간은 그대로, 세로 높이 약 절반(2줄 + 하단 진행 바) */
+    /* v5.21 — Floating Rest Timer: 1줄 초슬림 (00:55  [-15초] [+15초] [건너뛰기] + 하단 2px 진행 바) */
     .float-rest {
-      position: relative; border-radius: 15px; padding: 6px 11px 7px;
+      position: relative; border-radius: 15px; padding: 8px 12px 9px;
       border: 1px solid var(--volt-border);
       backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
     }
-    .fr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .fr-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto; }
-    .fr-status { font-size: 11px; font-weight: 700; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fr-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+    .fr-time { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; flex-shrink: 0; }
+    .fr-actions { display: flex; align-items: center; gap: 6px; margin-top: 0; flex-shrink: 0; }
+    .fr-btn { border: none; font-size: 11.5px; font-weight: 700; border-radius: 8px; min-height: 34px; padding: 6px 9px; white-space: nowrap; flex-shrink: 0; color: var(--ink); }
+    .fr-skip { background: var(--surface-3); color: var(--ink); }
+    .fr-status { font-size: 11px; font-weight: 700; color: var(--ink-2); }
     .fr-presets { display: flex; gap: 3px; flex-shrink: 0; }
     .fr-presets .fr-btn { min-height: 30px; padding: 4px 7px; font-size: 11px; }
-    .fr-time { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+    .fr-alert { margin-left: auto; background: var(--volt-soft); color: var(--volt-text); border: 1px solid var(--volt-border) !important; }
+    /* v5.21 — 프리셋·+30초·알림칩·상태 문구는 화면에서 숨긴다(요소·ID 는 JS 참조용으로 남긴다) */
+    .fr-hidden { display: none; }
     /* 진행 바는 카드 하단 모서리에 붙여 레이아웃 높이를 차지하지 않게 한다 */
     .fr-track { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; margin: 0; border-radius: 0 0 14px 14px; }
-    .fr-actions { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
-    .fr-btn { border: none; font-size: 11.5px; font-weight: 600; border-radius: 8px; min-height: 34px; padding: 6px 9px; white-space: nowrap; flex-shrink: 0; color: var(--ink); }
-    .fr-alert { margin-left: auto; background: var(--volt-soft); color: var(--volt-text); border: 1px solid var(--volt-border) !important; }
-    .fr-skip { background: var(--surface-3); color: var(--ink); }
 
     /* v5.20 — 일반 세트 무게/횟수 일괄 변경 확인 시트 */
     .bulk-ask-head { display: flex; align-items: flex-start; gap: 10px; }
@@ -1325,7 +1339,7 @@
     .prot-open-btn { min-height: 40px; border-radius: 10px; }
     .seg { border-radius: 12px; }
     .seg-b { min-height: 38px; border-radius: 10px; font-size: 12.5px; }
-    .num-in, .rir-box, .set-idx, .chk-pill { height: 40px; border-radius: 10px; }
+    .num-in, .rir-chip, .set-idx, .chk-pill { height: 40px; border-radius: 10px; }
     .ex-pill { min-height: 38px; border-radius: 10px; }
 
     /* Legible minimum label sizing (no tiny 10px micro-text) */
@@ -1707,7 +1721,7 @@
     .set-head { font-size: 11px; }
     .set-head span { white-space: nowrap; }
     .set-head span:first-child { font-size: 10px; letter-spacing: -0.02em; }
-    .set-idx, .num-in, .rir-box { height: 44px; border-radius: 11px; font-size: 14.5px; }
+    .set-idx, .num-in, .rir-chip { height: 44px; border-radius: 11px; font-size: 14.5px; }
     .chk-pill {
       height: 44px; min-width: 46px; border-radius: 11px; font-size: 13px; font-weight: 700;
     }
@@ -4074,8 +4088,8 @@
             <span style="font-size:17px;font-weight:700;" class="num"><span id="w-cur" style="color:var(--volt-text);">0</span><span class="cap"> / <span id="w-goal">2,400</span>ml</span></span>
           </div>
           <div class="cup-grid">
-            <button class="cup-btn" onclick="addWater(150)"><b>+150ml</b><span>종이컵</span></button>
-            <button class="cup-btn" onclick="addWater(250)"><b>+250ml</b><span>머그컵</span></button>
+            <button class="cup-btn" onclick="addWater(120)"><b>+120ml</b><span>반 컵</span></button>
+            <button class="cup-btn" onclick="addWater(200)"><b>+200ml</b><span>한 컵</span></button>
             <button class="cup-btn" onclick="addWater(500)"><b>+500ml</b><span>보틀</span></button>
           </div>
         </div>
@@ -4666,7 +4680,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:12.5px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.20 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.21 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:11.5px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -4686,25 +4700,23 @@
 
   <div class="float-rest-wrap">
     <div id="float-rest" class="float-rest">
-      <div class="fr-top">
-        <div class="fr-left">
-          <div id="fr-countdown" class="fr-time">01:30</div>
-          <div id="fr-status" class="fr-status">세트 휴식 중</div>
-        </div>
-        <div class="fr-presets">
-          <button class="fr-btn" data-p="60" onclick="restartRestPreset(60)">60초</button>
-          <button class="fr-btn" data-p="90" onclick="restartRestPreset(90)">90초</button>
-          <button class="fr-btn" data-p="120" onclick="restartRestPreset(120)">2분</button>
+      <div class="fr-row">
+        <div id="fr-countdown" class="fr-time">01:30</div>
+        <div class="fr-actions">
+          <button class="fr-btn" onclick="adjustRest(-15)">-15초</button>
+          <button class="fr-btn" onclick="adjustRest(15)">+15초</button>
+          <button class="fr-btn fr-skip" onclick="stopRest()">건너뛰기</button>
         </div>
       </div>
       <div class="fr-track"><div id="fr-fill" class="fr-fill" style="width:100%;"></div></div>
-      <div class="fr-actions">
-        <button class="fr-btn" onclick="adjustRest(-15)">-15초</button>
-        <button class="fr-btn" onclick="adjustRest(15)">+15초</button>
-        <button class="fr-btn" onclick="adjustRest(30)">+30초</button>
-        <button id="fr-alert-lbl" class="fr-btn fr-alert" onclick="cycleAlertMode()">소리+진동</button>
-        <button class="fr-btn fr-skip" onclick="stopRest()">건너뛰기</button>
+      <div id="fr-status" class="fr-status fr-hidden">세트 휴식 중</div>
+      <div class="fr-presets fr-hidden">
+        <button class="fr-btn" data-p="60" onclick="restartRestPreset(60)">60초</button>
+        <button class="fr-btn" data-p="90" onclick="restartRestPreset(90)">90초</button>
+        <button class="fr-btn" data-p="120" onclick="restartRestPreset(120)">2분</button>
       </div>
+      <button class="fr-btn fr-hidden" onclick="adjustRest(30)">+30초</button>
+      <button id="fr-alert-lbl" class="fr-btn fr-alert fr-hidden" onclick="cycleAlertMode()">소리+진동</button>
       <div id="fr-reason" class="fr-reason"></div>
     </div>
   </div>
@@ -4746,7 +4758,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.20';
+const APP_VERSION = '5.21';
 const APP_BUILD_DATE = '2026.12.14';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -7035,7 +7047,7 @@ function openRirExplainSheet() {
         </div>
       </div>
       <div class="cap" style="margin-bottom:14px;padding:10px 12px;border-radius:12px;background:var(--surface-2);line-height:1.55;">
-        <b>초보자 팁:</b> 처음엔 기본값 <b>R2</b>로 두고, 너무 가벼웠으면 <b>+</b>(R3~R4), 아주 힘들었으면 <b>−</b>(R0~R1)만 눌러도 충분합니다!
+        <b>초보자 팁:</b> 세트의 <b>R2 ▾</b> 버튼을 한 번 누르고 <b>R0~R4+</b> 중 하나만 고르면 끝입니다. 처음엔 기본값 <b>R2</b>가 좋아요.
       </div>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn-out" style="flex:1;" onclick="openGuideSheet()">부위별 적정 세트표</button>
@@ -12839,11 +12851,12 @@ function renderSessionStudio() {
         const wIdx = ex.sets.slice(0, si + 1).filter(function(x) { return !x.warm; }).length;
         const isNextRow = nextPending && nextPending.ei === ei && nextPending.si === si;
         const prevSet = (!s.warm && prevSetsVary && prevSetsArr[wIdx - 1]) ? prevSetsArr[wIdx - 1] : null;
+        const rirVal = clampRirValue(s.rir);
         return '<div class="set-row ' + (s.done ? 'is-done' : (isNextRow ? 'is-next' : '')) + '">'
           + '<button class="set-idx ' + (s.warm ? 'warm' : '') + '" onclick="toggleWarm(' + ei + ',' + si + ')">' + (s.warm ? 'W' : wIdx) + '</button>'
           + '<input class="num-in" type="number" inputmode="decimal" step="' + inputStep + '" min="' + getExerciseMinWeightKg(ex.name) + '" value="' + s.w + '" onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'w\')" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].w=Number(this.value);saveActiveSession();" onchange="commitSetField(' + ei + ',' + si + ',\'w\',this.value);" />'
           + '<input class="num-in" type="number" inputmode="numeric" value="' + s.r + '" onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'r\')" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].r=Number(this.value);saveActiveSession();" onchange="commitSetField(' + ei + ',' + si + ',\'r\',this.value);" />'
-          + '<div class="rir-box"><button onclick="stepRir(' + ei + ',' + si + ',-1)">−</button><span>R' + s.rir + '</span><button onclick="stepRir(' + ei + ',' + si + ',1)">+</button></div>'
+          + '<button type="button" class="rir-chip" onclick="openRirPickSheet(' + ei + ',' + si + ')" aria-label="RIR 선택 (현재 R' + rirVal + ')" aria-haspopup="dialog"><span>R' + rirVal + '</span><span class="rir-caret">▾</span></button>'
           + '<button class="chk-pill ' + (s.done ? 'on' : (!started ? 'standby' : '')) + '" onclick="toggleSetDone(' + ei + ',' + si + ')">'
           + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
           + '<span>' + (s.done ? '완료' : '체크') + '</span></button>'
@@ -13696,7 +13709,67 @@ function sessionExDragEnd(ev, canceled) {
 
 
 function toggleWarm(ei, si) { activeSession.exercises[ei].sets[si].warm = !activeSession.exercises[ei].sets[si].warm; renderSessionStudio(); updateStickyActionBar(); }
-function stepRir(ei, si, d) { const s = activeSession.exercises[ei].sets[si]; s.rir = Math.max(0, Math.min(4, (typeof s.rir === 'number' ? s.rir : 2) + d)); renderSessionStudio(); updateStickyActionBar(); showToast(getRirShortMeaning(s.rir)); }
+/* ===== v5.21 — RIR 원터치 선택 (단일 R2 ▾ 칩 → 큰 5버튼 시트) =====
+   · 세트 행의 칩을 한 번 누르면 R0~R4+ 선택창이 열린다.
+   · 선택지는 한 번의 탭으로 확정되고, 저장(saveActiveSession) → 닫기 → 재렌더까지 즉시 반영된다.
+   · 기존 stepRir 는 세트 행에서만 쓰였고 호출처가 없어져 제거했다(테스트·네이티브 참조 없음 확인). */
+function rirPickOptions() {
+  return [
+    { v: 0, code: 'R0', lbl: '한계 (더 못 함)', sub: '1개도 더 못 들 만큼 완전 실패지점' },
+    { v: 1, code: 'R1', lbl: '1회 여유', sub: '젖 먹던 힘까지 내면 1개 더 가능 · 고강도' },
+    { v: 2, code: 'R2', lbl: '2회 여유 (추천)', sub: '자세 안 무너지고 2개 더 가능 · 표준 추천' },
+    { v: 3, code: 'R3', lbl: '3회 여유', sub: '적당히 힘듦 · 피로할 때·워밍업' },
+    { v: 4, code: 'R4+', lbl: '4회 이상 여유', sub: '가벼움 · 다음 세트/주에 증량 고려' }
+  ];
+}
+function rirPickTarget(ei, si) {
+  const ex = (activeSession && Array.isArray(activeSession.exercises)) ? activeSession.exercises[Number(ei)] : null;
+  const s = (ex && Array.isArray(ex.sets)) ? ex.sets[Number(si)] : null;
+  return s || null;
+}
+function clampRirValue(v) {
+  /* null·undefined·빈 문자열은 Number() 가 0 으로 바꿔 R0(한계)으로 오판하므로 기본값 R2 */
+  if (v === null || v === undefined || v === '') return 2;
+  const n = Math.round(Number(v));
+  return Math.max(0, Math.min(4, isFinite(n) ? n : 2));
+}
+function openRirPickSheet(ei, si) {
+  const s = rirPickTarget(ei, si);
+  if (!s) return;
+  const cur = clampRirValue(s.rir);
+  const rows = rirPickOptions().map(function(o) {
+    const on = (o.v === cur);
+    return '<button type="button" class="rir-pick-btn' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="pickRir(' + ei + ',' + si + ',' + o.v + ')">'
+      + '<span class="rir-pick-code">' + o.code + '</span>'
+      + '<span class="rir-pick-txt"><span class="rir-pick-lbl">' + o.lbl + '</span><span class="rir-pick-sub">' + o.sub + '</span></span>'
+      + (on ? '<span class="rir-pick-check">✓</span>' : '')
+      + '</button>';
+  }).join('');
+  openSheet(`
+    <div style="text-align:left;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <h3 style="margin:0;font-size:19px;font-weight:700;">여유 횟수(RIR) 선택</h3>
+        <span class="badge b-volt">한 번만 누르면 저장</span>
+      </div>
+      <p class="sub" style="margin:0 0 2px;">세트가 끝났을 때 <b>몇 개 더 들 수 있었는지</b>만 고르세요.</p>
+      <div class="rir-pick-list">${rows}</div>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button type="button" class="btn-out" style="flex:1;" onclick="openRirExplainSheet()">RIR이 뭔가요?</button>
+        <button type="button" class="btn-out" style="flex:1;" onclick="closeSheet()">닫기</button>
+      </div>
+    </div>
+  `);
+}
+function pickRir(ei, si, v) {
+  const s = rirPickTarget(ei, si);
+  if (!s) { closeSheet(); return; }
+  s.rir = clampRirValue(v);
+  saveActiveSession();
+  closeSheet();
+  renderSessionStudio();
+  updateStickyActionBar();
+  showToast(getRirShortMeaning(s.rir));
+}
 function addSet(ei) { const a = activeSession.exercises[ei].sets, l = a[a.length - 1] || { w: 20, r: 10, rir: 2 }; a.push({ w: l.w, r: l.r, warm: false, rir: l.rir, done: false }); renderSessionStudio(); updateStickyActionBar(); }
 function addWarmupSet(ei) {
   const ex = activeSession.exercises[ei], a = ex.sets;
@@ -13934,7 +14007,7 @@ function clearSession() { clearInterval(elapsedTimer); stopRest(); releaseWakeLo
    13. FLOATING REST TIMER (WITH BACKGROUND KEEP-ALIVE & SW NOTIFICATION)
    · v5.19 — 네이티브 휴식 알림의 둘째 줄(np.startRest reason)은 '다음 세트' 정보만 쓴다.
      휴식 사유(예: '대근육 복합 · 체성분 감량 밀도 -15초')는 인앱 플로팅 타이머(#fr-reason)에 남긴다.
-   · v5.20 — 하단 휴식 타이머는 2줄 콤팩트 레이아웃(남은 시간·프리셋·조정·건너뛰기 유지).
+   · v5.20 — 하단 휴식 타이머를 2줄 콤팩트로 축소 (v5.21 에서 1줄 초슬림으로 다시 줄임).
      사유 문구(#fr-reason)는 세로 공간 절약을 위해 숨기되 요소·ID·JS 토글은 그대로 둔다(널 참조 없음).
    ========================================================================= */
 let restTotal = 90, restEnd = 0, restInt = null, lastBeep = -1, warned10s = false, restHide = null, restReasonText = '', restIsTransition = false;
@@ -17229,8 +17302,8 @@ const PHRASE_EN = [
   ['+ 새 루틴 짜기', '+ New Routine'],
   ['이번 주 운동', 'This Week'],
   ['오늘 수분', 'Water'],
-  ['종이컵', 'Paper cup'],
-  ['머그컵', 'Mug'],
+  ['반 컵', 'Half'],
+  ['한 컵', 'Cup'],
   ['보틀', 'Bottle'],
   ['단백질', 'Protein'],
   ['음식별 단백질 추가', 'Add Protein'],
