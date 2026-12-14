@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.15</title>
+  <title>SETARC v5.16</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4059,6 +4059,7 @@
             <span>컨디션 저하 (-1세트)</span>
           </button>
         </div>
+        <div id="tired-hint" class="cap" style="display:none;margin-top:6px;line-height:1.45;color:var(--volt-text);">상단 [루틴 시작]을 누르면 오늘 운동에 보조 -1세트가 반영됩니다</div>
       </div>
     </div>
 
@@ -4600,7 +4601,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:12.5px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.15 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.16 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:11.5px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -4684,7 +4685,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.15';
+const APP_VERSION = '5.16';
 const APP_BUILD_DATE = '2026.12.13';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -10724,6 +10725,8 @@ function renderBlockRotationCard() {
   const wrap = document.getElementById('block-rotation-card');
   if (!wrap) return;
   const info = buildAccessoryRotationProposal();
+  /* v5.16 — 이번 4주 주기 교체를 이미 적용했으면 카드를 숨겨 A↔B 무한 재적용을 막는다 */
+  if (info.isApplied) { wrap.innerHTML = ''; wrap.style.display = 'none'; return; }
   if (!info.selected.length) { wrap.style.display = 'none'; return; }
 
   const dueNow = info.weeksInBlock >= 4 && !info.isApplied;
@@ -10749,6 +10752,18 @@ function renderBlockRotationCard() {
 function openBlockRotationSheet() {
   const info = buildAccessoryRotationProposal();
   pendingBlockRotation = info;
+  /* v5.16 — 이미 적용된 주기에는 적용 버튼을 렌더링하지 않는다 (A↔B 무한 핑퐁 차단) */
+  if (info.isApplied) {
+    openSheet(`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <h3 style="margin:0;font-size:19px;font-weight:700;">4주 주기 보조 종목 교체</h3>
+        <span class="badge b-volt">${info.blockNum}블록 (${info.weeksInBlock}/4주차)</span>
+      </div>
+      <p class="sub" style="margin:0 0 14px;">이번 4주 주기 교체가 이미 적용되었습니다. 다음 4주 주기가 시작되면 새 교체 제안이 나타납니다.</p>
+      <button type="button" class="btn-out" onclick="closeSheet()">닫기</button>
+    `);
+    return;
+  }
   openSheet(`
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
       <h3 style="margin:0;font-size:19px;font-weight:700;">4주 주기 보조 종목 교체 제안</h3>
@@ -10779,6 +10794,11 @@ function openBlockRotationSheet() {
 
 function applyBlockRotation() {
   if (!pendingBlockRotation || !pendingBlockRotation.selected.length) return;
+  /* v5.16 — 이미 적용된 주기면 중복 적용을 막고 안내만 한다 */
+  if (buildAccessoryRotationProposal().isApplied) {
+    showToast('이번 4주 주기 교체가 이미 적용되어 있습니다');
+    return;
+  }
   pendingBlockRotation.selected.forEach(item => {
     const rt = state.routines.find(r => r.id === item.routineId);
     if (rt && rt.exercises[item.exIndex]) {
@@ -11340,7 +11360,7 @@ function switchTab(tab) {
 
 function toggleTiredMode() {
   uiState.tiredMode = !uiState.tiredMode; renderToday();
-  showToast(uiState.tiredMode ? '컨디션 저하 모드 켜짐 (보조 -1세트)' : '컨디션 저하 모드 해제');
+  showToast(uiState.tiredMode ? '컨디션 저하 켜짐! 상단 [루틴 시작]을 누르면 오늘 운동에 반영됩니다' : '컨디션 저하 모드 해제');
 }
 
 function renderToday() {
@@ -11443,6 +11463,9 @@ function renderToday() {
   }
 
   document.getElementById('pill-tired').classList.toggle('on', uiState.tiredMode);
+  /* v5.16 — 컨디션 저하가 켜져 있을 때만 [루틴 시작] 안내를 보여 준다 */
+  const tiredHint = document.getElementById('tired-hint');
+  if (tiredHint) tiredHint.style.display = uiState.tiredMode ? 'block' : 'none';
   try { const rt = document.getElementById('home-rir-tip'); if (rt) rt.style.display = localStorage.getItem('setarc_rir_tip_dismissed') ? 'none' : 'flex'; } catch (e) {}
 
   const { start, end, mon } = getWeekBounds(0);
