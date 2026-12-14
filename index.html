@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.14</title>
+  <title>SETARC v5.15</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -2666,7 +2666,7 @@
 
     /* =========================================================================
        SETARC v4.1 — 7 ACCENT THEMES
-       블루(기본, cobalt) · 그린(cyan) · 라벤더(lavender) · 핑크(pink)
+       블루(기본, cobalt) · 세이지(cyan) · 라벤더(lavender) · 핑크(pink)
        · 오렌지(orange) · 모노크롬(mono) · 라임(lime)
        ========================================================================= */
     /* 6) PISTACHIO (Dark) — 갤럭시 Z 폴드8 피스타치오 세이지-민트 */
@@ -4505,7 +4505,7 @@
       <div class="cap" style="margin-bottom:7px;color:var(--ink);font-weight:600;">포인트 컬러</div>
       <div class="accent-grid" id="set-accent-seg">
         <button type="button" class="accent-swatch-btn span-2" data-accent="cobalt" onclick="setAccentTheme('cobalt')"><span class="swatch-circle" style="background:#3b7af5;"></span><span>블루 (기본)</span><span class="acc-chk">✓</span></button>
-        <button type="button" class="accent-swatch-btn" data-accent="cyan" onclick="setAccentTheme('cyan')"><span class="swatch-circle" style="background:linear-gradient(135deg,#a8cbbd 0%,#7da89a 100%);"></span><span>그린</span><span class="acc-chk">✓</span></button>
+        <button type="button" class="accent-swatch-btn" data-accent="cyan" onclick="setAccentTheme('cyan')"><span class="swatch-circle" style="background:linear-gradient(135deg,#a8cbbd 0%,#7da89a 100%);"></span><span>세이지</span><span class="acc-chk">✓</span></button>
         <button type="button" class="accent-swatch-btn" data-accent="lavender" onclick="setAccentTheme('lavender')"><span class="swatch-circle" style="background:#bca6f5;"></span><span>라벤더</span><span class="acc-chk">✓</span></button>
         <button type="button" class="accent-swatch-btn" data-accent="pink" onclick="setAccentTheme('pink')"><span class="swatch-circle" style="background:#f2a2bc;"></span><span>핑크</span><span class="acc-chk">✓</span></button>
         <button type="button" class="accent-swatch-btn" data-accent="orange" onclick="setAccentTheme('orange')"><span class="swatch-circle" style="background:#fb923c;"></span><span>오렌지</span><span class="acc-chk">✓</span></button>
@@ -4600,7 +4600,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:12.5px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.14 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.15 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:11.5px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -4684,7 +4684,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.14';
+const APP_VERSION = '5.15';
 const APP_BUILD_DATE = '2026.12.13';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -14560,7 +14560,7 @@ function setMachineStep(s) { state.prefs.machineStep = Number(s) === 5 ? 5 : 2.5
 function setAutoNextReps(on) { state.prefs.autoNextReps = !!on; saveState(); syncSetupUI(); showToast(on ? '첫 세트 여력 부족 시 다음 세트 횟수 자동 조절 ON' : '다음 세트 횟수 자동 조절 OFF'); }
 const ACCENT_THEMES = {
   cobalt:   { label: '블루', darkBg: '#101318', lightBg: '#f1f4f9' },
-  cyan:     { label: '그린', darkBg: '#0e1512', lightBg: '#f2f7f4' },
+  cyan:     { label: '세이지', darkBg: '#0e1512', lightBg: '#f2f7f4' },
   lavender: { label: '라벤더', darkBg: '#131118', lightBg: '#f4f1fa' },
   pink:     { label: '핑크', darkBg: '#171114', lightBg: '#faf2f5' },
   orange:   { label: '오렌지', darkBg: '#141110', lightBg: '#f8f3ef' },
@@ -16762,7 +16762,7 @@ const PHRASE_EN = [
   ['블루 (기본)', 'Blue (Default)'],
   ['틸', 'Teal'],
   ['라벤더', 'Lavender'],
-  ['그린', 'Green'],
+  ['세이지', 'Sage'],
   ['핑크', 'Pink'],
   ['앰버', 'Amber'],
   ['블루', 'Blue'],
