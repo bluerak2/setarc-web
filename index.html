@@ -584,9 +584,9 @@
     .float-rest.finish { background: var(--rest-done-bg); border-color: var(--teal); }
     .fr-time { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: var(--volt-text); font-variant-numeric: tabular-nums; line-height: 1.05; }
     /* v5.20 — 사유 문구(#fr-reason)는 세로 공간을 차지해 숨긴다. 요소·ID·JS 토글은 그대로 둔다. */
-    .fr-reason { display: none !important; }
+    .fr-reason { display: none; }
     .rest-info-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; padding: 3px 7px; border-radius: 7px; background: var(--volt-soft); color: var(--volt-text); border: 1px solid var(--volt-border); cursor: pointer; }
-    .fr-track { height: 2px; background: var(--surface-3); overflow: hidden; position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
+    .fr-track { height: 2px; background: var(--surface-3); overflow: hidden; position: absolute; left: 0; right: 0; bottom: 0; margin: 0; border-radius: 0 0 14px 14px; }
     .fr-fill { height: 100%; background: var(--volt); border-radius: 99px; transition: width 220ms linear; }
     .fr-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); font-size: 11.5px; font-weight: 700; padding: 6px 9px; border-radius: 8px; min-height: 32px; }
     .fr-btn.active { background: var(--volt); border-color: var(--volt); color: var(--on-brand); font-weight: 600; }
@@ -1244,16 +1244,16 @@
     }
     .fr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .fr-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto; }
-    .fr-status { font-size: 10.5px; font-weight: 700; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fr-status { font-size: 11px; font-weight: 700; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fr-presets { display: flex; gap: 3px; flex-shrink: 0; }
-    .fr-presets .fr-btn { min-height: 26px; padding: 3px 7px; font-size: 11px; }
+    .fr-presets .fr-btn { min-height: 30px; padding: 4px 7px; font-size: 11px; }
     .fr-time { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
     /* 진행 바는 카드 하단 모서리에 붙여 레이아웃 높이를 차지하지 않게 한다 */
     .fr-track { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; margin: 0; border-radius: 0 0 14px 14px; }
     .fr-actions { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
-    .fr-btn { border: none; font-size: 11.5px; font-weight: 600; border-radius: 8px; min-height: 32px; padding: 5px 9px; }
+    .fr-btn { border: none; font-size: 11.5px; font-weight: 600; border-radius: 8px; min-height: 34px; padding: 6px 9px; white-space: nowrap; flex-shrink: 0; color: var(--ink); }
     .fr-alert { margin-left: auto; background: var(--volt-soft); color: var(--volt-text); border: 1px solid var(--volt-border) !important; }
-    .fr-skip { background: var(--surface-3); }
+    .fr-skip { background: var(--surface-3); color: var(--ink); }
 
     /* v5.20 — 일반 세트 무게/횟수 일괄 변경 확인 시트 */
     .bulk-ask-head { display: flex; align-items: flex-start; gap: 10px; }
@@ -4074,9 +4074,9 @@
             <span style="font-size:17px;font-weight:700;" class="num"><span id="w-cur" style="color:var(--volt-text);">0</span><span class="cap"> / <span id="w-goal">2,400</span>ml</span></span>
           </div>
           <div class="cup-grid">
-            <button class="cup-btn" onclick="addWater(170)"><b>+170ml</b><span>반 컵</span></button>
-            <button class="cup-btn" onclick="addWater(250)"><b>+250ml</b><span>한 컵</span></button>
-            <button class="cup-btn" onclick="addWater(500)"><b>+500ml</b><span>두 컵</span></button>
+            <button class="cup-btn" onclick="addWater(150)"><b>+150ml</b><span>종이컵</span></button>
+            <button class="cup-btn" onclick="addWater(250)"><b>+250ml</b><span>머그컵</span></button>
+            <button class="cup-btn" onclick="addWater(500)"><b>+500ml</b><span>보틀</span></button>
           </div>
         </div>
 
@@ -12841,8 +12841,8 @@ function renderSessionStudio() {
         const prevSet = (!s.warm && prevSetsVary && prevSetsArr[wIdx - 1]) ? prevSetsArr[wIdx - 1] : null;
         return '<div class="set-row ' + (s.done ? 'is-done' : (isNextRow ? 'is-next' : '')) + '">'
           + '<button class="set-idx ' + (s.warm ? 'warm' : '') + '" onclick="toggleWarm(' + ei + ',' + si + ')">' + (s.warm ? 'W' : wIdx) + '</button>'
-          + '<input class="num-in" type="number" step="' + inputStep + '" min="' + getExerciseMinWeightKg(ex.name) + '" value="' + s.w + '" onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'w\')" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].w=Number(this.value);saveActiveSession();" onchange="commitSetField(' + ei + ',' + si + ',\'w\',this.value);" />'
-          + '<input class="num-in" type="number" value="' + s.r + '" onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'r\')" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].r=Number(this.value);saveActiveSession();" onchange="commitSetField(' + ei + ',' + si + ',\'r\',this.value);" />'
+          + '<input class="num-in" type="number" inputmode="decimal" step="' + inputStep + '" min="' + getExerciseMinWeightKg(ex.name) + '" value="' + s.w + '" onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'w\')" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].w=Number(this.value);saveActiveSession();" onchange="commitSetField(' + ei + ',' + si + ',\'w\',this.value);" />'
+          + '<input class="num-in" type="number" inputmode="numeric" value="' + s.r + '" onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'r\')" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].r=Number(this.value);saveActiveSession();" onchange="commitSetField(' + ei + ',' + si + ',\'r\',this.value);" />'
           + '<div class="rir-box"><button onclick="stepRir(' + ei + ',' + si + ',-1)">−</button><span>R' + s.rir + '</span><button onclick="stepRir(' + ei + ',' + si + ',1)">+</button></div>'
           + '<button class="chk-pill ' + (s.done ? 'on' : (!started ? 'standby' : '')) + '" onclick="toggleSetDone(' + ei + ',' + si + ')">'
           + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
@@ -13740,6 +13740,7 @@ function commitSetField(ei, si, field, rawVal) {
   /* 빈 칸·숫자 아님 → 직전 값으로 되돌리고 묻지 않는다 */
   if (rawStr === '' || !isFinite(rawNum)) {
     if (origin !== null) s[field] = origin;
+    saveActiveSession();      /* v5.20 — oninput 이 저장한 0/NaN 을 되돌린 값으로 다시 저장 */
     renderSessionStudio();
     updateStickyActionBar();
     return;
@@ -13752,6 +13753,7 @@ function commitSetField(ei, si, field, rawVal) {
   renderSessionStudio();
   updateStickyActionBar();
   if (s.warm) return;                                              /* 웜업 세트는 묻지 않음 */
+  if (s.done) return;                                              /* 이미 끝낸 세트의 기록 정정 → 남은 세트에 묻지 않음 */
   if (origin !== null && Math.abs(origin - val) < 0.0001) return;   /* 값이 그대로면 묻지 않음 */
   const n = countRemainingSetTargets(ex, si, field, val);
   if (n > 0) openBulkSetAskSheet(ei, si, field, val, n);
@@ -13784,11 +13786,17 @@ function bulkSetValueLabel(exName, field, value) {
 
 function bulkSetJosa(field) { return field === 'w' ? '으로' : '로'; }
 
+/* 시트 문구에 넣는 운동명은 태그로 해석되지 않게 */
+function bulkAskSafeText(t) {
+  return String(t === null || t === undefined ? '' : t)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function openBulkSetAskSheet(ei, si, field, value, n) {
   const ex = (activeSession && activeSession.exercises) ? activeSession.exercises[ei] : null;
   if (!ex) return;
   const isHold = (typeof isIsometricHold === 'function') && isIsometricHold(ex.name);
-  const isAssist = isAssistedPullup(ex.name);
+  const isAssist = (typeof isAssistedPullup === 'function') && isAssistedPullup(ex.name);
   const what = field === 'w' ? (isAssist ? '보조 무게' : '무게') : (isHold ? '시간' : '횟수');
   bulkSetApplyAsk = { ei: ei, si: si, field: field, value: value, count: n };
   openSheet(
@@ -13797,7 +13805,7 @@ function openBulkSetAskSheet(ei, si, field, value, n) {
     + '<span class="bulk-ask-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span>'
     + '<h3 class="bulk-ask-title">남은 ' + n + '개 일반 세트의 ' + what + '도 <span class="num" style="color:var(--volt-text);">' + bulkSetValueLabel(ex.name, field, value) + '</span>' + bulkSetJosa(field) + ' 변경할까요?</h3>'
     + '</div>'
-    + '<p class="bulk-ask-sub">' + ex.name + '에서 방금 바꾼 값입니다. 완료한 세트와 웜업 세트는 그대로 둡니다.</p>'
+    + '<p class="bulk-ask-sub">' + bulkAskSafeText(ex.name) + '에서 방금 바꾼 값입니다. 완료한 세트와 웜업 세트는 그대로 둡니다.</p>'
     + '<div class="bulk-ask-actions">'
     + '<button type="button" class="btn-out" onclick="resolveBulkSetAsk(false)">이 세트만</button>'
     + '<button type="button" class="btn-volt" onclick="resolveBulkSetAsk(true)">남은 세트 모두 적용</button>'
@@ -17221,9 +17229,9 @@ const PHRASE_EN = [
   ['+ 새 루틴 짜기', '+ New Routine'],
   ['이번 주 운동', 'This Week'],
   ['오늘 수분', 'Water'],
-  ['반 컵', 'Half'],
-  ['한 컵', 'Cup'],
-  ['두 컵', '2 Cups'],
+  ['종이컵', 'Paper cup'],
+  ['머그컵', 'Mug'],
+  ['보틀', 'Bottle'],
   ['단백질', 'Protein'],
   ['음식별 단백질 추가', 'Add Protein'],
   ['스마트 코칭 · 자동 최적화', 'Smart Coaching'],
