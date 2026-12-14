@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.17</title>
+  <title>SETARC v5.18</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -3557,7 +3557,7 @@
     }
     body.rt-order-dragging { cursor: grabbing; }
     body.rt-order-dragging, body.rt-order-dragging * { user-select: none; -webkit-user-select: none; }
-    /* ===== SETARC v5.17 — 오늘 운동 카드 롱프레스 드래그 순서 변경 ===== */
+    /* ===== SETARC v5.18 — 오늘 운동 카드 롱프레스 드래그 순서 변경 (고스트 방식) ===== */
     .ex-drag-placeholder {
       display: block;
       margin: 0 0 12px;
@@ -3567,7 +3567,9 @@
       box-sizing: border-box;
       pointer-events: none;
     }
-    .ex-card.ex-card-dragging {
+    /* 손가락을 따라다니는 것은 원본이 아니라 복제본(고스트)뿐이다 */
+    .ex-card.ex-card-dragging,
+    .ex-card.ex-card-drag-ghost {
       position: fixed;
       z-index: 999;
       margin: 0;
@@ -3581,6 +3583,19 @@
       will-change: transform;
       touch-action: none;
       box-sizing: border-box;
+    }
+    /* 원본 카드는 #live-ex-cards 안에 그대로 둔 채 자리만 비운다.
+       body 로 옮기면 모바일 WebView/Chrome 이 pointercancel 을 던져 드래그가 초기화된다. */
+    .ex-card.ex-card-source-hidden {
+      opacity: 0 !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      max-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      overflow: hidden !important;
     }
     .ex-card { -webkit-touch-callout: none; }
     body.ex-order-dragging { cursor: grabbing; touch-action: none; overscroll-behavior: contain; }
@@ -4629,7 +4644,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:12.5px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.17 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.18 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:11.5px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -4713,8 +4728,8 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.17';
-const APP_BUILD_DATE = '2026.12.13';
+const APP_VERSION = '5.18';
+const APP_BUILD_DATE = '2026.12.14';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
   privacy: 'https://bluerak2.github.io/setarc-policy/privacy.html',
@@ -13218,17 +13233,21 @@ function applyRecommendedWeight(ei, w) { applyProgressionChoice(ei, w, null, w +
 function moveLiveEx(ei, d) { const ni = ei + d; if (ni < 0 || ni >= activeSession.exercises.length) return; const a = activeSession.exercises; [a[ei], a[ni]] = [a[ni], a[ei]]; renderSessionStudio(); updateStickyActionBar(); }
 
 /* =========================================================================
-   SETARC v5.17 — 오늘 운동 카드 롱프레스(Long-press) 드래그 순서 변경
+   SETARC v5.18 — 오늘 운동 카드 롱프레스(Long-press) 드래그 순서 변경 (고스트 방식)
    · 카드(.ex-card)의 요약 행·여백을 300ms 꾹 누르면 드래그 모드로 들어간다.
      ⓘ(기구 안내)·⋮(메뉴)·세트 입력·버튼·썸네일 위에서는 시작하지 않는다.
    · 누른 뒤 8px 이상 움직이면 스크롤로 보고 롱프레스 타이머를 취소한다.
-   · 드래그 중에는 원래 자리에 같은 높이의 자리 표시자(.ex-drag-placeholder)를 두고
-     카드 자체는 position:fixed 로 띄워 손가락 Y 를 1:1 로 따라가게 한다
-     (테두리 강조·그림자·scale(1.02) + navigator.vibrate(25)).
-   · 다른 카드의 중점을 넘으면 자리 표시자가 그 위치로 즉시 이동한다(놓을 때 확정).
-   · 손을 떼면 activeSession.exercises 순서를 실제로 바꾸고 uiState.lastActiveExIdx 를
-     보정한 뒤 saveActiveSession → renderSessionStudio 로 1,2,3... 번호를 다시 매기고
-     '순서 변경됨' 토스트를 띄운다. 펼침 상태(ex._open)는 종목 객체에 붙어 있어 함께 움직인다.
+   · v5.18 핵심(v5.17 버그 수정): 원본 카드는 #live-ex-cards 안에 그대로 두고,
+     손가락을 따라다니는 것은 card.cloneNode(true) 로 만든 고스트(.ex-card-drag-ghost)다.
+     원본 DOM 요소를 document.body 로 옮기면 모바일 WebView/Chrome 이 그 순간
+     pointercancel 을 던져 드래그가 즉시 초기화된다 → 절대 옮기지 않는다.
+   · 드래그 중 window touchmove(passive:false) + preventDefault 로 세로 스크롤을 막고,
+     contextmenu(길게 누르기 메뉴)·dragstart 를 억제해 포인터가 끊기지 않게 한다.
+   · 다른 카드의 중점을 넘으면 자리 표시자(.ex-drag-placeholder)가 그 위치로 이동한다.
+   · 손을 떼면 DOM 순서(자리 표시자 자리 = 원래 인덱스)를 읽어 activeSession.exercises 를
+     실제로 재정렬하고 uiState.lastActiveExIdx 를 보정한 뒤 saveActiveSession →
+     renderSessionStudio 로 1,2,3... 번호를 다시 매기고 '순서 변경됨' 토스트를 띄운다.
+     펼침 상태(ex._open)는 종목 객체에 붙어 있어 함께 움직인다.
    · 드래그 직후 발생하는 click 은 짧은 suppress 창(isSessionExDragBlockingClick)으로 막는다.
    ========================================================================= */
 const EX_DRAG_DELAY = 300;       /* 롱프레스 인정 시간(ms) — 280~320ms */
@@ -13236,8 +13255,9 @@ const EX_DRAG_MOVE_TOL = 8;      /* 이만큼 움직이면 스크롤로 보고 �
 const EX_DRAG_EDGE = 60;         /* 화면 위·아래 자동 스크롤 영역(px) */
 const EX_DRAG_MAX_SPEED = 22;    /* 프레임당 최대 스크롤(px) */
 let exDragPress = null;          /* { card, fromIdx, startX, startY, lastY, pointerId, timer } */
-let exDragState = null;          /* 드래그 진행 상태 */
+let exDragState = null;          /* 드래그 진행 상태 (card=원본, ghost=복제본) */
 let exDragSuppressUntil = 0;     /* 이 시각까지 click 무시(ms) */
+let exTouchBlockBound = false;   /* window touchmove 차단 리스너 등록 여부 */
 
 /* 카드 요소 → activeSession.exercises 인덱스 (data-ex-idx 우선, 없으면 id="ex-card-N") */
 function exDragCardIndex(card) {
@@ -13333,14 +13353,63 @@ function applySessionExOrder(order, movedIdx, movedName) {
   return true;
 }
 
-/* #live-ex-cards 에 위임 리스너를 한 번만 붙인다(카드는 계속 innerHTML 로 다시 그려진다) */
+/* #live-ex-cards 에 위임 리스너를 한 번만 붙인다(카드는 계속 innerHTML 로 다시 그려진다).
+   window 쪽에는 길게 누르기 메뉴·네이티브 드래그 억제 리스너를 함께 건다. */
 function ensureSessionExDragBinding() {
   const wrap = document.getElementById('live-ex-cards');
   if (!wrap || !wrap.addEventListener) return;
   if (wrap._exDragBound) return;
   wrap._exDragBound = true;
   wrap.addEventListener('pointerdown', onSessionExPointerDown, { passive: true });
+  try { window.addEventListener('contextmenu', onSessionExContextMenu, false); } catch (e) {}
+  try { window.addEventListener('dragstart', onSessionExDragStartBlock, false); } catch (e) {}
 }
+
+/* ---- 포인터가 끊기지 않게 막는 장치들 (v5.18) ---- */
+
+/* 드래그 중 세로 스크롤 가로채기 차단 — passive:false 로 등록해야 preventDefault 가 먹는다 */
+function onSessionExTouchMove(ev) {
+  if (!exDragState) return;
+  if (!ev) return;
+  if (ev.cancelable === false) return;
+  if (typeof ev.preventDefault === 'function') ev.preventDefault();
+}
+
+function attachSessionExTouchBlock() {
+  if (exTouchBlockBound) return;
+  exTouchBlockBound = true;
+  try {
+    window.addEventListener('touchmove', onSessionExTouchMove, { passive: false });
+  } catch (e) {
+    try { window.addEventListener('touchmove', onSessionExTouchMove, false); } catch (e2) {}
+  }
+}
+
+function detachSessionExTouchBlock() {
+  if (!exTouchBlockBound) return;
+  exTouchBlockBound = false;
+  try { window.removeEventListener('touchmove', onSessionExTouchMove); } catch (e) {}
+}
+
+/* 테스트·디버그용: 지금 touchmove 차단 리스너가 걸려 있는지 */
+function isSessionExTouchBlockBound() { return !!exTouchBlockBound; }
+
+/* 롱프레스 대기·드래그 중에는 길게 누르기 메뉴를 띄우지 않는다 */
+function onSessionExContextMenu(ev) {
+  if (!exDragPress && !exDragState) return;
+  if (!ev) return;
+  if (ev.cancelable === false) return;
+  if (typeof ev.preventDefault === 'function') ev.preventDefault();
+}
+
+/* 드래그 중 브라우저의 네이티브 이미지/텍스트 드래그 방지 */
+function onSessionExDragStartBlock(ev) {
+  if (!exDragState) return;
+  if (!ev) return;
+  if (typeof ev.preventDefault === 'function') ev.preventDefault();
+}
+
+/* ---- 롱프레스 대기 ---- */
 
 /* 롱프레스 대기 취소(스크롤·짧은 탭·다른 손가락) */
 function cancelSessionExPress() {
@@ -13402,7 +13471,56 @@ function onSessionExPointerCancel(ev) {
   cancelSessionExPress();
 }
 
-/* 롱프레스 성립 → 카드 들어올리기 */
+/* ---- 고스트(복제본) 만들기 ---- */
+
+/* 입력값·체크 상태를 복제본에 그대로 옮긴다(사용자가 입력한 값은 속성에 남지 않는다) */
+function syncSessionExGhostFields(src, dst) {
+  if (!src || !dst || !src.querySelectorAll || !dst.querySelectorAll) return;
+  try {
+    const a = src.querySelectorAll('input, textarea, select');
+    const b = dst.querySelectorAll('input, textarea, select');
+    const n = Math.min(a.length, b.length);
+    for (let i = 0; i < n; i++) {
+      const t = (a[i] && a[i].type) || '';
+      if (t === 'checkbox' || t === 'radio') b[i].checked = !!a[i].checked;
+      else b[i].value = a[i].value;
+    }
+  } catch (e) {}
+}
+
+/* 원본 카드를 body 로 옮기지 않고, 똑같이 생긴 복제본만 fixed 로 띄운다.
+   복제본의 id 는 모두 지운다(원본 id="ex-card-N" 와 중복되면 getElementById 가 흔들린다). */
+function buildSessionExDragGhost(card, rect) {
+  if (!card || typeof card.cloneNode !== 'function') return null;
+  let ghost = null;
+  try { ghost = card.cloneNode(true); } catch (e) { return null; }
+  if (!ghost) return null;
+  try { if (ghost.removeAttribute) ghost.removeAttribute('id'); } catch (e) {}
+  try {
+    const ids = ghost.querySelectorAll ? ghost.querySelectorAll('[id]') : [];
+    for (let i = 0; i < ids.length; i++) { try { ids[i].removeAttribute('id'); } catch (e) {} }
+  } catch (e) {}
+  syncSessionExGhostFields(card, ghost);
+  try { if (ghost.classList && ghost.classList.add) ghost.classList.add('ex-card-dragging'); } catch (e) {}
+  try { if (ghost.classList && ghost.classList.add) ghost.classList.add('ex-card-drag-ghost'); } catch (e) {}
+  try { if (ghost.setAttribute) ghost.setAttribute('aria-hidden', 'true'); } catch (e) {}
+  const gs = ghost.style || {};
+  gs.position = 'fixed';
+  gs.left = rect.left + 'px';
+  gs.top = rect.top + 'px';
+  gs.width = rect.width + 'px';
+  gs.height = rect.height + 'px';
+  gs.margin = '0';
+  gs.zIndex = '999';
+  gs.pointerEvents = 'none';
+  gs.transition = 'none';
+  gs.willChange = 'transform';
+  gs.touchAction = 'none';
+  gs.transform = 'translate3d(0, 0, 0) scale(1.02)';
+  return ghost;
+}
+
+/* 롱프레스 성립 → 고스 들어올리기 (원본 카드는 DOM 에 그대로 둔다) */
 function beginSessionExDrag() {
   const p = exDragPress;
   if (!p) return;
@@ -13410,6 +13528,7 @@ function beginSessionExDrag() {
   if (p.timer) { try { clearTimeout(p.timer); } catch (e) {} }
   const card = p.card;
   if (!card || !card.parentNode) return;
+  if (typeof card.cloneNode !== 'function') return;
   if (!activeSession || !Array.isArray(activeSession.exercises) || !activeSession.exercises[p.fromIdx]) return;
   let rect = null;
   try { rect = card.getBoundingClientRect(); } catch (e) { return; }
@@ -13425,28 +13544,31 @@ function beginSessionExDrag() {
   } catch (e) {}
   card.parentNode.insertBefore(ph, card);
 
-  /* 2) 카드는 화면에 고정(.page 의 transform 때문에 body 로 옮겨 뷰포트 좌표로 띄운다) */
-  document.body.appendChild(card);
-  card.classList.add('ex-card-dragging');
-  card.style.position = 'fixed';
-  card.style.left = rect.left + 'px';
-  card.style.top = rect.top + 'px';
-  card.style.width = rect.width + 'px';
-  card.style.height = rect.height + 'px';
-  card.style.margin = '0';
-  card.style.zIndex = '999';
-  card.style.pointerEvents = 'none';
-  card.style.transition = 'none';
-  card.style.willChange = 'transform';
-  card.style.touchAction = 'none';
-  card.style.transform = 'translate3d(0, 0, 0) scale(1.02)';
-  document.body.classList.add('ex-order-dragging');
+  /* 2) 고스트 복제본만 body 로 (원본 카드는 절대 옮기지 않는다 → pointercancel 없음) */
+  const ghost = buildSessionExDragGhost(card, rect);
+  if (!ghost) {
+    try { if (ph.parentNode) ph.parentNode.removeChild(ph); } catch (e) {}
+    return;
+  }
+  try {
+    document.body.appendChild(ghost);
+  } catch (e) {
+    try { if (ph.parentNode) ph.parentNode.removeChild(ph); } catch (e2) {}
+    return;
+  }
+
+  /* 3) 원본 카드는 자리만 비운다 (DOM 트리에서 한 번도 떨어지지 않는다) */
+  try { if (card.classList && card.classList.add) card.classList.add('ex-card-source-hidden'); } catch (e) {}
+  try { document.body.classList.add('ex-order-dragging'); } catch (e) {}
+
+  /* 드래그 중 스크롤 가로채기·길게 누르기 메뉴 차단 */
+  attachSessionExTouchBlock();
 
   /* 드래그 직후 click 억제 */
   exDragSuppressUntil = Date.now() + 600;
 
   exDragState = {
-    card: card, ph: ph, fromIdx: p.fromIdx, rect: rect,
+    card: card, ghost: ghost, ph: ph, fromIdx: p.fromIdx, rect: rect,
     startY: p.startY, y: (typeof p.lastY === 'number' ? p.lastY : p.startY), dy: 0,
     moved: false, raf: 0, pointerId: p.pointerId,
     name: (activeSession.exercises[p.fromIdx] && activeSession.exercises[p.fromIdx].name) || ''
@@ -13460,14 +13582,15 @@ function beginSessionExDrag() {
   sessionExDragScrollLoop();
 }
 
-/* 손가락 Y 를 카드 위치에 그대로 반영 + 자리 표시자 갱신 */
+/* 손가락 Y 를 고스트 위치에 그대로 반영 + 자리 표시자 갱신 */
 function sessionExDragApplyY(clientY) {
   const st = exDragState;
-  if (!st || !st.card) return;
+  if (!st) return;
   st.y = Number(clientY) || 0;
   st.dy = st.y - st.startY;
   if (!st.moved && Math.abs(st.dy) >= 2) st.moved = true;
-  st.card.style.transform = 'translate3d(0, ' + st.dy + 'px, 0) scale(1.02)';
+  const g = st.ghost || st.card;
+  if (g && g.style) g.style.transform = 'translate3d(0, ' + st.dy + 'px, 0) scale(1.02)';
   sessionExDragReposition();
 }
 
@@ -13479,7 +13602,8 @@ function sessionExDragMove(ev) {
   sessionExDragApplyY(ev.clientY);
 }
 
-/* 드래그 카드 중심이 다른 카드의 중점을 넘으면 자리 표시자를 그 자리로 옮긴다 */
+/* 드래그 카드 중심이 다른 카드의 중점을 넘으면 자리 표시자를 그 자리로 옮긴다.
+   원본 카드는 제자리에 그대로 있으므로 옮기는 것은 자리 표시자(ph) 하나뿐이다. */
 function sessionExDragReposition() {
   const st = exDragState;
   if (!st || !st.ph) return;
@@ -13522,9 +13646,11 @@ function sessionExDragEnd(ev, canceled) {
   window.removeEventListener('pointermove', onSessionExPointerMove);
   window.removeEventListener('pointerup', onSessionExPointerUp);
   window.removeEventListener('pointercancel', onSessionExPointerCancel);
+  detachSessionExTouchBlock();
   exDragSuppressUntil = Date.now() + 500;
 
-  /* 현재 DOM 순서 → 원래 인덱스 배열 (자리 표시자 자리에 드래그 카드가 들어간다) */
+  /* 현재 DOM 순서 → 원래 인덱스 배열
+     (자리 표시자 자리에 원본 인덱스가 들어가고, 원본 카드는 자기 자리에서 건너뛴다) */
   const order = [];
   const wrap = document.getElementById('live-ex-cards');
   if (wrap && wrap.children) {
@@ -13536,16 +13662,12 @@ function sessionExDragEnd(ev, canceled) {
     });
   }
 
-  /* 인라인 스타일·자리 표시자 정리 */
+  /* 고스트·자리 표시자 제거, 원본 카드 복원 */
   try {
-    st.card.classList.remove('ex-card-dragging');
-    ['position', 'left', 'top', 'width', 'height', 'margin', 'zIndex',
-     'pointerEvents', 'transition', 'willChange', 'transform', 'touchAction'].forEach(function(k) { st.card.style[k] = ''; });
+    if (st.ghost && st.ghost.parentNode) st.ghost.parentNode.removeChild(st.ghost);
+    if (st.card && st.card.classList && st.card.classList.remove) st.card.classList.remove('ex-card-source-hidden');
     document.body.classList.remove('ex-order-dragging');
-    if (st.ph && st.ph.parentNode) {
-      st.ph.parentNode.insertBefore(st.card, st.ph.nextSibling);
-      st.ph.parentNode.removeChild(st.ph);
-    }
+    if (st.ph && st.ph.parentNode) st.ph.parentNode.removeChild(st.ph);
   } catch (e) {}
 
   if (canceled) { try { renderSessionStudio(); } catch (e) {} return; }
@@ -13553,6 +13675,7 @@ function sessionExDragEnd(ev, canceled) {
   try { applied = applySessionExOrder(order, st.fromIdx, st.name); } catch (e) { applied = false; }
   if (!applied) { try { renderSessionStudio(); } catch (e) {} }
 }
+
 
 function toggleWarm(ei, si) { activeSession.exercises[ei].sets[si].warm = !activeSession.exercises[ei].sets[si].warm; renderSessionStudio(); updateStickyActionBar(); }
 function stepRir(ei, si, d) { const s = activeSession.exercises[ei].sets[si]; s.rir = Math.max(0, Math.min(4, (typeof s.rir === 'number' ? s.rir : 2) + d)); renderSessionStudio(); updateStickyActionBar(); showToast(getRirShortMeaning(s.rir)); }
