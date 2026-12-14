@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.18</title>
+  <title>SETARC v5.19</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4644,7 +4644,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:12.5px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.18 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.19 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:11.5px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -4728,7 +4728,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.18';
+const APP_VERSION = '5.19';
 const APP_BUILD_DATE = '2026.12.14';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -13783,6 +13783,8 @@ function clearSession() { clearInterval(elapsedTimer); stopRest(); releaseWakeLo
 
 /* =========================================================================
    13. FLOATING REST TIMER (WITH BACKGROUND KEEP-ALIVE & SW NOTIFICATION)
+   · v5.19 — 네이티브 휴식 알림의 둘째 줄(np.startRest reason)은 '다음 세트' 정보만 쓴다.
+     휴식 사유(예: '대근육 복합 · 체성분 감량 밀도 -15초')는 인앱 플로팅 타이머(#fr-reason)에만 남긴다.
    ========================================================================= */
 let restTotal = 90, restEnd = 0, restInt = null, lastBeep = -1, warned10s = false, restHide = null, restReasonText = '', restIsTransition = false;
 function openManualRest() {
@@ -13815,7 +13817,10 @@ function startFloatingRest(sec, reasonText = '', isTransition = false) {
       endTimeMs: restEnd,
       totalSec: sec,
       title: restIsTransition ? `종목 전환 휴식 · 다음: ${next ? next.exName : '다음 종목'}` : `휴식 중 · 다음: ${next ? next.exName + ' ' + next.label : '다음 세트'}`,
-      reason: restReasonText || nextLabel,
+      /* v5.19 — 알림 둘째 줄(setContentText)은 다음 세트 정보. 휴식 사유는 인앱 타이머에만 표시.
+         RestTimerService 는 EXTRA_REASON 을 그대로 setContentText 로 쓰고,
+         EXTRA_NEXT_LABEL 은 '휴식 완료' 알림에서만 쓴다 → 여기서 reason=nextLabel 로 넘기면 끝. */
+      reason: nextLabel,
       nextLabel,
       alertMode: state.prefs.alertMode || 'both',
       duckAudio: state.prefs.duckAudio !== false,
