@@ -1,5 +1,5 @@
-// build 2026-12-15T21:40Z · SETARC v5.27 (그 날 운동 상세: 2줄 요약·텍스트 세트 요약·탭 펼침)
-const CACHE_NAME = 'setarc-v5.28';
+// build 2026-12-16 · SETARC v5.29 (보라점 27종 맞춤 아트 · Day 칩 선택/드래그 · 달력 접힘)
+const CACHE_NAME = 'setarc-v5.29';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
 
 self.addEventListener('install', e => {
