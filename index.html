@@ -228,7 +228,9 @@
       box-shadow: var(--shadow-card);
       position: relative; overflow: hidden;
     }
-    .cycle-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; }
+    .cycle-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; touch-action: pan-y; }
+    .cycle-pill.dragging { opacity: 0.85; transform: scale(1.05); box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+    .cycle-rail.dragging-rail .cycle-pill { transition: transform 120ms ease; }
     .cycle-rail.dense { gap: 4px; margin-left: -6px; margin-right: -6px; }
     .cycle-rail.dense .cycle-pill { padding: 5px 0; font-size: 10.5px; letter-spacing: -0.5px; border-radius: 8px; }
     .cycle-rail.dense .cycle-pill > b { font-size: 9.9px !important; letter-spacing: 0 !important; }
@@ -11797,8 +11799,9 @@ function renderToday() {
   railEl.classList.toggle('dense', railN >= 5);
   railEl.innerHTML = state.routines.map((rt, idx) => {
     const isDone = !!doneMap[rt.id], isNext = rt.id === rec.id;
-    return `<div class="cycle-pill ${isDone ? 'done' : isNext ? 'next' : ''}" title="${rt.name}" role="button" tabindex="0" onclick="previewRoutine('${rt.id}')"><b style="display:block;font-size:11px;font-weight:700;opacity:0.72;letter-spacing:0.2px;">Day ${idx + 1}</b>${rt.short || rt.name.split(',')[0]}${isDone ? ' ✓' : ''}</div>`;
+    return `<div class="cycle-pill ${isDone ? 'done' : isNext ? 'next' : ''}" title="${rt.name}" data-rt-id="${rt.id}" role="button" tabindex="0" onclick="previewRoutine('${rt.id}')"><b style="display:block;font-size:11px;font-weight:700;opacity:0.72;letter-spacing:0.2px;">Day ${idx + 1}</b>${rt.short || rt.name.split(',')[0]}${isDone ? ' ✓' : ''}</div>`;
   }).join('');
+  try { if (typeof initCycleRailDrag === 'function') initCycleRailDrag(); } catch (e) {}
 
   document.getElementById('cockpit-day-tag').textContent = routineDayLabel(rec);
   document.getElementById('cockpit-title').textContent = rec.name;
@@ -19004,6 +19007,71 @@ function epley1RM(w, r) {
   const reps = Math.max(1, Math.min(30, Number(r) || 0));
   if (!(ww > 0)) return 0;
   return Math.round(ww * (1 + reps / 30) * 10) / 10;
+}
+
+/* ===== v5.28 — 홈 Day 칩 롱프레스(350ms) 드래그로 Day 순서 변경 ===== */
+function cycleRailApplyOrder(newIds) {
+  if (!Array.isArray(newIds) || !newIds.length) return false;
+  const ok = (typeof applyRoutineOrder === 'function') ? applyRoutineOrder(newIds, '') : false;
+  if (ok) { try { renderHomeTab(); } catch (e) {} }
+  return ok;
+}
+function initCycleRailDrag() {
+  const rail = document.getElementById('cockpit-cycle-rail');
+  if (!rail || rail.dataset.dragInit === '1') return;
+  rail.dataset.dragInit = '1';
+  let timer = null, drag = null, moved = false;
+  const pills = function () { return Array.prototype.slice.call(rail.querySelectorAll('.cycle-pill')); };
+  const clearTimer = function () { if (timer) { clearTimeout(timer); timer = null; } };
+  rail.addEventListener('pointerdown', function (e) {
+    const el = e.target && e.target.closest ? e.target.closest('.cycle-pill') : null;
+    if (!el || rail.querySelectorAll('.cycle-pill').length < 2) return;
+    moved = false;
+    clearTimer();
+    timer = setTimeout(function () {
+      drag = { el: el };
+      moved = true;
+      rail.classList.add('dragging-rail');
+      el.classList.add('dragging');
+      try { rail.setPointerCapture(e.pointerId); } catch (err) {}
+    }, 350);
+  });
+  rail.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    e.preventDefault();
+    const list = pills();
+    const cx = e.clientX;
+    let target = 0;
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i].getBoundingClientRect();
+      if (cx > r.left + r.width / 2) target = i + 1;
+    }
+    const me = list.indexOf(drag.el);
+    if (me < target) target -= 1;
+    if (target < 0) target = 0;
+    if (target >= list.length) target = list.length - 1;
+    if (me !== target) {
+      const ref = list[target];
+      if (me < target) rail.insertBefore(drag.el, ref.nextSibling);
+      else rail.insertBefore(drag.el, ref);
+    }
+  }, { passive: false });
+  const finish = function () {
+    clearTimer();
+    if (!drag) return;
+    const ids = pills().map(function (p) { return p.getAttribute('data-rt-id') || ''; }).filter(Boolean);
+    drag.el.classList.remove('dragging');
+    rail.classList.remove('dragging-rail');
+    drag = null;
+    try { rail.releasePointerCapture && rail.releasePointerCapture(); } catch (e) {}
+    if (ids.length) cycleRailApplyOrder(ids);
+    setTimeout(function () { moved = false; }, 80);
+  };
+  rail.addEventListener('pointerup', finish);
+  rail.addEventListener('pointercancel', finish);
+  rail.addEventListener('click', function (e) {
+    if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
+  }, true);
 }
 
 /* ---------------- 즐겨찾기 ---------------- */
