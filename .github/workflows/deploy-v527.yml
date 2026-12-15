@@ -1,0 +1,27 @@
+name: SETARC v5.27 deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and commit
+        run: |
+          set -e
+          curl -sSL "https://tmpfiles.org/dl/1797336632.45ace3eca5da0576/wAApr3jKKgL8/v527_bundle.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          wc -c index.html
+          sha256sum index.html manifest.json sw.js
+          echo "803353f959b828613a18a60d00773ac01aaa4b16c781ba837886881e3f4fbc54  index.html" | sha256sum -c -
+          echo "d814e8b78fd6f2c7798bdc0828a6c20cba4b45ea4452c930d86060c0e879a2de  manifest.json" | sha256sum -c -
+          echo "7f8e260218fe0eae28819322d8ca3f3c27e3b0613f80677cd675596be71b012a  sw.js" | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html manifest.json sw.js
+          if ! git diff --cached --quiet; then
+            git commit -m 'SETARC v5.27 calendar day detail + routine UX cleanup'
+            git push
+          fi
