@@ -3931,12 +3931,13 @@
       border: none; background: transparent; padding: 2px 0; text-align: left; cursor: pointer;
       font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .wb-main .wb-tag { color: var(--volt-text); }
-    .wb-x { flex: 0 0 auto; width: 24px; height: 24px; border: none; background: transparent;
-      color: var(--ink-3); font-size: 15px; line-height: 1; border-radius: 7px; cursor: pointer; }
+    .wb-x { flex: 0 0 auto; min-width: 36px; height: 36px; border: none; background: transparent;
+      color: var(--ink-3); font-size: 16px; line-height: 1; border-radius: 9px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; }
 .anatomy-base-img { display: block; pointer-events: none; }
     .anatomy-seg { fill: transparent; stroke: none; pointer-events: all; }
     /* v5.22 — 라이트 모드에서도 회색 인체가 배경에 묻히지 않도록 대비 보정 */
-    html[data-theme="light"] .anatomy-base-img { filter: contrast(1.12) brightness(0.94); }
+    body.theme-light .anatomy-base-img { filter: brightness(0.74) contrast(1.22); }
     .anatomy-heat-g.mod { mix-blend-mode: normal; }
     .anatomy-seg.on { stroke: #ffffff !important; stroke-opacity: 1 !important; stroke-width: 5 !important; }
     body.theme-light .anatomy-seg.on { stroke: #2563eb !important; }
@@ -7994,7 +7995,7 @@ function startAnatomyLiveTicker() {
     if (uiState.currentTab === 'report' && uiState.reportSub === 'volume') {
       const fatigueMap = calcMuscleRecoveryMap();
       const wrap = document.getElementById('body-svg-wrap');
-      if (wrap) wrap.innerHTML = renderAnatomySvgHtml(fatigueMap);
+      if (wrap) updateAnatomyHeatOnly(wrap, fatigueMap);
       renderAnatomyChips(fatigueMap);
       updateAnatomyLiveBadge();
       if (selectedAnatomyMuscle) inspectAnatomyMuscle(selectedAnatomyMuscle);
@@ -8107,15 +8108,32 @@ const ANATOMY_BACK_HEAT_PATHS = [
 ];
 
 
-function renderAnatomySvgHtml(loadMap) {
-  lastAnatomyLoadMap = loadMap;
-
-  /* v5.22 — 5단계 피로 팔레트를 부위 path 에 덮는다 */
-  const heatPaths = (paths) => paths.map(p => {
+/* v5.22 — 부위별 heat path 문자열만 만든다 (티커에서 부분 갱신에도 사용) */
+function buildAnatomyHeatPaths(paths, loadMap) {
+  return paths.map(p => {
     const tint = muscleHeatTint(loadMap[p[0]] || 0);
     if (!tint) return '';
     return `<path class="anatomy-hit" data-muscle="${p[0]}" onclick="inspectAnatomyMuscle('${p[0]}')" d="${p[1]}" fill="${tint.fill}" fill-opacity="${tint.op}" fill-rule="evenodd" pointer-events="all" style="cursor:pointer;"/>`;
   }).join('');
+}
+
+/* v5.22 — 60초 라이브 티커: SVG 뼈대·base 이미지는 그대로 두고 heat 레이어만 다시 그린다 */
+function updateAnatomyHeatOnly(container, loadMap) {
+  lastAnatomyLoadMap = loadMap;
+  if (!container) return;
+  const gs = container.querySelectorAll('.anatomy-heat-g');
+  if (gs.length !== 2) { container.innerHTML = renderAnatomySvgHtml(loadMap); return; }
+  gs[0].innerHTML = buildAnatomyHeatPaths(ANATOMY_FRONT_HEAT_PATHS, loadMap);
+  gs[1].innerHTML = buildAnatomyHeatPaths(ANATOMY_BACK_HEAT_PATHS, loadMap);
+  const sel = selectedAnatomyMuscle;
+  if (sel) {
+    container.querySelectorAll('.anatomy-hit').forEach(el => el.classList.toggle('active-m', el.getAttribute('data-muscle') === sel));
+  }
+}
+
+function renderAnatomySvgHtml(loadMap) {
+  lastAnatomyLoadMap = loadMap;
+  const heatPaths = (paths) => buildAnatomyHeatPaths(paths, loadMap);
   /* 회복 0% 구획도 클릭·선택 강조가 되도록 투명 path 로 남긴다 */
   const segPaths = (paths) => paths.map(p => `<path class="anatomy-seg" data-muscle="${p[0]}" d="${p[1]}" fill-rule="evenodd" onclick="inspectAnatomyMuscle('${p[0]}')" pointer-events="all" style="cursor:pointer;"/>`).join('');
 
@@ -11675,7 +11693,9 @@ function calcWeeklyBalance() {
   });
   over.sort(function (a, b) { return b.diff - a.diff; });
   under.sort(function (a, b) { return b.diff - a.diff; });
-  return { active: over.length > 0 && under.length > 0, over: over, under: under,
+  /* 주 초반(운동 1회)에는 아직 안 한 부위가 0세트라 항상 불균형처럼 보인다 → 2회 이상일 때만 판단 */
+  var enough = weekW.length >= 2;
+  return { active: enough && over.length > 0 && under.length > 0, over: over, under: under,
            sets: sets, weekCount: weekW.length, key: weeklyBalanceKey() };
 }
 
@@ -11711,6 +11731,7 @@ function balanceCtx() {
 function applyWeeklyBalance() {
   var b = calcWeeklyBalance();
   if (!b.active) { showToast('이번 주 부위 균형이 이미 맞습니다'); return; }
+  if (activeSession && activeSession.balanceApplied) { showToast('이미 이번 세션에 균형을 반영했습니다'); return; }
   var overKeys = b.over.map(function (o) { return o.m; });
   var underKeys = b.under.map(function (u) { return u.m; });
 
@@ -11734,8 +11755,9 @@ function applyWeeklyBalance() {
     if (!isOver) return;
     var work = (ex.sets || []).filter(function (s) { return !s.warm; });
     if (work.length <= 2) return;
-    var lastWork = work[work.length - 1];
-    if (lastWork && lastWork.done) return;
+    var undone = work.filter(function (s) { return !s.done; });
+    var lastWork = undone[undone.length - 1];
+    if (!lastWork) return;
     ex.sets = ex.sets.filter(function (s) { return s !== lastWork; });
     reduced++;
   });
@@ -11749,7 +11771,7 @@ function applyWeeklyBalance() {
       var work = (hit.sets || []).filter(function (s) { return !s.warm; });
       if (work.length < 5) {
         var src = work[work.length - 1] || { w: 0, r: 10, rir: 2 };
-        hit.sets.push({ w: src.w, r: src.r, rir: Math.max(1, (typeof src.rir === 'number' ? src.rir : 2) - 1), done: false });
+        hit.sets.push({ w: src.w, r: src.r, rir: Math.max(1, (typeof src.rir === 'number' ? src.rir : 2) - 1), done: false, warm: false });
         raised++;
       }
       return;
@@ -11760,13 +11782,15 @@ function applyWeeklyBalance() {
     var item = recBuildItem(pick.name, { core: [m], extra: [], key: 'balance', short: m }, ctx, '균형 · ' + m, false);
     var ex = { name: item.name, sets: [] };
     for (var i = 0; i < item.sets; i++) {
-      ex.sets.push({ w: item.weight || 0, r: item.reps, rir: i === item.sets - 1 ? 1 : item.rir, done: false });
+      ex.sets.push({ w: item.weight || 0, r: item.reps, rir: i === item.sets - 1 ? 1 : item.rir, done: false, warm: false });
     }
     exs.push(ex);
     appended++;
   });
 
   if (!reduced && !raised && !appended) { showToast('조정할 세트가 없습니다'); return; }
+  activeSession.balanceApplied = true;      // 같은 세션에서 두 번 눌러도 다시 깎지 않는다
+  weeklyBalanceDismissedFor = b.key;        // 적용 후 배너는 즉시 사라진다
   saveActiveSession();
   renderSessionStudio();
   updateStickyActionBar();
@@ -11941,7 +11965,8 @@ function recThemeGenderFactor(theme, gender) {
 }
 /* 전완 보강 필요량 — 남성에서만, 주간 전완 세트가 목표보다 적고 피로가 낮을 때 */
 function recForearmNeed(ctx) {
-  if (recGender() !== 'M') return 0;
+  var g = (ctx && ctx.gender) || recGender();
+  if (g !== 'M') return 0;
   if (!ctx || !ctx.weekSets) return 0;
   const d = recMuscleDeficit('전완', ctx.weekSets);
   if (!d || !(d.need > 0)) return 0;
