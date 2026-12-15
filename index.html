@@ -619,6 +619,10 @@
     .seg { display: grid; background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 3px; margin-bottom: 14px; }
     .seg-b { min-height: 36px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
     .seg-b.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
+    /* v5.25 — 아이폰 웹 전용: 쓸 수 없는 옵션은 흐리게 + 터치 차단 (다크/라이트 동일) */
+    #set-duck-wrap.is-locked { opacity: 0.45; }
+    #set-duck-wrap.is-locked #set-duck-seg { pointer-events: none; }
+    #set-duck-wrap.is-locked .seg-b { color: var(--ink-3); }
 
     #page-report .top-bar { margin-bottom: 9px; }
     #page-report .seg { margin-bottom: 10px; }
@@ -4610,11 +4614,14 @@
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
         <div>
-          <div class="cap" style="margin-bottom:5px;color:var(--ink);font-weight:600;">음악 줄이기</div>
-          <div class="seg" style="grid-template-columns:repeat(2,1fr);margin-bottom:0;" id="set-duck-seg">
-            <button class="seg-b" data-duck="1" onclick="setDuckAudio(true)">ON</button>
-            <button class="seg-b" data-duck="0" onclick="setDuckAudio(false)">OFF</button>
+          <div id="set-duck-wrap">
+            <div class="cap" style="margin-bottom:5px;color:var(--ink);font-weight:600;">음악 줄이기</div>
+            <div class="seg" style="grid-template-columns:repeat(2,1fr);margin-bottom:0;" id="set-duck-seg">
+              <button class="seg-b" data-duck="1" onclick="setDuckAudio(true)">ON</button>
+              <button class="seg-b" data-duck="0" onclick="setDuckAudio(false)">OFF</button>
+            </div>
           </div>
+          <div id="set-duck-note" style="display:none;margin-top:5px;font-size:11px;line-height:1.35;color:var(--ink-3);">iOS 웹에선 항상 음악과 섞여 울려요</div>
         </div>
         <div>
           <div class="cap" style="margin-bottom:5px;color:var(--ink);font-weight:600;">10초 전 알림</div>
@@ -15758,6 +15765,7 @@ function setRoundShoulderCare(on) {
   showToast(on ? '라운드숄더 보강 자동 포함 ON (웨이트 종목만)' : '라운드숄더 보강 자동 포함 OFF');
 }
 function setDuckAudio(on) {
+  if (isIOSWeb()) { syncDuckAudioLockUI(); showToast('아이폰 웹에서는 알림음이 항상 음악과 섞여 울립니다'); return; }
   unlockAudio();
   state.prefs.duckAudio = !!on;
   saveState();
@@ -15860,6 +15868,20 @@ function setFocusArea(area) {
   renderToday();
   showToast(`우선 보강 부위: ${getFocusAreaInfo().label}`);
 }
+/* v5.25 — 아이폰 웹은 알림음이 항상 ambient WebAudio 로 섞여 울려 '음악 줄이기(덕킹)'가
+   기능상 적용되지 않는다. 쓸 수 없는 옵션임을 흐림 + 안내 문구로 알리고 터치를 막는다. */
+function syncDuckAudioLockUI() {
+  const locked = isIOSWeb();
+  const wrap = document.getElementById('set-duck-wrap');
+  const note = document.getElementById('set-duck-note');
+  if (wrap) { if (wrap.classList) wrap.classList.toggle('is-locked', locked); }
+  if (note) note.style.display = locked ? 'block' : 'none';
+  document.querySelectorAll('#set-duck-seg .seg-b').forEach(b => {
+    if (locked) { b.setAttribute('disabled', ''); b.setAttribute('aria-disabled', 'true'); }
+    else { b.removeAttribute('disabled'); b.removeAttribute('aria-disabled'); }
+  });
+  return locked;
+}
 function syncSetupUI() {
   const rest = state.prefs.defaultRest || 90, rir = state.prefs.targetRir || 2, autoR = state.prefs.autoNextReps !== false;
   const theme = state.prefs.theme === 'dark' ? 'dark' : 'light';
@@ -15894,6 +15916,7 @@ function syncSetupUI() {
   const duckOn = state.prefs.duckAudio !== false;
   const pre10On = state.prefs.preWarn10 !== false;
   document.querySelectorAll('#set-duck-seg .seg-b').forEach(b => b.classList.toggle('active', (b.dataset.duck === '1') === duckOn));
+  syncDuckAudioLockUI(); /* v5.25 — 아이폰 웹은 이 옵션을 잠근다 */
   document.querySelectorAll('#set-pre10-seg .seg-b').forEach(b => b.classList.toggle('active', (b.dataset.pre10 === '1') === pre10On));
   document.querySelectorAll('#set-rest-seg .seg-b').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === rest));
   document.querySelectorAll('#set-rir-seg .seg-b').forEach(b => b.classList.toggle('active', Number(b.dataset.rir) === rir));
