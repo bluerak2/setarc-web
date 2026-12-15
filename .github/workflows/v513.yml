@@ -1,4 +1,0 @@
-name: SETARC v5.13 assemble
-on: workflow_dispatch
-permissions: {contents: write}
-jobs: {assemble: {runs-on: ubuntu-latest, steps: [{uses: 'actions/checkout@v4'}, {run: "cat v513_index.part00.txt v513_index.part01.txt v513_index.part02.txt v513_index.part03.txt v513_index.part04.txt v513_index.part05.txt v513_index.part06.txt > index.html"}, {run: "grep -c '<title>SETARC v5.13</title>' index.html && grep -c \"const APP_VERSION = '5.13';\" index.html && wc -c index.html"}, {run: "git config user.name 'github-actions[bot]' && git config user.email '41898282+github-actions[bot]@users.noreply.github.com' && git add index.html && (git diff --cached --quiet && echo 'no change' || (git commit -m 'SETARC v5.13 index (9272 heatmap, home summary cleanup)' && git push))"}]}}
