@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.22</title>
+  <title>SETARC v5.23</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -3925,7 +3925,33 @@
     .ana-brief { fill: var(--ana-brief); stroke: var(--ana-brief-line); stroke-width: 2.4; stroke-linejoin: round; }
     .anatomy-heat-g { mix-blend-mode: normal; }
     /* v5.22 — 주간 부위 균형 1탭 보정 (1줄 컴팩트) */
-    .wb-bar { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 6px 8px 6px 10px;
+    .st-bar { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 3px 5px 3px 10px;
+      border-radius: 11px; border: 1px solid var(--volt-border); background: var(--surface-2); }
+    .st-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; border: none;
+      background: transparent; padding: 3px 0; text-align: left; cursor: pointer; font-size: 12px;
+      font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; }
+    .st-main .st-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .st-main .st-ico { flex: 0 0 auto; font-size: 13px; }
+    .st-main .st-tag { color: var(--volt-text); }
+    .st-x { flex: 0 0 auto; min-width: 34px; height: 34px; border: none; background: transparent;
+      color: var(--ink-3); font-size: 16px; line-height: 1; border-radius: 9px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; }
+    .st-row { display: flex; align-items: flex-start; gap: 9px; padding: 10px 0; border-top: 1px solid var(--border); }
+    .st-row:first-of-type { border-top: none; }
+    .st-chk { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: transparent; font-size: 14px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; }
+    .st-chk.on { background: var(--volt); border-color: var(--volt); color: var(--on-brand); }
+    .st-nm { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .st-meta { font-size: 11.5px; color: var(--volt-text); font-weight: 600; margin-top: 1px; }
+    .st-how { font-size: 12px; color: var(--ink-2); line-height: 1.45; margin-top: 2px; }
+    .st-fig { flex: 0 0 auto; width: 76px; height: 60px; color: #c2cad4; }
+    .st-fig svg { width: 100%; height: 100%; display: block; }
+    body.theme-light .st-fig { color: #5f6874; }
+    .st-fig .fr1 { animation: stFrames 2.4s steps(1, end) infinite; }
+    .st-fig .fr2 { opacity: 0; animation: stFrames 2.4s steps(1, end) infinite; animation-delay: -1.2s; }
+    @keyframes stFrames { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    /* v5.23 — 주간 부위 균형 1탭 보정 (1줄 컴팩트) */ align-items: center; gap: 6px; margin: 0 0 8px; padding: 6px 8px 6px 10px;
       border-radius: 11px; border: 1px solid var(--volt-border); background: var(--surface-2); }
     .wb-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px;
       border: none; background: transparent; padding: 2px 0; text-align: left; cursor: pointer;
@@ -4669,6 +4695,14 @@
             <button class="seg-b" data-auto="0" onclick="setAutoNextReps(false)">OFF</button>
           </div>
         </div>
+
+        <div class="adv-group">
+          <div style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px;">운동 전 스트레칭 추천</div>
+          <div class="seg" style="grid-template-columns:repeat(2,1fr);margin-bottom:0;" id="set-stretch-seg">
+            <button class="seg-b" data-stretch="1" onclick="setStretchGuide(true)">ON</button>
+            <button class="seg-b" data-stretch="0" onclick="setStretchGuide(false)">OFF</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -4693,7 +4727,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:12.5px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.22 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.23 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:11.5px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -4771,7 +4805,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.22';
+const APP_VERSION = '5.23';
 const APP_BUILD_DATE = '2026.12.14';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -7283,7 +7317,10 @@ const EQ_STATIONS = [
     cue: '가슴을 모을 때 1초 조이고, 되돌릴 때 어깨가 앞으로 말리지 않는 범위까지만 늘립니다. 리어 델트는 팔을 뒤로 보내는 느낌으로 합니다.' },
   { name: '어시스트 풀 업 & 딥스', alias: ['어시스트 풀 업', '어시스트 딥스'], pat: ['back_vertical_pull', 'chest_decline_press', 'tricep_press'], mus: ['광배', '가슴', '삼두'],
     setup: '보조 카운터웨이트 핀을 빼서 체중을 덜고 무릎을 패드에 올린 뒤, 풀 업은 어깨보다 살짝 넓게 잡습니다. 딥스는 상체를 세우면 삼두, 숙이면 가슴입니다.',
-    cue: '어깨를 먼저 아래로 내린 뒤 가슴을 바 쪽으로 끌어올리고, 내려갈 때 팔을 완전히 펴 광배를 늘립니다.' },
+    cue: '어깨를 먼저 아래로 내린 뒤 가슴을 바 쪽으로 끌어올리고, 내려갈 때 팔을 완전히 펴 광배를 늘립니다.',
+    /* v5.23 — 같은 머신에서 어시스트 딥스를 고를 때의 세팅·수행 안내 */
+    dipSetup: '보조 무게 핀을 원하는 만큼 빼고 무릎을 패드에 올린 뒤 평행봉을 어깨너비로 잡습니다. 발은 패드에 걸쳐 두고 몸을 살짝 앞으로 실으면 가슴, 세우면 삼두로 저항이 옮겨갑니다.',
+    dipCue: '팔꿈치를 몸통 옆으로 접어 내렸다가 삼두로 밀어 올리고, 어깨가 귀 쪽으로 으쓱하지 않는 깊이에서 멈춥니다.' },
   { name: '랫 풀 다운', alias: ['랫 풀다운'], pat: ['back_vertical_pull', 'back_lat_iso'], mus: ['광배', '이두'],
     setup: '무릎 패드를 허벅지에 딱 맞게 조절해 몸이 들리지 않게 하고, 그립은 어깨 너비~조금 넓게 잡습니다.',
     cue: '가슴을 살짝 들고 팔꿈치를 아래로 찍어 누르듯 당겨 바를 쇄골 앞까지 내립니다.' },
@@ -7709,6 +7746,17 @@ function eqAltForExercise(exName) {
   return out;
 }
 
+/* v5.23 — 같은 머신에서 파생 종목(어시스트 딥스 등)을 고르면 그 종목용 안내 문구를 쓴다 */
+function eqTipText(station, exName, kind) {
+  if (!station) return '';
+  var n = String(exName || '');
+  if (/딥스/.test(n) && String(station.name || '').indexOf('풀 업') >= 0) {
+    var t = kind === 'cue' ? station.dipCue : station.dipSetup;
+    if (t) return t;
+  }
+  return kind === 'cue' ? (station.cue || '') : (station.setup || '');
+}
+
 function eqReasonLabel(reason) {
   if (reason === 'own') return '이 종목 그대로 수행할 수 있는 머신';
   if (reason === 'prefer') return '이 동작에 먼저 권하는 머신';
@@ -7731,8 +7779,8 @@ function openEquipmentGuideSheet(exName) {
         <span class="eq-rank ${i === 0 ? 'top' : ''}">${rankKor(i)}</span>
         <span class="eq-name eq-own-machine">${m.station.name}</span>
       </div>
-      <div class="eq-tip"><span class="eq-tip-lbl">세팅</span>${m.station.setup}</div>
-      <div class="eq-tip"><span class="eq-tip-lbl">수행</span>${m.station.cue}</div>
+      <div class="eq-tip"><span class="eq-tip-lbl">세팅</span>${eqTipText(m.station, exName, 'setup')}</div>
+      <div class="eq-tip"><span class="eq-tip-lbl">수행</span>${eqTipText(m.station, exName, 'cue')}</div>
     </div>`).join('');
   const altRows = alts.map((a, i) => `
     <div class="eq-row">
@@ -8052,10 +8100,13 @@ function renderAnatomyChips(fatigueMap) {
    - 내전근·복근: 골반/무릎 주변 잔여 조각 제거
    - 전완/복근 뒤바뀐 구획 수정 (복근 2·3번째 줄, 팔뚝) */
 /* =========================================================================
-   3. NanoBanana 세그멘테이션 히트맵 (v5.22)
+   3. NanoBanana 세그멘테이션 히트맵 (v5.23)
       · 제미나이(NanoBanana)로 만든 해부 일러스트(전면/후면) 위에
         같은 인물의 세그멘테이션 맵에서 뽑은 부위별 벡터 path 를 5단계 피로 색으로 덮는다.
       · path 는 원본 픽셀 좌표를 figure viewBox 좌표로 변환해 둔 값이다.
+      · v5.23 — 전면 '가슴' 을 대흉근 아랫선(흉곽선)에서 잘라, 옆구리 슬랫
+        (전거근·외복사근)은 '복근' 구획으로 옮겼다. 가슴 피로가 옆구리까지
+        칠해지지 않고, 복근을 고르면 중앙 복직근 + 옆구리가 함께 표시된다.
    ========================================================================= */
 const ANATOMY_FIG_META = {
   front: { w: 470, h: 965, img: 'data:image/png;base64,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' },
@@ -8070,6 +8121,8 @@ const ANATOMY_FRONT_HEAT_PATHS = [
   ['복근', 'M241.2,360.4 239.8,362.5 238.4,373.5 239.8,381.8 242.6,385.9 246.0,387.3 255.0,387.3 258.4,385.9 268.8,385.9 272.2,383.2 272.2,380.4 273.6,379.0 273.6,363.2 271.5,361.1 255.0,358.4 245.3,358.4Z'],
   ['복근', 'M199.9,393.5 197.8,397.0 198.5,415.6 201.2,430.0 212.3,462.4 216.4,468.6 219.1,470.7 226.7,472.8 229.5,470.7 230.9,466.6 230.9,416.2 229.5,407.3 226.0,399.0 221.9,395.6Z'],
   ['복근', 'M269.5,393.5 250.2,394.9 246.0,396.3 242.6,400.4 239.8,407.3 238.4,416.2 238.4,467.2 239.8,470.7 242.6,472.8 248.8,471.4 253.6,467.9 261.2,452.8 261.2,450.0 266.7,435.5 270.8,416.2 271.5,399.0Z'],
+  ['복근', 'M160.6,369.4 155.7,396.3 156.4,414.9 157.8,416.2 157.8,414.2 166.1,422.4 174.4,426.6 180.6,431.4 186.8,432.8 188.1,430.7 187.4,405.9 185.4,395.6 181.2,388.7 169.5,379.7ZM158.5,328.7 159.9,335.6 166.8,347.3 173.7,354.2 182.6,360.4 185.4,353.5 185.4,346.6 183.3,339.1 175.0,334.9 166.1,326.7ZM161.3,312.9 166.8,324.6 175.7,332.9 184.0,336.3 185.4,326.7 183.3,318.4 173.7,313.6 169.5,310.1ZM176.4,290.1 170.9,296.3 164.0,299.1 172.3,310.1 183.3,315.6 186.8,300.5ZM146.1,266.7 146.8,301.8 149.5,313.6 158.5,337.7 160.6,350.8 161.3,368.0 170.9,378.3 183.3,387.3 185.4,383.9 185.4,374.9 181.9,362.5 173.7,357.0 164.7,348.0 158.5,338.4 157.1,328.0 155.1,326.7 161.3,326.0 164.0,323.9 159.9,317.7 158.5,312.2 155.1,310.8 153.0,307.4 153.7,306.7 158.5,310.1 164.7,310.1 167.5,308.0 164.0,303.9 162.0,298.4 157.8,297.0 153.0,292.2 151.6,288.1 151.6,276.3 153.0,276.3 153.0,285.3 154.4,290.1 159.2,295.0 168.8,295.0 175.0,289.4 160.6,283.2 151.6,275.0Z'],
+  ['복근', 'M308.7,369.4 302.5,377.7 286.7,390.7 284.6,394.9 282.6,403.2 282.6,419.7 281.2,428.0 282.6,432.8 288.1,432.1 305.3,421.1 311.5,414.2 312.2,414.9 313.6,413.5 313.6,394.2ZM310.1,328.0 303.9,326.7 295.0,334.9 286.0,339.1 284.6,344.6 284.6,354.9 286.7,360.4 298.4,352.2 306.0,343.2 309.4,337.0 310.8,331.5ZM308.7,312.9 303.9,312.2 300.5,310.1 296.3,313.6 286.7,317.7 284.6,324.6 284.6,332.2 286.0,336.3 292.9,333.5 301.8,326.0ZM293.6,290.1 282.6,301.2 281.9,300.5 283.9,306.7 283.2,308.0 283.9,306.7 285.3,309.4 286.0,315.6 290.8,314.3 298.4,309.4 306.0,298.4 303.2,298.4 297.7,295.6ZM323.2,266.7 318.4,275.0 310.8,281.9 295.0,289.4 299.8,294.3 303.2,295.6 308.7,295.6 312.9,293.6 316.3,286.7 316.3,277.7 317.7,276.3 318.4,277.0 318.4,286.0 316.3,292.9 312.9,296.3 308.0,298.4 306.7,302.5 301.8,308.7 304.6,310.1 311.5,310.1 315.6,306.7 317.0,307.4 313.6,311.5 311.5,312.2 306.0,323.9 308.7,326.0 314.3,326.0 312.2,330.8 311.5,337.7 304.6,348.7 297.0,356.3 288.1,362.5 283.9,377.7 283.9,383.2 286.0,387.3 301.2,376.3 308.7,367.3 308.7,355.6 310.8,340.4 323.2,301.2Z'],
   ['종아리', 'M153.0,702.9 145.4,742.9 145.4,773.9 148.9,794.6 164.7,869.0 164.7,883.5 169.5,884.2 178.5,881.4 183.3,878.0 177.8,834.6 175.0,776.0 172.3,753.9 164.0,720.2 159.9,709.8Z'],
   ['종아리', 'M316.3,702.9 309.4,709.8 305.3,720.2 298.4,747.0 294.3,776.7 291.5,835.9 286.7,878.7 299.1,884.2 304.6,883.5 304.6,870.4 307.4,852.5 319.8,797.3 324.6,767.7 323.9,742.2Z'],
   ['종아리', 'M204.0,718.8 201.9,720.9 192.3,740.8 188.1,762.2 188.1,821.5 190.9,851.1 195.0,872.5 199.9,823.5 209.5,778.7 209.5,762.9 204.7,732.6Z'],
@@ -8082,8 +8135,8 @@ const ANATOMY_FRONT_HEAT_PATHS = [
   ['내전근', 'M295.6,441.1 288.8,447.9 261.2,483.8 251.5,505.1 246.0,510.7 239.8,513.4 241.9,556.1 250.2,607.1 251.5,604.4 255.0,577.5 261.9,548.6Z'],
   ['어깨', 'M168.2,188.1 156.4,184.7 144.7,184.0 135.8,180.6 126.1,184.7 119.9,188.8 113.0,195.7 106.8,205.4 102.7,215.0 98.5,236.4 99.9,260.5 104.1,271.5 105.4,271.5 108.2,264.6 113.0,258.4 122.7,250.9 126.8,249.5 135.1,239.8 152.3,210.2 161.3,201.2 171.6,193.7 171.6,191.6Z'],
   ['어깨', 'M300.5,188.8 297.7,191.6 297.7,193.7 306.7,199.9 317.0,210.2 334.9,240.5 343.2,249.5 352.8,255.0 359.7,261.9 363.9,272.2 365.2,272.9 369.4,261.9 370.8,250.9 370.8,232.9 366.6,214.3 360.4,201.2 356.3,195.7 346.6,186.8 334.2,180.6 325.3,184.0 306.0,186.1Z'],
-  ['가슴', 'M181.2,192.3 175.7,193.7 168.2,197.8 153.7,210.9 139.2,236.4 130.2,247.4 137.8,245.3 143.3,252.2 146.1,258.4 144.7,275.7 146.1,301.8 156.4,336.3 160.6,358.4 160.6,365.9 155.1,397.6 155.7,412.8 160.6,419.0 168.8,425.2 182.6,433.5 186.1,433.5 188.1,430.7 187.4,400.4 183.3,390.1 186.1,384.5 186.1,373.5 182.6,361.1 184.7,359.0 186.1,354.2 186.1,346.0 184.0,339.1 186.1,332.2 186.1,326.0 183.3,313.6 187.4,300.5 178.5,291.5 177.1,288.1 197.1,286.7 209.5,283.9 219.1,279.8 226.0,272.2 228.1,264.6 229.5,237.8 226.7,217.1 225.4,215.7 224.0,208.1 219.1,200.5 213.6,197.8 202.6,195.0Z'],
-  ['가슴', 'M283.2,192.3 280.5,193.7 261.2,196.4 252.9,199.2 248.8,201.9 245.3,208.1 241.2,224.7 239.8,248.8 242.6,268.1 244.6,273.6 248.8,278.4 256.4,282.6 266.0,285.3 283.2,287.4 287.4,286.7 291.5,288.1 289.4,292.9 281.9,300.5 283.2,308.0 286.0,314.3 283.2,325.3 283.2,332.2 285.3,336.3 283.2,345.3 283.2,354.9 286.7,363.2 282.6,379.0 283.2,385.2 286.0,388.7 286.0,390.7 281.9,400.4 281.2,430.0 283.2,433.5 286.7,433.5 300.5,425.2 313.6,413.5 314.3,399.0 309.4,371.5 308.7,357.0 312.9,335.6 323.2,301.8 324.6,291.5 324.6,271.5 323.2,258.4 326.0,252.2 330.8,246.0 334.2,245.3 338.4,246.7 330.1,236.4 321.8,220.5 311.5,206.1 297.0,195.0 290.1,193.7 288.8,192.3Z'],
+  ['가슴', 'M175.7,193.7 165.4,199.9 153.7,210.9 146.1,222.6 139.9,235.7 130.2,247.4 137.8,245.3 142.7,250.9 150.2,266.7 155.1,273.6 166.1,282.6 179.9,286.7 192.3,286.7 214.3,281.9 219.8,279.1 224.7,274.3 228.1,264.6 229.5,237.8 228.1,224.0 224.0,208.1 221.2,202.6 213.6,197.8 186.8,192.3Z'],
+  ['가슴', 'M288.8,192.3 275.0,193.7 256.4,197.8 249.5,201.2 245.3,208.1 242.6,217.8 240.5,232.9 241.2,261.9 246.0,275.7 250.9,279.8 257.1,282.6 277.0,286.7 289.4,286.7 301.8,283.2 308.7,279.1 316.3,271.5 328.7,248.1 331.5,245.3 338.4,246.7 330.1,236.4 321.8,220.5 312.2,206.7 297.0,195.0 290.1,193.7Z'],
   ['대퇴사두', 'M164.0,432.1 168.2,451.4 166.8,465.9 158.5,489.3 144.7,519.6 136.5,545.1 139.9,595.4 142.7,614.7 148.2,639.5 150.9,647.8 157.8,660.2 161.3,670.5 162.6,670.5 166.8,659.5 167.5,650.6 165.4,633.3 166.8,632.6 172.3,638.8 176.4,638.8 181.9,632.6 183.3,634.7 182.6,655.4 187.4,670.5 193.7,676.7 200.5,676.1 204.7,672.6 206.1,674.0 203.3,692.6 198.5,709.8 208.1,700.2 210.9,689.8 215.0,659.5 217.1,616.8 218.5,609.9 217.1,607.8 212.3,572.0 205.4,545.1 171.6,438.3Z'],
   ['대퇴사두', 'M305.3,432.8 297.0,439.0 297.0,442.4 263.9,545.8 257.1,573.4 252.2,607.8 250.9,609.9 252.9,622.3 254.3,660.2 258.4,689.1 261.2,700.2 270.8,709.8 264.6,686.4 263.3,674.7 264.6,673.3 270.1,676.7 275.7,676.7 282.6,669.9 286.7,656.1 287.4,632.6 292.9,638.8 297.0,638.8 302.5,632.6 303.9,633.3 301.8,653.3 303.9,664.3 306.7,670.5 308.0,670.5 310.1,663.0 317.7,649.2 321.1,638.8 329.4,597.5 332.9,543.0 323.2,515.5 310.8,489.3 302.5,465.9 301.2,450.7Z']
 ];
@@ -8106,6 +8159,7 @@ const ANATOMY_BACK_HEAT_PATHS = [
   ['어깨', 'M112.5,196.0 104.2,210.5 98.7,230.5 98.0,242.9 99.4,263.0 112.5,251.9 129.1,241.6 133.2,240.2 136.0,245.7 138.7,265.0 140.1,267.1 149.1,271.9 164.9,276.1 178.8,276.1 195.3,273.3 197.4,271.9 191.2,254.0 180.1,214.0 176.0,207.0 171.2,202.2 156.7,193.2 136.7,185.7 133.2,182.2 124.2,185.7Z'],
   ['엉덩이', 'M154.6,412.7 154.6,416.9 147.0,445.8 145.6,462.4 138.7,500.4 136.0,530.0 136.0,559.7 138.7,593.5 147.7,640.5 149.1,618.4 151.8,604.6 154.6,574.2 158.7,559.0 162.9,551.4 171.2,543.2 179.4,539.0 187.0,536.9 202.9,536.3 218.1,530.7 229.1,521.1 234.0,510.7 236.0,512.1 240.2,521.8 251.2,530.7 266.4,536.3 279.5,536.3 290.6,539.0 298.1,543.2 306.4,551.4 311.3,560.4 314.0,570.1 316.8,588.7 316.8,599.1 320.9,623.2 320.9,635.6 322.3,638.4 327.1,617.0 331.3,585.9 333.3,556.3 333.3,530.0 331.3,505.2 324.4,466.5 323.0,450.0 314.7,414.8 314.0,415.5 312.0,414.1 314.7,417.5 310.6,421.0 305.7,421.0 304.4,423.8 295.4,421.0 296.1,418.2 298.1,418.2 298.8,416.9 300.9,418.2 300.2,415.5 296.8,416.2 291.9,414.1 287.8,418.2 285.0,418.9 284.3,417.5 282.3,419.6 279.5,418.2 277.4,414.8 273.3,416.9 260.2,429.3 251.2,443.1 254.0,443.1 254.7,441.7 256.0,442.4 256.0,448.6 254.7,450.0 251.9,450.0 253.3,451.4 249.1,456.2 246.4,452.7 249.8,447.2 248.5,447.9 234.0,471.4 231.2,463.8 228.4,461.0 211.2,432.0 198.8,418.9 185.7,411.3 183.6,411.3 187.7,412.7 189.1,414.1 188.4,415.5 182.2,416.9 178.8,420.3 176.7,419.6 176.7,415.5 179.4,415.5 178.8,414.1 174.6,415.5 172.5,419.6 170.5,418.9 169.1,420.3 164.3,418.2 162.9,415.5 160.8,414.8 160.8,412.7 164.3,410.6 162.2,410.6 156.0,414.8ZM147.7,612.9 148.4,621.1 146.3,624.6 147.0,626.7 145.6,627.4 144.2,625.3 144.9,619.8 142.9,618.4 142.9,614.9 145.6,614.9ZM144.9,598.4 147.7,600.4 148.4,603.9 150.5,606.0 150.5,610.8 147.7,612.9 147.0,608.7 144.2,612.2 141.5,610.1 141.5,606.7 144.2,604.6 143.6,599.8ZM329.9,566.6 331.3,574.2 329.9,576.3 326.4,574.9 328.5,572.8 328.5,568.0ZM143.6,552.8 146.3,554.9 148.4,553.5 151.8,555.6 153.2,559.0 156.0,561.1 153.9,562.5 156.0,563.9 155.3,567.3 152.5,570.8 147.0,569.4 150.5,571.5 152.5,570.8 154.6,573.5 154.6,576.3 151.1,581.1 151.1,582.5 152.5,582.5 151.8,584.6 153.2,585.3 152.5,588.0 147.7,586.6 146.3,585.3 147.0,583.9 145.6,584.6 145.6,588.0 143.6,588.0 142.9,583.2 140.8,581.1 144.2,579.7 144.9,581.1 148.4,581.8 144.2,574.2 141.5,572.1 141.5,574.2 140.1,574.9 139.4,571.5 137.3,570.1 138.0,559.7ZM323.7,551.4 327.8,554.2 327.1,555.6 324.4,554.9 327.1,559.7 325.8,560.4 325.8,563.2 328.5,561.1 329.9,563.2 328.5,565.2 327.1,564.6 328.5,566.6 327.1,568.7 327.8,570.8 319.5,574.2 317.5,577.7 314.0,570.1 314.7,567.3 312.6,564.6 316.1,562.5 312.0,558.3 313.3,554.2 316.1,552.1 316.8,557.7 320.9,559.7 318.2,553.5ZM264.3,533.5 267.1,532.1 269.2,533.5 279.5,532.8 280.9,534.2 284.3,533.5 285.7,534.9 289.9,534.2 290.6,536.9 286.4,537.6 283.7,535.6 270.5,536.3 265.0,534.9ZM176.0,537.6 177.4,534.9 185.7,532.1 199.5,532.1 202.2,534.2 200.8,536.3 185.7,536.3 178.1,539.0ZM141.5,500.4 142.2,505.9 144.9,503.1 148.4,506.6 147.0,510.0 149.1,512.1 147.7,513.5 142.9,514.2 139.4,512.1 138.7,503.8 140.1,502.4 140.8,503.1ZM214.6,512.1 217.4,510.7 219.5,505.9 221.5,505.9 223.6,503.1 225.0,503.1 223.6,501.1 225.0,499.0 228.4,501.7 228.4,503.8 231.2,505.2 237.4,505.2 238.8,503.1 240.2,504.5 247.8,503.1 248.5,505.2 247.1,506.6 245.7,505.2 244.3,505.9 249.8,509.3 248.5,510.7 249.1,512.8 247.8,513.5 250.5,514.9 251.2,518.3 243.6,522.5 238.1,516.9 236.7,511.4 234.7,508.6 230.5,517.6 226.4,521.8 225.7,520.4 218.1,517.6 218.8,516.2 220.9,516.2 220.9,512.8 216.7,516.2ZM151.1,436.9 156.7,441.7 157.4,445.8 159.4,445.2 160.8,446.5 161.5,453.4 159.4,456.9 161.5,458.3 160.1,459.6 156.7,460.3 155.3,459.0 158.0,457.6 156.7,456.2 155.3,456.2 154.6,458.3 152.5,456.2 149.1,456.2 147.0,452.1 148.4,440.3Z']
 ];
+
 
 
 /* v5.22 — 부위별 heat path 문자열만 만든다 (티커에서 부분 갱신에도 사용) */
@@ -8167,7 +8221,7 @@ const DEFAULT_ROUTINES = [
     id: 'rt-upper-a', name: '상체 A (가슴·광배·어깨·팔)', short: '상체 A', dayTag: '월',
     exercises: [
       { name: '수렴형 머신 체스트 프레스', sets: [{w:20,r:10,warm:true,rir:4},{w:40,r:10,rir:2},{w:40,r:10,rir:2},{w:40,r:10,rir:1}] },
-      { name: '시티드 케이블 체스트 플라이', sets: [{w:10,r:12,rir:2},{w:10,r:12,rir:2},{w:10,r:12,rir:1}] },
+      { name: '펙 플라이 머신', sets: [{w:10,r:12,rir:2},{w:10,r:12,rir:2},{w:10,r:12,rir:1}] },
       { name: '뉴트럴 그립 랫 풀다운', sets: [{w:25,r:10,rir:2},{w:25,r:10,rir:2},{w:25,r:10,rir:1}] },
       { name: '숄더 프레스 머신', sets: [{w:15,r:10,warm:true,rir:4},{w:25,r:10,rir:2},{w:25,r:10,rir:2},{w:25,r:10,rir:1}] },
       { name: '원암 케이블 레터럴 레이즈', sets: [{w:7.5,r:14,rir:2},{w:7.5,r:14,rir:2},{w:7.5,r:14,rir:1}] },
@@ -8179,7 +8233,7 @@ const DEFAULT_ROUTINES = [
     exercises: [
       { name: '머신 시티드 레그 컬', sets: [{w:25,r:12,warm:true,rir:4},{w:45,r:12,rir:2},{w:45,r:12,rir:2},{w:45,r:12,rir:1}] },
       { name: '핵 스쿼트', sets: [{w:40,r:10,warm:true,rir:4},{w:70,r:10,rir:2},{w:70,r:10,rir:2},{w:70,r:10,rir:2},{w:70,r:10,rir:1}] },
-      { name: '불가리안 스플릿 스쿼트', sets: [{w:10,r:10,rir:2},{w:10,r:10,rir:2},{w:10,r:10,rir:1}] },
+      { name: '덤벨 런지', sets: [{w:10,r:10,rir:2},{w:10,r:10,rir:2},{w:10,r:10,rir:1}] },
       { name: '머신 레그 익스텐션', sets: [{w:55,r:12,rir:2},{w:55,r:12,rir:2},{w:55,r:12,rir:1}] },
       { name: '행잉 레그 레이즈', sets: [{w:0,r:12,rir:2},{w:0,r:12,rir:2},{w:0,r:12,rir:1}] }
     ]
@@ -8248,7 +8302,7 @@ function buildKoreanSampleProfile(gender = 'M') {
         exercises: [
           { name: '머신 시티드 레그 컬', sets: mkSets([[25,12,false,2],[25,12,false,2],[25,12,false,1]]) },
           { name: '힙 쓰러스트 머신', sets: mkSets([[30,10,true,4],[50,12,false,2],[50,12,false,2],[50,12,false,1]]) },
-          { name: '불가리안 스플릿 스쿼트', sets: mkSets([[6,10,false,2],[6,10,false,2],[6,10,false,1]]) },
+          { name: '덤벨 런지', sets: mkSets([[6,10,false,2],[6,10,false,2],[6,10,false,1]]) },
           { name: '케이블 힙 어브덕션', sets: mkSets([[7.5,15,false,2],[7.5,15,false,2],[7.5,15,false,1]]) }
         ]
       },
@@ -8257,7 +8311,7 @@ function buildKoreanSampleProfile(gender = 'M') {
         exercises: [
           { name: '뉴트럴 그립 랫 풀다운', sets: mkSets([[27.5,12,false,2],[27.5,12,false,2],[27.5,12,false,1]]) },
           { name: '수렴형 머신 체스트 프레스', sets: mkSets([[22.5,12,false,2],[22.5,12,false,2],[22.5,12,false,1]]) },
-          { name: '시티드 케이블 로우', sets: mkSets([[25,12,false,2],[25,12,false,2],[25,12,false,1]]) },
+          { name: '시티드 로우 머신', sets: mkSets([[25,12,false,2],[25,12,false,2],[25,12,false,1]]) },
           { name: '리버스 펙 덱 플라이', sets: mkSets([[15,15,false,2],[15,15,false,2],[15,15,false,1]]) }
         ]
       },
@@ -8284,7 +8338,7 @@ function buildKoreanSampleProfile(gender = 'M') {
         exercises: [
           { name: '머신 시티드 레그 컬', sets: mkSets([[22.5,12,false,2],[22.5,12,false,2],[22.5,12,false,2]]) },
           { name: '힙 쓰러스트 머신', sets: mkSets([[45,12,false,2],[45,12,false,2],[45,12,false,1]]) },
-          { name: '불가리안 스플릿 스쿼트', sets: mkSets([[5,10,false,2],[5,10,false,2],[5,10,false,1]]) }
+          { name: '덤벨 런지', sets: mkSets([[5,10,false,2],[5,10,false,2],[5,10,false,1]]) }
         ]
       },
       { id: 'smpl-f2', date: shiftDateISO(-11), completedAt: shiftEndTs(-11, 20, 0), title: '상체 · 자세 교정', durationMin: 50, weightKg: 56.1, memo: '',
@@ -8315,7 +8369,7 @@ function buildKoreanSampleProfile(gender = 'M') {
         exercises: [
           { name: '머신 시티드 레그 컬', sets: mkSets([[25,12,false,2],[25,12,false,2],[25,12,false,1]]) },
           { name: '힙 쓰러스트 머신', sets: mkSets([[50,12,false,2],[50,12,false,2],[50,12,false,1]]) },
-          { name: '불가리안 스플릿 스쿼트', sets: mkSets([[6,10,false,2],[6,10,false,2],[6,10,false,1]]) },
+          { name: '덤벨 런지', sets: mkSets([[6,10,false,2],[6,10,false,2],[6,10,false,1]]) },
           { name: '케이블 힙 어브덕션', sets: mkSets([[7.5,15,false,2],[7.5,15,false,1]]) }
         ]
       },
@@ -8324,7 +8378,7 @@ function buildKoreanSampleProfile(gender = 'M') {
         exercises: [
           { name: '뉴트럴 그립 랫 풀다운', sets: mkSets([[27.5,12,false,2],[27.5,12,false,2],[27.5,12,false,1]]) },
           { name: '수렴형 머신 체스트 프레스', sets: mkSets([[22.5,12,false,2],[22.5,12,false,2],[22.5,12,false,1]]) },
-          { name: '시티드 케이블 로우', sets: mkSets([[25,12,false,2],[25,12,false,2],[25,12,false,1]]) },
+          { name: '시티드 로우 머신', sets: mkSets([[25,12,false,2],[25,12,false,2],[25,12,false,1]]) },
           { name: '리버스 펙 덱 플라이', sets: mkSets([[15,15,false,2],[15,15,false,1]]) }
         ]
       }
@@ -8360,7 +8414,7 @@ function buildKoreanSampleProfile(gender = 'M') {
       id: 'rt-sample-m1', name: '상체 A (가슴·광배·어깨·삼두)', short: '상체 A', dayTag: '월',
       exercises: [
         { name: '바벨 벤치 프레스', sets: mkSets([[40,8,true,4],[60,10,false,2],[60,10,false,2],[60,10,false,1]]) },
-        { name: '시티드 케이블 체스트 플라이', sets: mkSets([[15,12,false,2],[15,12,false,2],[15,12,false,1]]) },
+        { name: '펙 플라이 머신', sets: mkSets([[15,12,false,2],[15,12,false,2],[15,12,false,1]]) },
         { name: '뉴트럴 그립 랫 풀다운', sets: mkSets([[50,10,false,2],[50,10,false,2],[50,10,false,1]]) },
         { name: '원암 케이블 레터럴 레이즈', sets: mkSets([[7.5,14,false,2],[7.5,14,false,2],[7.5,14,false,1]]) },
         { name: '오버헤드 케이블 트라이셉 익스텐션 I', sets: mkSets([[20,12,false,2],[20,12,false,1]]) }
@@ -8400,7 +8454,7 @@ function buildKoreanSampleProfile(gender = 'M') {
       cardio: { name: '트레드밀 (런닝머신) 경사 걷기', min: 15, speed: 5.5, incline: 5.5 },
       exercises: [
         { name: '바벨 벤치 프레스', sets: mkSets([[55,10,false,2],[55,10,false,2],[55,10,false,2]]) },
-        { name: '시티드 케이블 체스트 플라이', sets: mkSets([[12.5,12,false,2],[12.5,12,false,2],[12.5,12,false,1]]) },
+        { name: '펙 플라이 머신', sets: mkSets([[12.5,12,false,2],[12.5,12,false,2],[12.5,12,false,1]]) },
         { name: '뉴트럴 그립 랫 풀다운', sets: mkSets([[47.5,10,false,2],[47.5,10,false,2],[47.5,10,false,1]]) },
         { name: '원암 케이블 레터럴 레이즈', sets: mkSets([[7.5,12,false,2],[7.5,12,false,2]]) }
       ]
@@ -8435,7 +8489,7 @@ function buildKoreanSampleProfile(gender = 'M') {
       cardio: { name: '트레드밀 (런닝머신) 경사 걷기', min: 15, speed: 5.6, incline: 6.0 },
       exercises: [
         { name: '바벨 벤치 프레스', sets: mkSets([[60,10,false,2],[60,10,false,2],[60,10,false,1]]) },
-        { name: '시티드 케이블 체스트 플라이', sets: mkSets([[15,12,false,2],[15,12,false,2],[15,12,false,1]]) },
+        { name: '펙 플라이 머신', sets: mkSets([[15,12,false,2],[15,12,false,2],[15,12,false,1]]) },
         { name: '뉴트럴 그립 랫 풀다운', sets: mkSets([[50,10,false,2],[50,10,false,2],[50,10,false,1]]) },
         { name: '원암 케이블 레터럴 레이즈', sets: mkSets([[7.5,14,false,2],[7.5,14,false,2],[7.5,14,false,1]]) },
         { name: '오버헤드 케이블 트라이셉 익스텐션 I', sets: mkSets([[20,12,false,2],[20,12,false,1]]) }
@@ -9383,7 +9437,7 @@ function suggestRoutineDraft() {
   });
   if (!theme) theme = REC_THEME_DEFS[0];
 
-  const pool = Object.keys(EXERCISE_DB).filter(n => !HIDDEN_DUPLICATE_EX.has(n));
+  const pool = Object.keys(EXERCISE_DB).filter(n => !HIDDEN_DUPLICATE_EX.has(n) && !isRecDemoted(n));
   const prim = n => (getMuscleInfo(n) || {}).primary || [];
   const shape = list => list.slice().sort((a, b) => {
     const sc = x => (REC_BIG_EX_RE.test(x) ? 100 : 0) + (GYM_EQ_EX.has(x) ? 8 : 0) + (EX_EFFECTIVENESS_SCORE[x] || 13);
@@ -10659,14 +10713,14 @@ const ACCESSORY_SWAPS = {
   '오버헤드 케이블 트라이셉 익스텐션 I': ['원암 케이블 오버헤드 익스텐션', '덤벨 오버헤드 트라이셉 익스텐션', '케이블 로프 트라이셉 익스텐션'],
   '원암 케이블 오버헤드 익스텐션': ['오버헤드 케이블 트라이셉 익스텐션 I', '덤벨 오버헤드 트라이셉 익스텐션'],
   '케이블 트라이셉 푸쉬다운': ['케이블 로프 푸쉬다운', '덤벨 오버헤드 트라이셉 익스텐션'],
-  '하이 로우 머신': ['와이드 그립 케이블 로우', '체스트 서포티드 티바 로우', '켈소 슈러그'],
+  '하이 로우 머신': ['체스트 서포티드 티바 로우', '체스트 서포티드 티바 로우', '켈소 슈러그'],
   '원암 랫 풀다운': ['맥그립 랫 풀다운', '랫 풀다운', '뉴트럴그립 풀업'],
-  '체스트 서포티드 티바 로우': ['켈소 슈러그', '와이드 그립 케이블 로우', '시티드 로우 머신'],
-  '켈소 슈러그': ['체스트 서포티드 티바 로우', '와이드 그립 케이블 로우'],
+  '체스트 서포티드 티바 로우': ['켈소 슈러그', '시티드 로우 머신', '미드 로우 머신'],
+  '켈소 슈러그': ['체스트 서포티드 티바 로우', '하이 로우 머신'],
   '어시스트 풀 업': ['뉴트럴그립 풀업', '맥그립 랫 풀다운', '언더그립 랫 풀다운'],
   '덤벨 바이셉 컬': ['인클라인 덤벨 컬', '케이블 바이셉 컬', '컨센트레이션 컬'],
   '바벨 리스트 컬': ['리버스 바벨 컬', '케이블 로프 해머 컬', '파머스 워크'],
-  '머신 레그 익스텐션': ['고블릿 스쿼트', '불가리안 스플릿 스쿼트', '레그 프레스'],
+  '머신 레그 익스텐션': ['고블릿 스쿼트', '레그 프레스', '핵 스쿼트'],
   '머신 시티드 레그 컬': ['라잉 레그 컬', '스탠딩 레그 컬', '덤벨 루마니안 데드리프트'],
   '버티컬 레그 레이즈': ['행잉 니 레이즈', '케이블 크런치', '라잉 레그 레이즈'],
   '리버스 펙 덱 플라이': ['원암 케이블 리버스 플라이', '페이스 풀', '리버스 케이블 플라이'],
@@ -10699,8 +10753,9 @@ function buildAccessoryRotationProposal() {
     const rtCands = [];
     for (let eIdx = rt.exercises.length - 1; eIdx >= 1; eIdx--) {
       const ex = rt.exercises[eIdx];
-      const pool = ACCESSORY_SWAPS[ex.name];
-      if (pool && pool.length) {
+      /* v5.23 — 4주 주기 교체 제안에서도 제외 종목은 후보로 쓰지 않는다 */
+      const pool = (ACCESSORY_SWAPS[ex.name] || []).filter(n => !isRecDemoted(n));
+      if (pool.length) {
         const picked = pool[(blockNum + rIdx) % pool.length];
         if (picked && picked !== ex.name) {
           const prim = getMuscleInfo(ex.name).primary || [];
@@ -11802,6 +11857,107 @@ function applyWeeklyBalance() {
   showToast('주간 균형 반영 · ' + msg.join(' · '));
 }
 
+/* =========================================================================
+   SETARC v5.23 — 운동 전 스트레칭 (그 날 주동근에 맞는 1~2종, 1줄 컴팩트)
+   · 가슴=폼롤러 흉추 / 등=데드행 매달리기 / 어깨=케이블 익스터널 로테이션 / 하체=프로그
+   · 설정에서 끌 수 있고, ×로 오늘 세션만 닫을 수 있으며, 탭하면 자세 요령·권장 무게·횟수와 완료 체크.
+   ========================================================================= */
+const STRETCH_DEFS = [
+  { key: 'chest', muscles: ['가슴'], name: '폼롤러 흉추 스트레칭', tool: '폼롤러', load: '맨몸', dose: '30초 × 2',
+    how: '폼롤러를 등(흉추) 아래에 두고 깍지 낀 채 가슴을 위로 열어 신전합니다.', fig: '<svg class="st-svg" viewBox="0 0 120 100" role="img" aria-label="폼롤러 흉추 스트레칭 동작 그림" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="fr1"><path d="M6.0 92.0 L114.0 92.0"/><rect x="44.0" y="72.0" width="36.0" height="8.0" rx="4.0"/><path d="M98.0 86.0 L78.0 76.0 L58.0 70.0"/><path d="M58.0 70.0 L52.0 66.0"/><circle cx="46.0" cy="62.0" r="6.0"/><path d="M58.0 70.0 L70.0 56.0 L54.0 54.0"/><path d="M94.0 86.0 L101.0 58.0 L110.0 92.0"/><path d="M97.0 88.0 L104.0 60.0 L117.0 92.0"/></g><g class="fr2"><path d="M6.0 92.0 L114.0 92.0"/><rect x="44.0" y="72.0" width="36.0" height="8.0" rx="4.0"/><path d="M98.0 86.0 L78.0 70.0 L58.0 62.0"/><path d="M58.0 62.0 L52.0 58.0"/><circle cx="46.0" cy="54.0" r="6.0"/><path d="M58.0 62.0 L70.0 48.0 L54.0 46.0"/><path d="M94.0 86.0 L101.0 58.0 L110.0 92.0"/><path d="M97.0 88.0 L104.0 60.0 L117.0 92.0"/></g></svg>' },
+  { key: 'back', muscles: ['광배', '승모'], name: '데드행 매달리기', tool: '철봉 / 풀업 바', load: '맨몸', dose: '30초 × 2',
+    how: '바를 잡고 온몸의 힘을 완전히 빼고 죽은 듯이 쭉 늘어집니다.', fig: '<svg class="st-svg" viewBox="0 0 120 100" role="img" aria-label="데드행 매달리기 동작 그림" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="fr1"><path d="M24.0 16.0 L96.0 16.0"/><path d="M24.0 16.0 L24.0 27.0"/><path d="M96.0 16.0 L96.0 27.0"/><path d="M48.0 17.0 L54.0 40.0"/><path d="M72.0 17.0 L66.0 40.0"/><circle cx="60.0" cy="32.0" r="6.0"/><path d="M54.0 42.0 L66.0 42.0"/><path d="M60.0 42.0 L60.0 70.0"/><path d="M55.0 70.0 L65.0 70.0"/><path d="M56.0 70.0 L52.0 82.0 L56.0 92.0"/><path d="M64.0 70.0 L68.0 82.0 L64.0 92.0"/></g><g class="fr2"><path d="M24.0 16.0 L96.0 16.0"/><path d="M24.0 16.0 L24.0 27.0"/><path d="M96.0 16.0 L96.0 27.0"/><path d="M48.0 17.0 L55.0 44.0"/><path d="M72.0 17.0 L65.0 44.0"/><circle cx="60.0" cy="36.0" r="6.0"/><path d="M55.0 46.0 L65.0 46.0"/><path d="M60.0 46.0 L60.0 74.0"/><path d="M55.0 74.0 L65.0 74.0"/><path d="M56.0 74.0 L52.0 85.0 L55.0 94.0"/><path d="M64.0 74.0 L68.0 85.0 L65.0 94.0"/></g></svg>' },
+  { key: 'shoulder', muscles: ['어깨'], name: '케이블 익스터널 로테이션', tool: '케이블 머신 (싱글 핸들)', load: '최저 핀 (2.5~5kg)', dose: '좌우 각 15회 × 2',
+    how: '팔꿈치를 옆구리에 붙이고 손바닥이 위를 보게 잡아 명치 높이에서 바깥으로 회전합니다.', fig: '<svg class="st-svg" viewBox="0 0 120 100" role="img" aria-label="케이블 익스터널 로테이션 동작 그림" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="fr1"><path d="M4.0 92.0 L116.0 92.0"/><path d="M14.0 18.0 L14.0 92.0"/><circle cx="14.0" cy="50.0" r="2.6"/><rect x="8.0" y="90.0" width="12.0" height="3.0" rx="1.5"/><circle cx="64.0" cy="24.0" r="6.0"/><path d="M64.0 32.0 L64.0 64.0"/><path d="M58.0 36.0 L70.0 36.0"/><path d="M64.0 64.0 L58.0 80.0 L58.0 92.0"/><path d="M64.0 64.0 L70.0 80.0 L70.0 92.0"/><path d="M70.0 38.0 L72.0 52.0"/><path d="M72.0 52.0 L58.0 54.0"/><path d="M16.0 50.0 L58.0 54.0"/></g><g class="fr2"><path d="M4.0 92.0 L116.0 92.0"/><path d="M14.0 18.0 L14.0 92.0"/><circle cx="14.0" cy="50.0" r="2.6"/><rect x="8.0" y="90.0" width="12.0" height="3.0" rx="1.5"/><circle cx="64.0" cy="24.0" r="6.0"/><path d="M64.0 32.0 L64.0 64.0"/><path d="M58.0 36.0 L70.0 36.0"/><path d="M64.0 64.0 L58.0 80.0 L58.0 92.0"/><path d="M64.0 64.0 L70.0 80.0 L70.0 92.0"/><path d="M70.0 38.0 L72.0 52.0"/><path d="M72.0 52.0 L86.0 48.0"/><path d="M16.0 50.0 L86.0 48.0"/></g></svg>' },
+  { key: 'lower', muscles: ['대퇴사두', '햄스트링', '엉덩이', '내전근', '종아리'], name: '딥 스쿼트 홀드', tool: '맨몸 (필요 시 기둥 잡기)', load: '맨몸', dose: '20~30초 × 2세트',
+    how: '깊게 쪼그려 앉아 팔꿈치로 무릎을 바깥으로 지그시 밀며(Prying) 좌우 발목에 번갈아 체중을 싣는 능동 스트레칭으로 고관절·발목을 풉니다.', fig: '<svg class="st-svg" viewBox="0 0 120 100" role="img" aria-label="딥 스쿼트 홀드 동작 그림" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="fr1"><path d="M4.0 92.0 L116.0 92.0"/><circle cx="60.0" cy="26.0" r="6.0"/><path d="M60.0 34.0 L60.0 62.0"/><path d="M54.0 38.0 L66.0 38.0"/><path d="M54.0 38.0 L48.0 54.0"/><path d="M66.0 38.0 L72.0 54.0"/><path d="M60.0 62.0 L56.0 76.0 L54.0 92.0"/><path d="M60.0 62.0 L64.0 76.0 L66.0 92.0"/></g><g class="fr2"><path d="M4.0 92.0 L116.0 92.0"/><circle cx="60.0" cy="38.0" r="6.0"/><path d="M60.0 46.0 L60.0 64.0"/><path d="M52.0 50.0 L68.0 50.0"/><path d="M52.0 50.0 L44.0 64.0 L52.0 74.0"/><path d="M68.0 50.0 L76.0 64.0 L68.0 74.0"/><path d="M52.0 64.0 L68.0 64.0"/><path d="M56.0 64.0 L38.0 72.0 L34.0 92.0"/><path d="M64.0 64.0 L82.0 72.0 L86.0 92.0"/></g></svg>' }
+];var lastStretchRt = null;
+
+function stretchGuideOn() { return !(state && state.prefs && state.prefs.stretchGuide === false); }
+function stretchDayKey(rt) { return todayISO() + '|' + String((rt && (rt.id || rt.name)) || ''); }
+function stretchDoneMap(key) {
+  if (!state.stretchDone || typeof state.stretchDone !== 'object') state.stretchDone = {};
+  return state.stretchDone[key] || {};
+}
+function stretchMuscleSet(rt) {
+  var set = {};
+  ((rt && rt.exercises) || []).forEach(function (ex) {
+    ((getMuscleInfo(ex.name) || {}).primary || []).forEach(function (m) { set[m] = 1; });
+  });
+  return set;
+}
+/* 그 날 루틴의 주동근에 걸리는 스트레칭만, 정의 순서대로 최대 maxCount 개 */
+function pickStretches(rt, maxCount) {
+  var ms = stretchMuscleSet(rt), out = [], limit = maxCount || 2;
+  STRETCH_DEFS.forEach(function (d) {
+    if (out.length >= limit) return;
+    if (d.muscles.some(function (m) { return !!ms[m]; })) out.push(d);
+  });
+  return out;
+}
+function stretchSummaryLine(list) {
+  return list.map(function (d) { return d.name + ' ' + d.dose; }).join(' · ');
+}
+function renderStretchBar(rt) {
+  if (!stretchGuideOn()) return '';
+  var list = pickStretches(rt, 2);
+  if (!list.length) return '';
+  var key = stretchDayKey(rt);
+  if (state.stretchDismissed === key) return '';
+  var done = stretchDoneMap(key);
+  if (list.every(function (d) { return done[d.key]; })) return '';
+  lastStretchRt = rt;
+  return '<div class="st-bar" id="st-bar">'
+    + '<button type="button" class="st-main" onclick="openStretchSheet()" aria-label="운동 전 스트레칭 자세 보기">'
+    + '<span class="st-ico">🤸</span><span class="st-txt"><span class="st-tag">운동 전 스트레칭</span> · ' + escAttrText(stretchSummaryLine(list)) + '</span></button>'
+    + '<button type="button" class="st-x" onclick="dismissStretchBar(event)" aria-label="닫기">×</button></div>';
+}
+function escAttrText(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function dismissStretchBar(ev) {
+  if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+  state.stretchDismissed = stretchDayKey(lastStretchRt || (typeof pickRecommendedRoutine === 'function' ? pickRecommendedRoutine() : null));
+  saveState();
+  var el = document.getElementById('st-bar');
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+  showToast('오늘 스트레칭 안내를 닫았습니다');
+}
+function toggleStretchDone(k) {
+  var key = stretchDayKey(lastStretchRt || (typeof pickRecommendedRoutine === 'function' ? pickRecommendedRoutine() : null));
+  var done = stretchDoneMap(key), next = {};
+  Object.keys(done).forEach(function (x) { next[x] = 1; });
+  if (next[k]) delete next[k]; else next[k] = 1;
+  if (!state.stretchDone || typeof state.stretchDone !== 'object') state.stretchDone = {};
+  state.stretchDone[key] = next;
+  saveState();
+  renderTrainTab();
+  openStretchSheet();
+}
+function openStretchSheet() {
+  var rt = lastStretchRt || (typeof pickRecommendedRoutine === 'function' ? pickRecommendedRoutine() : null);
+  var list = pickStretches(rt, 2);
+  if (!list.length) { showToast('오늘은 추천할 스트레칭이 없습니다'); return; }
+  var done = stretchDoneMap(stretchDayKey(rt));
+  var rows = list.map(function (d) {
+    var on = !!done[d.key];
+    return '<div class="st-row">'
+      + '<div class="st-fig">' + d.fig + '</div>'
+      + '<button type="button" class="st-chk ' + (on ? 'on' : '') + '" onclick="toggleStretchDone(\'' + d.key + '\')" aria-label="완료 체크">' + (on ? '✓' : '') + '</button>'
+      + '<div style="min-width:0;flex:1;">'
+      + '<div class="st-nm">' + d.name + '</div>'
+      + '<div class="st-meta">기구 ' + d.tool + ' · ' + d.load + ' · ' + d.dose + '</div>'
+      + '<div class="st-how">' + d.how + '</div>'
+      + '</div></div>';
+  }).join('');
+  openSheet('<div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;">'
+    + '<div style="flex:1;min-width:0;"><div class="cap" style="color:var(--volt-text);">운동 전 스트레칭</div>'
+    + '<h3 style="margin:3px 0 4px;font-size:18px;font-weight:700;">본 운동 전 3~5분</h3>'
+    + '<div class="cap" style="color:var(--ink-3);line-height:1.45;">오늘 주동근에 맞는 스트레칭만 골랐습니다. 통증이 있으면 범위를 줄이세요.</div></div>'
+    + '<button type="button" class="icon-sq" style="width:30px;height:30px;flex-shrink:0;" onclick="closeSheet()" aria-label="닫기">✕</button></div>'
+    + '<div class="card" style="padding:2px 14px;">' + rows + '</div>'
+    + '<div class="cap" style="margin:10px 0 12px;color:var(--ink-3);line-height:1.45;">체크한 항목은 오늘 세션에서 다시 표시되지 않고, 오른쪽 ×로 이번 세션 안내를 닫을 수 있습니다. 설정 → 고급 트레이닝 설정에서 끌 수 있습니다.</div>'
+    + '<button class="btn-volt" onclick="closeSheet()">확인</button>');
+}
+
 function renderTrainTab() {
   /* v5.6 — switchTab을 거치지 않는 직접 호출(이어하기·미리보기 종료·언어전환·백업복원 등)에서는
      '전체 종목' 뷰를 닫고 오늘 운동 뷰로 돌아간다 */
@@ -11854,7 +12010,7 @@ function renderTrainTab() {
       </div>
     </div>
     <div class="cap" style="color:var(--ink-3);font-size:11px;margin:-2px 0 6px;">⋮⋮ 핸들을 잡고 위아래로 끌면 카드가 손가락을 따라오며 루틴 순서(Day 1~N)가 바뀝니다.</div>`;
-  document.getElementById('train-routine-list').innerHTML = resumeBanner + renderWeeklyBalanceBar() + trainTopActions + state.routines.map((rt, rtIdx) => {
+  document.getElementById('train-routine-list').innerHTML = resumeBanner + renderStretchBar(rec) + renderWeeklyBalanceBar() + trainTopActions + state.routines.map((rt, rtIdx) => {
     const isRec = rt.id === rec.id;
     const eff = rt.exercises.reduce((s, e) => s + e.sets.filter(x => !x.warm).length, 0);
     return `
@@ -11976,7 +12132,7 @@ function recForearmNeed(ctx) {
 /* 전완(상완요골근) 자극 종목 — 해머·리버스·리스트 계열 우선
    pureOnly=true 면 이두 개입이 없는 전완 단독 종목(리스트 컬 등)만 고른다 (가슴·어깨 날 마무리용) */
 function recPickForearm(ctx, pureOnly) {
-  const pool = Object.keys(EXERCISE_DB).filter(n => !HIDDEN_DUPLICATE_EX.has(n) && !recExerciseBlocked(n, ctx));
+  const pool = Object.keys(EXERCISE_DB).filter(n => !HIDDEN_DUPLICATE_EX.has(n) && !isRecDemoted(n) && !recExerciseBlocked(n, ctx));
   const prim = n => ((getMuscleInfo(n) || {}).primary || []);
   let cand = pool.filter(n => prim(n).indexOf('전완') >= 0);
   if (pureOnly) {
@@ -12109,7 +12265,7 @@ function recExerciseBlocked(name, ctx) {
 
 /* 한 부위 테마에서 패턴·기구가 겹치지 않게 종목을 고르고, 부족하면 중복 허용으로 채움 */
 function recPickForTheme(theme, ctx, maxCount) {
-  const pool = Object.keys(EXERCISE_DB).filter(n => !HIDDEN_DUPLICATE_EX.has(n));
+  const pool = Object.keys(EXERCISE_DB).filter(n => !HIDDEN_DUPLICATE_EX.has(n) && !isRecDemoted(n));
   const infoOf = n => getMuscleInfo(n) || {};
   const isCore = n => (infoOf(n).primary || []).some(m => theme.core.indexOf(m) >= 0);
   const isExtra = n => (infoOf(n).primary || []).some(m => theme.extra.indexOf(m) >= 0);
@@ -12167,7 +12323,7 @@ function recPickForTheme(theme, ctx, maxCount) {
 /* 메인 테마를 마친 뒤 부족한 작은 부위 1종목 (고립 위주) */
 function recPickAccessory(muscles, ctx) {
   if (!muscles || !muscles.length) return null;
-  const pool = Object.keys(EXERCISE_DB).filter(n => !HIDDEN_DUPLICATE_EX.has(n) && !recExerciseBlocked(n, ctx));
+  const pool = Object.keys(EXERCISE_DB).filter(n => !HIDDEN_DUPLICATE_EX.has(n) && !isRecDemoted(n) && !recExerciseBlocked(n, ctx));
   const cand = pool.filter(n => ((getMuscleInfo(n) || {}).primary || []).some(m => muscles.indexOf(m) >= 0));
   if (!cand.length) return null;
   cand.sort((a, b) => recScoreExercise(b, ctx) - recScoreExercise(a, ctx));
@@ -14348,6 +14504,8 @@ function matchesFilter(name, f, tm) {
   const targetMuscles = Array.isArray(tm) ? tm : [];
   if (f === '전체') return true;
   if (f === '추천') {
+    /* v5.23 — '전체'·검색에서는 그대로 보이지만(수동 추가), 추천 탭에서는 제외 종목을 빼다 */
+    if (isRecDemoted(name)) return false;
     if (!targetMuscles.length) return true;
     return i.primary.some(m => targetMuscles.includes(m));
   }
@@ -14596,6 +14754,7 @@ const EX_SEARCH_ALIASES = {
   '레그 프레스': '45도레그프레스 레그프레스 파워레그프레스 파워레그프레스머신',
   'V스쿼트 머신': '브이스쿼트 V스쿼트',
   '어시스트 풀 업': '어시스트풀업 보조풀업',
+  '어시스트 딥스': '어시스트딥스 보조딥스 어시스트 풀 업 딥스',
   '머신 레터럴 레이즈': '시티드레터럴레이즈 레터럴레이즈머신',
   '힙 어덕션 머신 (이너타이)': '머신힙어덕션 이너타이 어덕션'
 };
@@ -14612,6 +14771,23 @@ const HIDDEN_DUPLICATE_EX = new Set([
   '라잉 트라이셉 익스텐션',
   '백 익스텐션'
 ]);
+
+/* v5.23 — 기본 루틴·자동 추천에서 밀어내는 종목 (EXERCISE_DB 에서는 지우지 않음 → 수동 검색·추가 가능)
+   ① 일반 케이블 머신 앞에 벤치를 놓고 앉아서 하는 시티드 케이블 종목
+      (자체 시트·패드가 붙은 전용 머신 '랫 풀다운 · 리니어 로우 · 시티드 로우 머신' 등은 유지)
+   ② 벤치·박스에 발을 올리거나 걸치고 하는 종목 (불가리안 스플릿 스쿼트 · 스텝 업 · 코펜하겐 플랭크) */
+const REC_DEMOTED_EX = new Set([
+  /* ① 시티드 케이블 (일반 케이블 머신 앞에 벤치를 두고 앉는 종목) */
+  '시티드 케이블 체스트 플라이',
+  '시티드 케이블 로우',
+  '와이드 그립 케이블 로우',
+  /* ② 벤치·박스에 발을 올리거나 걸치는 종목 */
+  '불가리안 스플릿 스쿼트',
+  '스텝 업',
+  '코펜하겐 플랭크'
+]);
+/* v5.23 — 추천·기본 루틴 후보에서 제외할 종목인지 (수동 검색·추가에는 영향 없음) */
+function isRecDemoted(name) { return REC_DEMOTED_EX.has(String(name || '')); }
 
 function getExerciseTier(name) {
   return EX_TIER_MAP[name] || 'B';
@@ -15468,6 +15644,14 @@ function setPreWarn10(on) {
 }
 function setTargetRir(r) { state.prefs.targetRir = r; saveState(); syncSetupUI(); showToast(r === 2 ? '표준 근비대(RIR 1~2) 적용' : '피로 보호(RIR 2~3) 적용'); }
 function setMachineStep(s) { state.prefs.machineStep = Number(s) === 5 ? 5 : 2.5; saveState(); syncSetupUI(); if (activeSession) renderSessionStudio(); showToast(`머신·케이블 기본 증량 단위: ${state.prefs.machineStep}kg`); }
+function setStretchGuide(on) {
+  if (!state.prefs || typeof state.prefs !== 'object') state.prefs = {};
+  state.prefs.stretchGuide = !!on;
+  saveState();
+  syncSetupUI();
+  renderTrainTab();
+  showToast(on ? '운동 전 스트레칭 추천 ON' : '운동 전 스트레칭 추천 OFF');
+}
 function setAutoNextReps(on) { state.prefs.autoNextReps = !!on; saveState(); syncSetupUI(); showToast(on ? '첫 세트 여력 부족 시 다음 세트 횟수 자동 조절 ON' : '다음 세트 횟수 자동 조절 OFF'); }
 const ACCENT_THEMES = {
   cobalt:   { label: '블루', darkBg: '#101318', lightBg: '#f1f4f9' },
@@ -15575,6 +15759,7 @@ function syncSetupUI() {
   if (rsEl) rsEl.innerHTML = getSmartRestSummaryLine();
   const rsCareOn = state.prefs.roundShoulderCare !== false;
   document.querySelectorAll('#set-posture-seg .seg-b').forEach(b => b.classList.toggle('active', (b.dataset.posture === '1') === rsCareOn));
+    document.querySelectorAll('#set-stretch-seg .seg-b').forEach(b => b.classList.toggle('active', (b.dataset.stretch === '1') === stretchGuideOn()));
   const spEl = document.getElementById('set-posture-summary');
   if (spEl) spEl.innerHTML = getRoundShoulderSummaryLine();
   const duckOn = state.prefs.duckAudio !== false;
@@ -16141,7 +16326,7 @@ function generateRecommendedPlan(draft) {
         id: 'rt-fat-b', name: '체지방 연소 B (유산소 35분 + 하체·등)', short: '감량 B', dayTag: '금',
         exercises: [
           mkEx(isFemale ? '힙 쓰러스트 머신' : '고블릿 스쿼트', isFemale ? 50 : 14, true, false),
-          mkEx('시티드 케이블 로우', 30, true, false),
+          mkEx('시티드 로우 머신', 30, true, false),
           mkEx('숄더 프레스 머신', 22.5, true, false),
           mkEx('케이블 크런치', 20, false, false)
         ]
@@ -16157,7 +16342,7 @@ function generateRecommendedPlan(draft) {
         id: 'rt-fat-d', name: '체지방 연소 C (유산소 30분 + 전신 순환)', short: '감량 C', dayTag: '일',
         exercises: [
           mkEx('워킹 런지', 8, true, false),
-          mkEx('시티드 케이블 체스트 플라이', 12.5, false, false),
+          mkEx('펙 플라이 머신', 12.5, false, false),
           mkEx('페이스 풀', 15, false, false),
           mkEx('바디쏘 플랭크', 0, false, false)
         ]
@@ -16231,7 +16416,7 @@ function generateRecommendedPlan(draft) {
         exercises: [
           mkEx('머신 시티드 레그 컬', 35, false, true),
           mkEx('힙 쓰러스트 머신', 60, true, true),
-          mkEx('불가리안 스플릿 스쿼트', 8, true, false),
+          mkEx('덤벨 런지', 8, true, false),
           mkEx('핵 스쿼트', 55, true, false),
           mkEx(isSenior ? '머신 크런치' : '행잉 레그 레이즈', isSenior ? 25 : 0, false, false)
         ]
@@ -16241,7 +16426,7 @@ function generateRecommendedPlan(draft) {
         exercises: [
           mkEx('뉴트럴 그립 랫 풀다운', 30, true, true),
           mkEx('수렴형 머신 체스트 프레스', 35, true, false),
-          mkEx('와이드 그립 케이블 로우', 32.5, true, false),
+          mkEx('하이 로우 머신', 32.5, true, false),
           mkEx('리버스 케이블 크로스오버', 5, false, false),
           mkEx('원암 케이블 오버헤드 익스텐션', 7.5, false, false)
         ]
@@ -16251,7 +16436,7 @@ function generateRecommendedPlan(draft) {
         exercises: [
           mkEx('덤벨 루마니안 데드리프트', 14, true, true),
           mkEx('레그 프레스', 70, true, false),
-          mkEx('시티드 케이블 체스트 플라이', 10, false, false),
+          mkEx('펙 플라이 머신', 10, false, false),
           mkEx('켈소 슈러그', 30, false, false),
           mkEx('원암 케이블 레터럴 레이즈', 5, false, false)
         ]
@@ -16261,7 +16446,7 @@ function generateRecommendedPlan(draft) {
         id: 'rt-rec-upper', name: '상체 (가슴·등·어깨·삼두)', short: '상체', dayTag: '월',
         exercises: [
           mkEx('수렴형 머신 체스트 프레스', 40, true, true),
-          mkEx('시티드 케이블 체스트 플라이', 15, false, false),
+          mkEx('펙 플라이 머신', 15, false, false),
           mkEx('뉴트럴 그립 랫 풀다운', 40, true, false),
           mkEx('체스트 서포티드 티바 로우', 35, true, false),
           mkEx('덤벨 숄더 프레스', 12, true, false),
@@ -16274,7 +16459,7 @@ function generateRecommendedPlan(draft) {
           mkEx('머신 시티드 레그 컬', 45, false, true),
           mkEx(isSenior ? '레그 프레스' : '핵 스쿼트', isSenior ? 80 : 65, true, true),
           mkEx('바벨 루마니안 데드리프트', 45, true, true),
-          mkEx('불가리안 스플릿 스쿼트', 10, true, false),
+          mkEx('덤벨 런지', 10, true, false),
           mkEx('머신 레그 익스텐션', 55, false, false),
           mkEx(isSenior ? '머신 크런치' : '행잉 레그 레이즈', isSenior ? 25 : 0, false, false)
         ]
@@ -16284,7 +16469,7 @@ function generateRecommendedPlan(draft) {
         exercises: [
           mkEx(isSenior ? '레그 프레스' : '스미스 스쿼트', isSenior ? 80 : 50, true, true),
           mkEx('인클라인 덤벨 프레스', 14, true, false),
-          mkEx('와이드 그립 케이블 로우', 40, true, false),
+          mkEx('하이 로우 머신', 40, true, false),
           mkEx('리버스 케이블 크로스오버', 7.5, false, false),
           mkEx('베이지안 케이블 컬', 10, false, false),
           mkEx('케이블 트라이셉 푸쉬다운', 22.5, false, false)
@@ -16315,7 +16500,7 @@ function generateRecommendedPlan(draft) {
           mkEx('머신 시티드 레그 컬', 35, false, true),
           mkEx('힙 쓰러스트 머신', 60, true, true),
           mkEx('핵 스쿼트', 55, true, true),
-          mkEx('불가리안 스플릿 스쿼트', 8, true, false),
+          mkEx('덤벨 런지', 8, true, false),
           mkEx(isSenior ? '머신 크런치' : '행잉 레그 레이즈', isSenior ? 25 : 0, false, false)
         ]
       },
@@ -16323,7 +16508,7 @@ function generateRecommendedPlan(draft) {
         id: 'rt-upper-b', name: '상체 B (등상부·후면·팔)', short: '상체 B', dayTag: '목',
         exercises: [
           mkEx('체스트 서포티드 티바 로우', 30, true, true),
-          mkEx('시티드 케이블 체스트 플라이', 10, false, false),
+          mkEx('펙 플라이 머신', 10, false, false),
           mkEx('리버스 케이블 크로스오버', 5, false, false),
           mkEx('프리처 컬 머신', 17.5, false, false),
           mkEx('케이블 트라이셉 푸쉬다운', 17.5, false, false)
@@ -16344,7 +16529,7 @@ function generateRecommendedPlan(draft) {
         id: 'rt-upper-a', name: '상체 A (가슴·광배·어깨)', short: '상체 A', dayTag: '월',
         exercises: [
           mkEx('수렴형 머신 체스트 프레스', 40, true, true),
-          mkEx('시티드 케이블 체스트 플라이', 15, false, false),
+          mkEx('펙 플라이 머신', 15, false, false),
           mkEx('뉴트럴 그립 랫 풀다운', 40, true, false),
           mkEx('체스트 서포티드 티바 로우', 35, true, false),
           mkEx('숄더 프레스 머신', 30, true, false),
@@ -16358,14 +16543,14 @@ function generateRecommendedPlan(draft) {
           mkEx('원암 케이블 오버헤드 익스텐션', 10, false, false),
           mkEx('머신 시티드 레그 컬', 45, false, true),
           mkEx(isSenior ? '레그 프레스' : '핵 스쿼트', isSenior ? 80 : 70, true, true),
-          mkEx('불가리안 스플릿 스쿼트', 10, true, false),
+          mkEx('덤벨 런지', 10, true, false),
           mkEx('머신 레그 익스텐션', 55, false, false)
         ]
       },
       {
         id: 'rt-upper-b', name: '상체 B (등상부·인클라인·후면)', short: '상체 B', dayTag: '목',
         exercises: [
-          mkEx('와이드 그립 케이블 로우', 40, true, true),
+          mkEx('하이 로우 머신', 40, true, true),
           mkEx('켈소 슈러그', 40, false, false),
           mkEx('인클라인 덤벨 프레스', 14, true, false),
           mkEx('펙 플라이 머신', 35, false, false),
@@ -16389,7 +16574,7 @@ function generateRecommendedPlan(draft) {
         id: 'rt-upper-a', name: '상체 A (가슴·광배·어깨·삼두)', short: '상체 A', dayTag: '월',
         exercises: [
           mkEx('수렴형 머신 체스트 프레스', 40, true, true),
-          mkEx('시티드 케이블 체스트 플라이', 15, false, false),
+          mkEx('펙 플라이 머신', 15, false, false),
           mkEx('뉴트럴 그립 랫 풀다운', 40, true, false),
           mkEx('숄더 프레스 머신', 30, true, true),
           mkEx('원암 케이블 레터럴 레이즈', 7.5, false, false),
@@ -16401,7 +16586,7 @@ function generateRecommendedPlan(draft) {
         exercises: [
           mkEx('머신 시티드 레그 컬', 45, false, true),
           mkEx(isSenior ? '레그 프레스' : '핵 스쿼트', isSenior ? 80 : 70, true, true),
-          mkEx('불가리안 스플릿 스쿼트', 10, true, false),
+          mkEx('덤벨 런지', 10, true, false),
           mkEx('머신 레그 익스텐션', 55, false, false),
           mkEx(isSenior ? '머신 크런치' : '행잉 레그 레이즈', isSenior ? 25 : 0, false, false)
         ]
@@ -16445,19 +16630,19 @@ function generateRecommendedPlan(draft) {
       mkEx('머신 시티드 레그 컬', 45, false, true),
       mkEx(isSenior ? '레그 프레스' : '핵 스쿼트', isSenior ? 80 : 65, true, true),
       mkEx('머신 레그 익스텐션', 55, false, false),
-      mkEx('불가리안 스플릿 스쿼트', 10, true, false),
+      mkEx('덤벨 런지', 10, true, false),
       mkEx(isSenior ? '머신 크런치' : '행잉 레그 레이즈', isSenior ? 25 : 0, false, false)
     ];
     const push5 = [
       mkEx('인클라인 덤벨 프레스', 14, true, true),
-      mkEx('시티드 케이블 체스트 플라이', 12.5, false, false),
+      mkEx('펙 플라이 머신', 12.5, false, false),
       mkEx('덤벨 숄더 프레스', 12, true, false),
       mkEx('덤벨 레터럴 레이즈', 7, false, false),
       mkEx('케이블 로프 트라이셉 익스텐션', 17.5, false, false)
     ];
     const pull5 = [
       mkEx('랫 풀다운', 45, true, true),
-      mkEx('와이드 그립 케이블 로우', 40, true, false),
+      mkEx('하이 로우 머신', 40, true, false),
       mkEx('페이스 풀', 17.5, false, false),
       mkEx('케이블 바이셉 컬', 17.5, false, false),
       mkEx('켈소 슈러그', 30, false, false)
@@ -16507,7 +16692,7 @@ function generateRecommendedPlan(draft) {
         mkEx('인클라인 덤벨 프레스', 14, true, true),
         mkEx('펙 플라이 머신', 35, false, false),
         mkEx('랫 풀다운', 45, true, false),
-        mkEx('와이드 그립 케이블 로우', 40, true, false)
+        mkEx('하이 로우 머신', 40, true, false)
       ];
       const limbsB = [
         mkEx('덤벨 숄더 프레스', 12, true, true),
@@ -16556,14 +16741,14 @@ function generateRecommendedPlan(draft) {
       ];
       const pushB = [
         mkEx('인클라인 벤치 프레스', 40, true, true),
-        mkEx('시티드 케이블 체스트 플라이', 12.5, false, false),
+        mkEx('펙 플라이 머신', 12.5, false, false),
         mkEx('덤벨 숄더 프레스', 12, true, false),
         mkEx('덤벨 레터럴 레이즈', 7, false, false),
         mkEx('케이블 로프 트라이셉 익스텐션', 17.5, false, false)
       ];
       const pullB = [
         mkEx('랫 풀다운', 45, true, true),
-        mkEx('와이드 그립 케이블 로우', 40, true, false),
+        mkEx('하이 로우 머신', 40, true, false),
         mkEx('페이스 풀', 17.5, false, false),
         mkEx('프리처 컬 머신', 22.5, false, false),
         mkEx('켈소 슈러그', 30, false, false)
@@ -16572,7 +16757,7 @@ function generateRecommendedPlan(draft) {
         mkEx('바벨 루마니안 데드리프트', 45, true, true),
         mkEx('레그 프레스', 75, true, false),
         mkEx('라잉 레그 컬', 35, false, false),
-        mkEx('불가리안 스플릿 스쿼트', 10, true, false),
+        mkEx('덤벨 런지', 10, true, false),
         mkEx('케이블 힙 어브덕션', 10, false, false)
       ];
       const meta = [
