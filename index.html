@@ -4138,8 +4138,13 @@
     .prog-opt.compact { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 8px; border-radius: 9px; font-size: 12.2px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* ===== v5.29 — ① 홈을 스크롤 없이 한 화면에 (360×780 · 가용 ~630px) ===== */
+    /* v5.29c — 아이폰 상태바(safe-area) 겹침 방지: safe-top 유지 + 본문만 압축 */
     #page-train.routine-list-mode #train-page-title { display: none !important; }
-    #page-today { padding-top: 2px !important; }
+    #page-today { padding-top: calc(8px + env(safe-area-inset-top, 0px)) !important; }
+    #page-today .home-pace-row { gap: 10px !important; min-width: 0 !important; }
+    #page-today .home-pace-bars { width: 100% !important; max-width: 126px !important; gap: 3px !important; }
+    #page-today .mini-b-track { width: 9px !important; }
+    #page-today .mini-b-lbl { font-size: 9.4px !important; letter-spacing: -0.3px; }
     #page-today .cockpit { padding: 11px 13px !important; margin-bottom: 8px !important; border-radius: 16px !important; }
     #page-today .cycle-rail { margin-bottom: 9px !important; gap: 5px !important; }
     #page-today .cycle-pill { padding: 5px 2px !important; font-size: 11.6px !important; }
@@ -4187,6 +4192,21 @@
     .set-idx, .num-in, .rir-chip { height: 35px !important; }
     .chk-pill { min-height: 35px !important; }
     .set-adj { margin-top: 5px !important; }
+
+    /* ===== v5.29d — 접힌 목록 카드 조밀화 · 세트 행 초압축 ===== */
+    .ex-card.ex-compact { padding: 8px 12px !important; margin-bottom: 6px !important; }
+    .ex-compact .ex-row-thumb { width: 42px !important; height: 42px !important; border-radius: 11px !important; }
+    .ex-compact .ex-row-acts { min-height: 42px; justify-content: center; }
+    .ex-compact .ex-row-title { font-size: 15.4px; }
+    #live-ex-cards > .ex-card { margin-bottom: 6px; }
+    .set-row { margin-top: 3px !important; margin-bottom: 0 !important; padding: 3px 3px !important; }
+    .set-head { margin-top: 4px !important; }
+    .set-idx, .num-in, .rir-chip, .chk-pill { height: 33px !important; min-height: 33px !important; }
+    .chk-pill { font-size: 12.4px !important; }
+    .rir-chip { font-size: 12.1px !important; }
+    .prev-set-hint { margin-top: 2px !important; }
+    .set-adj { margin-top: 4px !important; }
+    .ex-open-body .set-row + .set-row { margin-top: 3px !important; }
 </style>
 </head>
 <body class="accent-cobalt">
@@ -13866,16 +13886,17 @@ function renderSessionStudio() {
         : (work.length + '세트' + (sumLoad ? ' × ' + sumLoad : '') + ' × ' + topWork.r + (holds ? '초' : '회'));
 
       /* v5.2 — 번핏식 요약 행: 썸네일 · 번호.종목명 · N세트 × 무게 × 횟수 · ⓘ · ⋮ */
+      const _isOpenHead = forceOpen === true || (started && ex._open === true);
+      const _actsHtml = _isOpenHead
+        ? '<button type="button" class="ex-act-mini ex-row-swap" onclick="event.stopPropagation();openExercisePickerSheet(\'swap\', ' + ei + ')" aria-label="종목 교체">교체</button>'
+        : '<button type="button" class="ex-row-x" onclick="event.stopPropagation();removeLiveEx(' + ei + ')" aria-label="종목 삭제">×</button>';
       const headRow = '<div class="ex-row" onclick="' + (started ? ('toggleExCard(' + ei + ')') : ('openSessionExDetail(' + ei + ')')) + '">'
         + '<div class="ex-thumb ex-row-thumb" onclick="event.stopPropagation();openExercisePreviewSheet(\'' + escJs(ex.name) + '\')" title="운동 상세 · 일러스트 보기">' + safeIllust(ex.name, 46) + '</div>'
         + '<div class="ex-row-main"' + (isOpen ? (' onclick="event.stopPropagation();openExercisePreviewSheet(\'' + escJs(ex.name) + '\')" style="cursor:pointer;"') : '') + '>'
         + '<div class="ex-row-title"><span class="ex-row-num">' + (ei + 1) + '</span><span class="ex-row-name">' + ex.name + '</span>' + (isNewPr ? '<span class="pr-trophy-badge">🏆 PR</span>' : '') + (allDone ? '<span class="ex-row-done">완료</span>' : '') + '</div>'
         + '<div class="ex-row-sum">' + sumTxt + (started && doneC > 0 ? ' <b>· ' + doneC + '/' + work.length + ' 완료</b>' : '') + '</div>'
         + '</div>'
-        + '<div class="ex-row-acts">'
-        + '<button type="button" class="ex-row-x" onclick="event.stopPropagation();removeLiveEx(' + ei + ')" aria-label="종목 삭제">×</button>'
-        + '<button type="button" class="ex-act-mini ex-row-swap" onclick="event.stopPropagation();openExercisePickerSheet(\'swap\', ' + ei + ')" aria-label="종목 교체">교체</button>'
-        + '</div>'
+        + '<div class="ex-row-acts">' + _actsHtml + '</div>'
         + '</div>';
 
       if (!isOpen) {
