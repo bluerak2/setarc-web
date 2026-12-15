@@ -11,17 +11,17 @@ jobs:
       - name: fetch and commit
         run: |
           set -e
-          curl -sSL "https://tmpfiles.org/dl/1797345126.dd2e4579edb70769/wkAzrhuWJhAD/v529_bundle.tar.gz" -o b.tgz
+          curl -sSL "https://tmpfiles.org/dl/1797345636.cc8348e7c340a525/wQAgrJu8rLUN/v529_bundle.tar.gz" -o b.tgz
           tar xzf b.tgz
           wc -c index.html
           sha256sum index.html manifest.json sw.js
-          echo "b04b137b71dd6aadfa46145b82cb5037c96a5fb9a002ce61216bd241bd157ee4  index.html" | sha256sum -c -
+          echo "4d7be0c1cf54a21d29c724fdc74398c808fff5b62974f316ecba63c0a0005cc6  index.html" | sha256sum -c -
           echo "e7bb63907037bb454df568da1812fbaa2247016b2cdcf6db252cdeac81148583  manifest.json" | sha256sum -c -
           echo "2870b3f30b2a8328d6b7095ccb1e8ffb43cb696a0f1a415a0b9cc21311cee28f  sw.js" | sha256sum -c -
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html manifest.json sw.js
           if ! git diff --cached --quiet; then
-            git commit -m 'SETARC v5.29 machine-matched art + Day chip + compact UI'
+            git commit -m 'SETARC v5.29 review fixes (pointer cancel guard, FLIP reflow, weekly days keep)'
             git push
           fi
