@@ -1,0 +1,24 @@
+name: SETARC v5.25 assemble
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and commit
+        run: |
+          set -e
+          curl -sSL "https://tmpfiles.org/dl/1797331650.c7af0e48e3fd82b6/wzATr8yeYef5/v525_bundle.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          wc -c index.html
+          sha256sum index.html manifest.json sw.js
+          echo "1188d3eb57302d6f3f123f13198bf3b4ee2c929425fba42f203f8c586d08aab6  index.html" | sha256sum -c -
+          echo "e85f4b66d4fd32ef6a07311a35cc935bf677d809a022ab804cc366ec4727b922  manifest.json" | sha256sum -c -
+          echo "73ee1e853d03c9fb02b9b530ffabd5abfb13b0abb1d9ab71079334ff3d0d8de3  sw.js" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.json sw.js
+          git diff --cached --quiet || (git commit -m "SETARC v5.25 (iOS ambient audio session, audio tag bypass on iOS web)" && git push)
