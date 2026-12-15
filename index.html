@@ -13307,18 +13307,20 @@ function renderSessionStudio() {
         const rirVal = clampRirValue(s.rir);
         const adjKey = ei + ':' + si;
         const isAdj = setAdjKey === adjKey;
-        const wAttr = ' onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'w\');selectNumAll(this)" onclick="selectNumAll(this)" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].w=Number(this.value);saveActiveSession();" onchange="commitSetField(' + ei + ',' + si + ',\'w\',this.value);"';
-        const rAttr = ' onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'r\');selectNumAll(this)" onclick="selectNumAll(this)" oninput="activeSession.exercises[' + ei + '].sets[' + si + '].r=Number(this.value);saveActiveSession();" onchange="commitSetField(' + ei + ',' + si + ',\'r\',this.value);"';
+        /* v5.26b — type=number 는 setSelectionRange() 를 지원하지 않아(InvalidStateError) 자동 전체 선택이
+           동작하지 않는다. type=text + inputmode(숫자 키패드는 그대로) 로 바꿔 iOS/안드로이드 모두 선택되게 한다. */
+        const wAttr = ' onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'w\');selectNumAll(this)" onclick="selectNumAll(this)" oninput="var v=String(this.value).replace(/[^0-9.]/g,\'\');if(v!==this.value)this.value=v;if(v!==\'\'&&isFinite(Number(v))){activeSession.exercises[' + ei + '].sets[' + si + '].w=Number(v);saveActiveSession();}" onchange="commitSetField(' + ei + ',' + si + ',\'w\',this.value);"';
+        const rAttr = ' onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'r\');selectNumAll(this)" onclick="selectNumAll(this)" oninput="var v=String(this.value).replace(/[^0-9]/g,\'\');if(v!==this.value)this.value=v;if(v!==\'\'&&isFinite(Number(v))){activeSession.exercises[' + ei + '].sets[' + si + '].r=Number(v);saveActiveSession();}" onchange="commitSetField(' + ei + ',' + si + ',\'r\',this.value);"';
         const adjPanel = !isAdj ? '' : (
           '<div class="set-adj" id="set-adj-' + ei + '-' + si + '">'
           + '<div class="set-adj-row"><span class="set-adj-lbl">무게</span>'
-          + '<input class="set-adj-in" type="number" inputmode="decimal" step="' + inputStep + '" min="' + getExerciseMinWeightKg(ex.name) + '" value="' + s.w + '"' + wAttr + ' />'
+          + '<input class="set-adj-in" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" value="' + s.w + '"' + wAttr + ' />'
           + '<span class="set-adj-unit">kg</span>'
           + '<button type="button" class="set-adj-btn" onclick="adjustSetValue(' + ei + ',' + si + ',\'w\',-' + adjStep + ')" aria-label="무게 ' + adjStep + 'kg 빼기">-' + adjStep + '</button>'
           + '<button type="button" class="set-adj-btn" onclick="adjustSetValue(' + ei + ',' + si + ',\'w\',' + adjStep + ')" aria-label="무게 ' + adjStep + 'kg 더하기">+' + adjStep + '</button>'
           + '</div>'
           + '<div class="set-adj-row"><span class="set-adj-lbl">횟수</span>'
-          + '<input class="set-adj-in" type="number" inputmode="numeric" step="1" min="1" value="' + s.r + '"' + rAttr + ' />'
+          + '<input class="set-adj-in" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" value="' + s.r + '"' + rAttr + ' />'
           + '<span class="set-adj-unit">회</span>'
           + '<button type="button" class="set-adj-btn" onclick="adjustSetValue(' + ei + ',' + si + ',\'r\',-1)" aria-label="횟수 1회 빼기">-1</button>'
           + '<button type="button" class="set-adj-btn" onclick="adjustSetValue(' + ei + ',' + si + ',\'r\',1)" aria-label="횟수 1회 더하기">+1</button>'
@@ -13336,7 +13338,8 @@ function renderSessionStudio() {
           + '</div>' + (prevSet ? ('<div class="prev-set-hint"><span>직전 <b class="num">' + prevSet.w + '×' + prevSet.r + '</b></span></div>') : '') + adjPanel;
       }).join('');
 
-      const isOpen = forceOpen === true || ex._open === true;
+      /* v5.26b — 시작 전 목록에서는 _open 잔재와 무관하게 항상 접힌 카드(전용 화면에서만 펼침) */
+      const isOpen = forceOpen === true || (started && ex._open === true);
       const holds = (typeof isIsometricHold === 'function') && isIsometricHold(ex.name);
       /* v5.3 — 어시스트는 보조가 낮을수록 고강도이므로 최소 보조 무게를 대표값으로 */
       const topWork = work.length
@@ -13726,9 +13729,13 @@ function adjustSetValue(ei, si, field, delta) {
 
 /* 숫자 입력칸을 직접 터치하면 전체 블록 선택 (iOS Safari 는 setSelectionRange 를 다음 틱에) */
 function selectNumAll(el) {
-  try { if (el && typeof el.select === 'function') el.select(); } catch (e) {}
+  if (!el) return;
+  try { if (typeof el.select === 'function') el.select(); } catch (e) {}
+  /* v5.26b — type=number 등 setSelectionRange 미지원 입력칸에서도 안전하게 (InvalidStateError 방지) */
   setTimeout(function() {
-    try { el.setSelectionRange(0, String(el.value).length); } catch (e) {}
+    try {
+      if (typeof el.setSelectionRange === 'function') el.setSelectionRange(0, String(el.value).length);
+    } catch (e) {}
   }, 0);
 }
 
