@@ -1,0 +1,27 @@
+name: SETARC v5.28 deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and commit
+        run: |
+          set -e
+          curl -sSL "https://tmpfiles.org/dl/1797341449.0027a9125b56f4fb/wiAmrW3TQQzR/v528_bundle.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          wc -c index.html
+          sha256sum index.html manifest.json sw.js
+          echo "f3a1c3e6ffd3f6f6a50781e3dfe704833dc67ee03b4380738b2db767581cb0e2  index.html" | sha256sum -c -
+          echo "f614453c6b7a3cd64fa49640a2e2c50234980936dadecb5cc374c38fb0726f4d  manifest.json" | sha256sum -c -
+          echo "4a526bed66777aa8b22109a2fcebe4ae6019897cffcb8a1fcb400191391d0ab2  sw.js" | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html manifest.json sw.js
+          if ! git diff --cached --quiet; then
+            git commit -m 'SETARC v5.28 2-frame illustration art + UI cleanup'
+            git push
+          fi
