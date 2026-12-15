@@ -1,0 +1,24 @@
+name: SETARC v5.25b assemble
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and commit
+        run: |
+          set -e
+          curl -sSL "https://tmpfiles.org/dl/1797331945.8f66e12b165aee08/wEAkrPysCzbs/v525_bundle2.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          wc -c index.html
+          sha256sum index.html manifest.json sw.js
+          echo "302f384380de0df18a86ab020dbfba06943b261bed2845186eecf056a31ad438  index.html" | sha256sum -c -
+          echo "e85f4b66d4fd32ef6a07311a35cc935bf677d809a022ab804cc366ec4727b922  manifest.json" | sha256sum -c -
+          echo "73ee1e853d03c9fb02b9b530ffabd5abfb13b0abb1d9ab71079334ff3d0d8de3  sw.js" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.json sw.js
+          git diff --cached --quiet || (git commit -m "SETARC v5.25b (iOS duck option lock UI)" && git push)
