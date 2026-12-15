@@ -1,5 +1,5 @@
-// build 2026-12-15T20:50Z · SETARC v5.26 (v5.26b: 종목 전용 화면·세트 조절 패널·자동 넘김 제거)
-const CACHE_NAME = 'setarc-v5.26';
+// build 2026-12-15T21:40Z · SETARC v5.27 (그 날 운동 상세: 2줄 요약·텍스트 세트 요약·탭 펼침)
+const CACHE_NAME = 'setarc-v5.27';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
 
 self.addEventListener('install', e => {
