@@ -233,7 +233,7 @@
     .cycle-rail.dragging-rail .cycle-pill { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
     .cycle-pill.cycle-ph { background: var(--surface-2); border: 1.5px dashed var(--border-strong); opacity: 0.55; }
     .cycle-pill.sel { border-color: var(--volt) !important; box-shadow: inset 0 0 0 1.5px var(--volt); color: var(--voltl, var(--ink)); }
-    body.day-dragging { user-select: none; -webkit-user-select: none; }
+    body.day-dragging { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .cycle-rail.dense { gap: 4px; margin-left: -6px; margin-right: -6px; }
     .cycle-rail.dense .cycle-pill { padding: 5px 0; font-size: 10.5px; letter-spacing: -0.5px; border-radius: 8px; }
     .cycle-rail.dense .cycle-pill > b { font-size: 9.9px !important; letter-spacing: 0 !important; }
@@ -17115,7 +17115,11 @@ function applyWeeklyDays(n) {
     let doneMapNow = {};
     try { doneMapNow = getWeeklySplitStatus() || {}; } catch (e) { doneMapNow = {}; }
     const kept = prevList.filter(function (rt) { return rt && doneMapNow[rt.id]; });
-    if (kept.length && kept.length < n) {
+    if (kept.length >= n && n > 0) {
+      /* v5.29b — 목표 횟수를 완료 수보다 줄이는 경우에도 완료한 Day 를 앞에서부터 보존 */
+      plan.routines = kept.slice(0, n);
+      plan.splitTitle = plan.splitTitle + ' · 완료 Day 유지';
+    } else if (kept.length && kept.length < n) {
       const keepIds = kept.map(function (r) { return r.id; });
       const rest = plan.routines.filter(function (nr) { return keepIds.indexOf(nr.id) < 0; }).slice(0, n - kept.length);
       /* 이번 주 누적 세트가 적은 부위를 담은 루틴을 앞으로 (부족 부위 우선) */
@@ -17134,8 +17138,13 @@ function applyWeeklyDays(n) {
         return cnt ? (sc / cnt) : 0;
       };
       rest.sort(function (a, b) { return lackScore(a) - lackScore(b); });
-      plan.routines = kept.concat(rest);
-      plan.splitTitle = plan.splitTitle + ' · 완료 Day 유지';
+      if (rest.length === n - kept.length) {
+        plan.routines = kept.concat(rest);
+        plan.splitTitle = plan.splitTitle + ' · 완료 Day 유지';
+      } else {
+        /* v5.29b — 새 분할 풀이 모자라면 루틴 id 중복을 만들지 않고 표준 분할을 그대로 쓴다 */
+        plan.splitTitle = plan.splitTitle + ' · 새 분할';
+      }
     }
   } catch (e) {}
   /* v5.27b — 같은 분할을 다시 눌러도 사용자가 드래그로 정한 Day 순서를 임의로 초기화하지 않는다 */
@@ -19428,6 +19437,7 @@ function cycleFlipReorder(rail, mutate) {
     if (!dx && !dy) return;
     el.style.transition = 'none';
     el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    void el.offsetWidth; /* v5.29b — 이전 transition 취소(강제 리플로우) 후 새 위치에서 시작 */
     requestAnimationFrame(function () {
       el.style.transition = 'transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1)';
       el.style.transform = '';
@@ -19457,12 +19467,19 @@ function cycleRailUp() {
   cycleDrag = null;
   cycleClickGuardUntil = Date.now() + 450;
   setTimeout(function () {
-    if (ph.parentNode) ph.parentNode.insertBefore(el, ph);
-    if (ph.parentNode) ph.parentNode.removeChild(ph);
-    el.classList.remove('dragging');
-    el.removeAttribute('style');
-    rail.classList.remove('dragging-rail');
-    document.body.classList.remove('day-dragging');
+    try {
+      if (ph.parentNode) ph.parentNode.insertBefore(el, ph);
+      if (ph.parentNode) ph.parentNode.removeChild(ph);
+      if (el.parentNode === document.body) {   /* v5.29b — 정착 전 탭 이동 등으로 DOM 이 바뀌어도 고착 방지 */
+        const live = document.getElementById('cockpit-cycle-rail');
+        if (live) live.appendChild(el);
+        else el.parentNode.removeChild(el);
+      }
+      el.classList.remove('dragging');
+      el.removeAttribute('style');
+      rail.classList.remove('dragging-rail');
+      document.body.classList.remove('day-dragging');
+    } catch (e) {}
     if (d.moved && ids.length === (state.routines || []).length) cycleRailApplyOrder(ids);
   }, 175);
 }
