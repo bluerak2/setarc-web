@@ -1,5 +1,5 @@
 // build 2026-12-15T21:40Z · SETARC v5.27 (그 날 운동 상세: 2줄 요약·텍스트 세트 요약·탭 펼침)
-const CACHE_NAME = 'setarc-v5.27';
+const CACHE_NAME = 'setarc-v5.28';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
 
 self.addEventListener('install', e => {
