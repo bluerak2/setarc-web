@@ -1,0 +1,25 @@
+name: cleanup533
+on:
+  workflow_dispatch:
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: remove temp files
+        run: |
+          git config user.name "bluerak2"
+          git config user.email "bluerak2@users.noreply.github.com"
+          for f in .github/workflows/dep533a.yml .github/workflows/dep533b.yml \
+                   .github/workflows/dep533c.yml .github/workflows/cleanup533.yml \
+                   preview/harness533.html; do
+            if [ -e "$f" ]; then git rm -f "$f" || rm -f "$f"; fi
+          done
+          git commit -m "chore: clean up SETARC v5.33 temp deploy files" || echo nothing
+          git push || echo nothing
+      - name: verify
+        run: |
+          ls -la .github/workflows || echo "no workflows dir"
+          ls -la preview | head -20
