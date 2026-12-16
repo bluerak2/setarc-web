@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>SETARC v5.42 harness</title>
+<style>html,body{margin:0;padding:0;background:#0b0e14}iframe{border:0;width:390px;height:844px;display:block}</style>
+</head>
+<body>
+<iframe id="f" src="/setarc-web/index.html?v=542"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'weight';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const THEMES = ['cobalt', 'cyan', 'lavender', 'pink', 'orange', 'mono', 'lime'];
+const HIST = [
+  { date: '2026-09-17', weight: 75.4, smm: 31.2, bfp: 25.9 },
+  { date: '2026-10-02', weight: 76.1, smm: null, bfp: null },
+  { date: '2026-10-18', weight: 75.6, smm: 31.6, bfp: 25.1 },
+  { date: '2026-11-03', weight: 75.2, smm: null, bfp: null },
+  { date: '2026-11-19', weight: 75.9, smm: null, bfp: null },
+  { date: '2026-12-07', weight: 75.7, smm: 32.0, bfp: 24.7 },
+  { date: '2026-12-15', weight: 75.1, smm: null, bfp: null },
+  { date: '2026-12-16', weight: 75.0, smm: null, bfp: null }
+];
+
+function toRGB(c) {
+  const m = String(c).match(/[\d.]+/g);
+  if (!m) return null;
+  return m.slice(0, 3).map(Number);
+}
+function lum(rgb) {
+  const s = rgb.map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  return 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2];
+}
+function ratio(a, b) {
+  const la = lum(a), lb = lum(b);
+  return Math.round(((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)) * 100) / 100;
+}
+function bgOf(el, w) {
+  let n = el;
+  while (n) {
+    const c = toRGB(w.getComputedStyle(n).backgroundColor);
+    if (c) {
+      const raw = String(w.getComputedStyle(n).backgroundColor);
+      if (raw.indexOf('rgba') === -1 || parseFloat(raw.match(/[\d.]+/g)[3]) > 0.9) return c;
+    }
+    n = n.parentElement;
+  }
+  return [255, 255, 255];
+}
+
+function measure(w, tag) {
+  const doc = w.document;
+  const de = doc.documentElement, body = doc.body;
+  const card = doc.getElementById('ib-hist-card');
+  const box = doc.getElementById('ib-chart-box');
+  const svg = box ? box.querySelector('svg') : null;
+  const cardBg = card ? bgOf(card, w) : null;
+  const valEl = doc.querySelector('#ib-metric-cards .ib-metric.on .ib-metric-val');
+  const lblEl = doc.querySelector('#ib-metric-cards .ib-metric.on .ib-metric-lbl');
+  const tipText = svg ? svg.querySelector('#ib-tip-text') : null;
+  const tipRect = svg ? svg.querySelector('#ib-tip-rect') : null;
+  const gridText = svg ? svg.querySelector('text[font-size="9.4"]') : null;
+  const lineEl = svg ? svg.querySelector('path[stroke]') : null;
+  const tipBg = tipRect ? toRGB(w.getComputedStyle(tipRect).fill) : null;
+  const fg = el => el ? toRGB(w.getComputedStyle(el).color || w.getComputedStyle(el).fill) : null;
+  const fill = el => el ? toRGB(w.getComputedStyle(el).fill) : null;
+  const stroke = el => el ? toRGB(w.getComputedStyle(el).stroke) : null;
+  const tipTextColor = tipText ? fill(tipText) : null;
+  const gridColor = gridText ? fill(gridText) : null;
+  const lineColor = lineEl ? stroke(lineEl) : null;
+  return {
+    tag: tag,
+    view: w.ibHistView ? w.ibHistView() : '?',
+    metric: w.uiState.ibHistMetric || 'weight',
+    vw: de.clientWidth,
+    docScrollW: de.scrollWidth,
+    bodyScrollW: body.scrollWidth,
+    cardW: card ? Math.round(card.getBoundingClientRect().width) : 0,
+    cardScrollW: card ? card.scrollWidth : 0,
+    boxW: box ? Math.round(box.getBoundingClientRect().width) : 0,
+    boxScrollW: box ? box.scrollWidth : 0,
+    svgW: svg ? Math.round(svg.getBoundingClientRect().width) : 0,
+    svgH: svg ? Math.round(svg.getBoundingClientRect().height) : 0,
+    cards: [...doc.querySelectorAll('#ib-metric-cards .ib-metric')].map(e => ({
+      lbl: (e.querySelector('.ib-metric-lbl') || {}).textContent || '',
+      val: (e.querySelector('.ib-metric-val') || {}).textContent || '',
+      dlt: ((e.querySelector('.ib-metric-dlt') || {}).textContent || '').trim(),
+      on: e.classList.contains('on')
+    })),
+    hitPoints: svg ? svg.querySelectorAll('circle[r="13"]').length : 0,
+    dots: svg ? svg.querySelectorAll('circle[r="2.9"]').length : 0,
+    guide: svg ? svg.querySelectorAll('line[stroke-dasharray]').length : 0,
+    pathLen: svg && svg.querySelector('path[stroke]') ? svg.querySelector('path[stroke]').getAttribute('d').length : 0,
+    tipText: tipText ? tipText.textContent : '',
+    tipInside: (tipRect && tipText) ? (() => {
+      const x = parseFloat(tipRect.getAttribute('x')), w2 = parseFloat(tipRect.getAttribute('width'));
+      return x >= 0 && (x + w2) <= 320.5;
+    })() : false,
+    contrast: {
+      metricVal: (valEl && cardBg) ? ratio(toRGB(w.getComputedStyle(valEl).color), cardBg) : null,
+      metricLbl: (lblEl && cardBg) ? ratio(toRGB(w.getComputedStyle(lblEl).color), cardBg) : null,
+      tipText: (tipTextColor && tipBg) ? ratio(tipTextColor, tipBg) : null,
+      gridText: (gridColor && cardBg) ? ratio(gridColor, cardBg) : null,
+      line: (lineColor && cardBg) ? ratio(lineColor, cardBg) : null
+    }
+  };
+}
+
+(async () => {
+  const f = document.getElementById('f');
+  const w = f.contentWindow;
+  for (let i = 0; i < 100; i++) {
+    try { if (typeof w.switchTab === 'function' && typeof w.renderIbHistoryChart === 'function') break; } catch (e) { }
+    await sleep(300);
+  }
+  const out = { mode: mode, results: [], errors: [] };
+  try {
+    w.state.workouts = [];
+    w.state.inbody = {
+      gender: 'M', age: 29, height: 175, weight: 75.0, smm: 32.0, bfp: 24.7,
+      targetWeight: 70, weeklyDays: 4, experience: 'experienced', history: JSON.parse(JSON.stringify(HIST))
+    };
+    w.state.prefs.trainingGoal = 'auto';
+    w.state.prefs.ibHistView = mode === 'list' ? 'list' : 'chart';
+    w.switchTab('report');
+    try { w.setReportSub('body'); } catch (e) { }
+    w.uiState.ibHistMetric = (mode === 'smm' ? 'smm' : mode === 'bfp' ? 'bfp' : 'weight');
+    w.uiState.ibHistSel = null;
+    w.renderBodyTab();
+
+    // 14개 테마(라이트·다크 × 7색) 실측
+    const keep = w.document.body.className;
+    for (const light of [false, true]) {
+      for (const accent of THEMES) {
+        w.document.body.className = (light ? 'theme-light ' : '') + 'accent-' + accent;
+        try {
+          w.uiState.ibHistSel = null;
+          w.renderInbodyHistory();
+        } catch (e) { out.errors.push('render ' + accent + ' ' + light + ': ' + e); }
+        await sleep(30);
+        out.results.push(measure(w, (light ? 'light-' : 'dark-') + accent));
+      }
+    }
+    w.document.body.className = keep;
+    w.uiState.ibHistSel = null;
+    w.renderInbodyHistory();
+
+    // 화면 캡처용: 다크·블루, 변화 기록 카드를 위쪽에 맞춘다
+    if (mode === 'smm' || mode === 'bfp') {
+      w.uiState.ibHistMetric = mode;
+      w.uiState.ibHistSel = 1; /* 두 번째 유효 기록 선택 → 툴팁 */
+      w.renderIbHistoryChart();
+    }
+    await sleep(300);
+    try { w.stopRest(); } catch (e) { }
+    try { const r = w.document.getElementById('float-rest'); if (r) r.style.display = 'none'; } catch (e) { }
+    try { const t = w.document.getElementById('toast'); if (t) t.style.display = 'none'; } catch (e) { }
+    const card = w.document.getElementById('ib-hist-card');
+    const y = card.getBoundingClientRect().top + w.scrollY - 10;
+    w.scrollTo(0, y);
+    await sleep(400);
+
+    window.__CHECK__ = out;
+    document.title = 'ready ' + mode + ' ' + out.results.length;
+  } catch (e) {
+    window.__CHECK__ = out;
+    out.errors.push('FATAL ' + e);
+    document.title = 'ERR ' + e;
+  }
+})();
+</script>
+</body>
+</html>
