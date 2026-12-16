@@ -1,5 +1,5 @@
-// build 2026-12-16 · SETARC v5.34 (홈 CTA '루틴 보기' 문구 · 키보드 입력 중 휴식 완료 토스트)
-const CACHE_NAME = 'setarc-v5.34';
+// build 2026-12-16 · SETARC v5.35 (리버스 케이블 크로스오버 일러스트 교정 — 후면·상단 도르래 2프레임)
+const CACHE_NAME = 'setarc-v5.35';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
 
 self.addEventListener('install', e => {
