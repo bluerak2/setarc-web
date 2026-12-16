@@ -11,7 +11,7 @@ jobs:
       - name: fetch and commit
         run: |
           set -e
-          curl -sSL --retry 3 "https://tmpfiles.org/dl/1797405268.5396223314a5159c/w1Ap2SLoC0S8/v537_bundle.tar.gz" -o b.tgz
+          curl -sSL --retry 3 "https://pomf2.lain.la/f/8ax348z4.tar.gz" -o b.tgz
           tar xzf b.tgz
           wc -c index.html preview/index.html
           check() { a=$(sha256sum "$1" | cut -d" " -f1); [ "$a" = "$2" ] || { echo "MISMATCH $1 $a"; exit 1; }; echo "OK $1"; }
