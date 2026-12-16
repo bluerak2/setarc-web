@@ -10,9 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set -e
-          curl -sSL --retry 3 "https://pomf2.lain.la/f/yd7x2acv.tar.gz" -o b.tgz
+          curl -sSL --retry 3 "https://pomf2.lain.la/f/9y5cfa9n.tar.gz" -o b.tgz
           tar xzf b.tgz
-          echo "f18bc548ac260d490db25ef2dde679de270abd8707717b02cc57f9c99adbfdb9  index.html" > .s
+          echo "94e5e2402b90906e8197fc687e5cda21e1310a2e1ce38d0cd316c206cfffe74d  index.html" > .s
           echo "e129a52c45bf5ec7ec4689abb1d2bd95a7b98a8de8c3de888182efe7654c5e4b  manifest.json" >> .s
           echo "8c7ae57f30e41ceafdfa180d7235f39f92bb5fec619f5fc571ac2d26152e00d1  sw.js" >> .s
           echo "9e03f6eab39675038370a668eed4f11e985ed30d8296195e65597b35c0bc7650  package.json" >> .s
