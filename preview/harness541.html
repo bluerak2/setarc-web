@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>SETARC v5.41</title>
+<style>html,body{margin:0;background:#0b0e14}iframe{border:0;width:390px;height:844px}</style></head><body>
+<iframe id="f" src="/setarc-web/index.html?v=541"></iframe>
+<script>
+const q=new URLSearchParams(location.search),mode=q.get('mode')||'cut';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const f=document.getElementById('f'),w=f.contentWindow;
+for(let i=0;i<80;i++){try{if(typeof w.switchTab==='function')break;}catch(e){}await sleep(400);}
+const F=c=>w.Function(c)();
+try{
+const ib=(mode==='reached')?{gender:'M',age:29,height:175,weight:67,bfp:18,smm:33,targetWeight:66,weeklyDays:4,experience:'experienced'}:{gender:'M',age:29,height:175,weight:70,bfp:18,smm:33,targetWeight:66,weeklyDays:4,experience:'experienced'};
+F("state.workouts=[]; state.inbody="+JSON.stringify(ib)+"; state.prefs.trainingGoal='auto';");
+F("switchTab('report'); setReportSub('body'); renderBodyTab();"); await sleep(700);
+F("var c=document.getElementById('ib-strat-badge').closest('.card'); window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 8);"); await sleep(500);
+document.title='ready '+mode;
+}catch(e){document.title='ERR '+e;}})();
+</script></body></html>
