@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>SETARC v5.36 check harness</title>
+<style>html,body{margin:0;background:#0b0e14;color:#cfe0ff;font:12px/1.5 ui-monospace,monospace}
+iframe{border:0;display:block;background:#0f131a;width:390px;height:844px}
+#out{display:none}</style></head>
+<body>
+<pre id="out">booting…</pre>
+<script>
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'stretch';
+const wpx = Number(q.get('w') || 390);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const baseState = {
+  workouts: [], routines: [], dailyLogs: {},
+  inbody: { gender: 'M', age: 29, height: 174, weight: 72.5, weeklyDays: 4, activity: 1.6, smm: 33.4, bfp: 19.5 },
+  profile: { birthDate: '1997-07-18', age: 29 },
+  prefs: { onboardingDone: true, theme: 'dark', accent: 'cobalt', autoRest: true, defaultRest: 90,
+    trainingGoal: 'auto', roundShoulderCare: true, alertMode: 'both', duckAudio: true, preWarn10: true,
+    targetRir: 2, autoNextReps: true, machineStep: 2.5, weekStart: 'mon', focusArea: 'balanced',
+    ecgZone2Safe: true, stretchGuide: true, lang: 'auto', favoriteExercises: [] }
+};
+try {
+  localStorage.removeItem('setarc_active_session_v1');
+  if (mode === 'onboard') {
+    localStorage.removeItem('setarc_app_v1');
+  } else {
+    localStorage.setItem('setarc_app_v1', JSON.stringify(baseState));
+  }
+} catch (e) {}
+const f = document.createElement('iframe');f.id = 'f'; f.width = wpx; f.height = 844; f.style.width = wpx + 'px';
+f.src = 'index.html?v=536&mode=' + encodeURIComponent(mode) + '&w=' + wpx;
+document.body.insertBefore(f, document.getElementById('out'));
+(async () => {
+  await sleep(2800);
+  const w = f.contentWindow, d = f.contentDocument;
+  const F = code => w.Function(code)();
+  const R = {};
+  try {
+    R.ver = F('return APP_VERSION');
+    R.title = d.title;
+    if (mode === 'stretch') {
+      F('openStretchSheet()');
+      R.sheet = !!d.querySelector('#sheet-bg.open');
+    } else if (mode === 'settings') {
+      F("switchTab('setup')");
+      R.age = w.eval('state.profile.age');
+      R.birth = w.eval('state.profile.birthDate');
+    } else if (mode === 'onboard') {
+      F('openOnboardingTutorial(3)');
+      const inp = d.getElementById('ob-in-birth');
+      if (inp) inp.value = '1997-07-18';
+      if (w.setObBirthDate) w.setObBirthDate('1997-07-18');
+      R.step = 3;
+    }
+    R.body = d.body.className;
+    out.textContent = JSON.stringify(R);
+  } catch (e) { out.textContent = 'ERR ' + e; }
+})();
+</script>
+</body></html>
+
