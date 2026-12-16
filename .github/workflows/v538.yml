@@ -1,0 +1,27 @@
+name: SETARC v5.38 assemble
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and commit
+        run: |
+          set -e
+          curl -sSL --retry 3 "https://pomf2.lain.la/f/qjs3kfnl.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          wc -c index.html
+          check() { a=$(sha256sum "$1" | cut -d" " -f1); [ "$a" = "$2" ] || { echo "BAD $1 $a"; exit 1; }; }
+          check index.html b8b61b22e829337e9ccf8fa71f7671af9ef758f97c6ab1034c60f705db751fe0
+          check manifest.json f24c538b614cef4d1b7117f8d02bbfd3d8f686144086e0bec012bfe5c9388541
+          check sw.js dc82920d76f91865befb6ab963e2898360b2182b94df8561ad3907fdee4f14ca
+          check package.json 1195a71a2e4466f74417faa740df2dc272b364e7eb0acc0c4bc9b02c079a67f9
+          check preview/index.html b8b61b22e829337e9ccf8fa71f7671af9ef758f97c6ab1034c60f705db751fe0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.json sw.js package.json preview/index.html preview/manifest.json preview/sw.js
+          git diff --cached --quiet || (git commit -m "SETARC v5.38 (drop man from age labels, remove duplicate profile age badge)" && git push)
+
