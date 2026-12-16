@@ -1,0 +1,14 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>SETARC v5.39</title>
+<style>html,body{margin:0;background:#0b0e14}iframe{border:0;width:390px;height:844px}</style></head><body>
+<iframe id="f" src="/setarc-web/index.html?v=539"></iframe>
+<script>
+const q=new URLSearchParams(location.search),mode=q.get('mode')||'settings';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const f=document.getElementById('f');await sleep(4500);const w=f.contentWindow,F=c=>w.Function(c)();
+try{
+if(mode==='settings'){F("switchTab('setup')");await sleep(700);}
+if(mode==='weekdays'){F("switchTab('setup')");await sleep(500);F("openWeeklyDaysSheet()");await sleep(900);}
+if(mode==='rec'){F("previewFreeWorkout()");await sleep(600);F("setFreePickTab('rec')");await sleep(800);}
+document.title='ready '+mode;
+}catch(e){document.title='ERR '+e;}})();
+</script></body></html>
