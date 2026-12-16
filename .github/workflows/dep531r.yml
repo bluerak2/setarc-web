@@ -1,0 +1,24 @@
+name: dep531q
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch bundle
+        run: |
+          curl -sL -o b.tgz "https://tmpfiles.org/dl/1797382018.63f80861001fd0e6/w6Akr58Z2n13/v531_preview.tar.gz"
+          file b.tgz
+          mkdir -p preview
+          tar xzf b.tgz -C preview
+          ls -la preview
+      - name: commit
+        run: |
+          git config user.name "bluerak2"
+          git config user.email "bluerak2@users.noreply.github.com"
+          git add -A
+          git commit -m "SETARC v5.31 preview" || echo nothing
+          git push
