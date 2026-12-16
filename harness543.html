@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>SETARC v5.43 harness</title>
+<style>html,body{margin:0;padding:0;background:#0b0e14}iframe{border:0;width:390px;height:844px;display:block}</style>
+</head>
+<body>
+<iframe id="f" src="/setarc-web/index.html?v=543"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'done';
+const WIDTH = Number(q.get('w') || 390);
+const THEMES = ['cobalt', 'cyan', 'lavender', 'pink', 'orange', 'mono', 'lime'];
+const TODAY = (() => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
+const PREV = (() => { const d = new Date(Date.now() - 3 * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
+
+const SESSION = {
+  started: true, title: '상체 A', date: TODAY, memo: '', sourceRtId: null,
+  exercises: [
+    { name: '수렴형 머신 체스트 프레스', _open: true, sets: [{ w: 40, r: 10, warm: true, rir: 4, done: false }, { w: 55, r: 10, rir: 2, done: true }, { w: 55, r: 10, rir: 2, done: false }, { w: 55, r: 10, rir: 1, done: false }] },
+    { name: '펙 플라이 머신', _open: false, sets: [{ w: 35, r: 12, rir: 2, done: false }, { w: 35, r: 12, rir: 2, done: false }, { w: 35, r: 12, rir: 1, done: false }] },
+    { name: '케이블 트라이셉 푸쉬다운', _open: false, sets: [{ w: 22.5, r: 12, rir: 2, done: false }, { w: 22.5, r: 12, rir: 2, done: false }, { w: 22.5, r: 12, rir: 1, done: false }] },
+    { name: '뉴트럴 그립 랫 풀다운', _open: false, sets: [{ w: 40, r: 10, rir: 2, done: false }, { w: 40, r: 10, rir: 2, done: false }, { w: 40, r: 10, rir: 1, done: false }] },
+    { name: '숄더 프레스 머신', _open: false, sets: [{ w: 30, r: 10, rir: 2, done: false }, { w: 30, r: 10, rir: 2, done: false }, { w: 30, r: 10, rir: 1, done: false }] }
+  ]
+};
+
+function toRGB(c) {
+  const m = String(c).match(/[\d.]+/g);
+  if (!m) return null;
+  return m.slice(0, 3).map(Number);
+}
+function alphaOf(c) {
+  const s = String(c);
+  if (s.indexOf('rgba') === -1) return 1;
+  const m = s.match(/[\d.]+/g);
+  return m && m.length > 3 ? parseFloat(m[3]) : 1;
+}
+function lum(rgb) {
+  const s = rgb.map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  return 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2];
+}
+function ratio(a, b) {
+  if (!a || !b) return null;
+  const la = lum(a), lb = lum(b);
+  return Math.round(((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)) * 100) / 100;
+}
+function bgOf(el, w) {
+  let n = el;
+  while (n) {
+    const raw = String(w.getComputedStyle(n).backgroundColor);
+    const c = toRGB(raw);
+    if (c && alphaOf(raw) > 0.9) return c;
+    n = n.parentElement;
+  }
+  return [255, 255, 255];
+}
+
+(async () => {
+  const f = document.getElementById('f');
+  f.style.width = WIDTH + 'px';
+  const w = f.contentWindow;
+  const F = c => w.Function(c)();
+  for (let i = 0; i < 120; i++) {
+    try { if (typeof w.switchTab === 'function' && typeof w.renderSessionStudio === 'function' && w.Function('return APP_VERSION')() === '5.43') break; } catch (e) { }
+    await new Promise(r => setTimeout(r, 300));
+  }
+  const out = { mode: mode, version: null, width: WIDTH, results: [], errors: [] };
+  try { out.version = F('return APP_VERSION'); } catch (e) { }
+
+  const seed = () => {
+    F("state.prefs.stepOverrides = {}; state.prefs.machineStep = 2.5;");
+    F("state.workouts = [" + JSON.stringify([
+      { id: 'w-prev', date: PREV, completedAt: Date.now() - 3 * 86400000, title: '상체 A', durationMin: 51,
+        exercises: [
+          { name: '케이블 트라이셉 푸쉬다운', sets: [{ w: 22.5, r: 12, rir: 2 }, { w: 22.5, r: 12, rir: 2 }, { w: 22.5, r: 12, rir: 1 }] },
+          { name: '숄더 프레스 머신', sets: [{ w: 30, r: 9, rir: 2 }, { w: 30, r: 9, rir: 2 }, { w: 30, r: 8, rir: 1 }] }
+        ] },
+      { id: 'w-today', date: TODAY, completedAt: Date.now() - 5400000, title: '상체 A', durationMin: 52,
+        exercises: [
+          { name: '바벨 벤치 프레스', sets: [{ w: 60, r: 10, rir: 2 }, { w: 60, r: 10, rir: 2 }, { w: 60, r: 8, rir: 1 }] },
+          { name: '케이블 트라이셉 푸쉬다운', sets: [{ w: 22.5, r: 12, rir: 2 }, { w: 22.5, r: 12, rir: 2 }] }
+        ] }
+    ]) + "];");
+  };
+
+  function measure(tag) {
+    const doc = w.document;
+    const de = doc.documentElement, body = doc.body;
+    const chip = doc.querySelector('#live-ex-cards .ovl-chip');
+    const chipRow = chip ? chip.closest('.ex-row-title') : null;
+    const exCard = doc.querySelector('#live-ex-cards .ex-card');
+    const numIn = doc.querySelector('#live-ex-cards .num-in');
+    const chk = doc.querySelector('#live-ex-cards .chk-pill');
+    const prog = doc.querySelector('#live-ex-cards .prog-opt');
+    const doneWrap = doc.getElementById('cockpit-done-wrap');
+    const cockpit = doc.querySelector('#page-today .cockpit');
+    const doneNum = doc.querySelector('#cockpit-done-wrap .home-done-num');
+    const doneSub = doc.querySelector('#cockpit-done-wrap .home-done-sub');
+    const heatFig = doc.querySelector('#cockpit-done-wrap .anatomy-fig');
+    const doneBtns = doc.querySelectorAll('#cockpit-done-wrap .home-done-btn');
+    const frBtn = doc.querySelector('#float-rest .fr-btn');
+    const radius = el => el ? w.getComputedStyle(el).borderRadius : null;
+    const r = {
+      tag: tag,
+      vw: de.clientWidth,
+      docScrollW: Math.max(de.scrollWidth, body.scrollWidth),
+      overflowX: Math.max(de.scrollWidth, body.scrollWidth) - de.clientWidth,
+      chip: chip ? {
+        text: chip.textContent.trim(),
+        w: Math.round(chip.getBoundingClientRect().width),
+        h: Math.round(chip.getBoundingClientRect().height),
+        inRow: !!chipRow,
+        rowW: chipRow ? Math.round(chipRow.getBoundingClientRect().width) : 0,
+        rowScrollW: chipRow ? chipRow.scrollWidth : 0,
+        contrast: ratio(toRGB(w.getComputedStyle(chip).color), bgOf(chip.parentElement || chip, w))
+      } : null,
+      exCardW: exCard ? Math.round(exCard.getBoundingClientRect().width) : 0,
+      exCardScrollW: exCard ? exCard.scrollWidth : 0,
+      radii: { card: radius(exCard), numIn: radius(numIn), chk: radius(chk), prog: radius(prog), frBtn: radius(frBtn) },
+      tabular: doneNum ? w.getComputedStyle(doneNum).fontVariantNumeric : null,
+      done: doneWrap && doneWrap.style.display !== 'none' ? {
+        w: Math.round(doneWrap.getBoundingClientRect().width),
+        scrollW: doneWrap.scrollWidth,
+        cockpitW: cockpit ? Math.round(cockpit.getBoundingClientRect().width) : 0,
+        num: doneNum ? doneNum.textContent : '',
+        sub: doneSub ? doneSub.textContent : '',
+        figH: heatFig ? Math.round(heatFig.getBoundingClientRect().height) : 0,
+        btns: doneBtns.length,
+        numContrast: doneNum ? ratio(toRGB(w.getComputedStyle(doneNum).color), bgOf(doneNum.parentElement, w)) : null,
+        subContrast: doneSub ? ratio(toRGB(w.getComputedStyle(doneSub).color), bgOf(doneSub.parentElement, w)) : null,
+        btnH: doneBtns.length ? Math.round(doneBtns[0].getBoundingClientRect().height) : 0
+      } : null
+    };
+    return r;
+  }
+
+  try {
+    seed();
+    F("if (activeSession) { activeSession = null; }");
+    F("state.inbody = " + JSON.stringify({ gender: 'M', age: 29, height: 175, weight: 75.0, smm: 32.0, bfp: 24.7, targetWeight: 70, weeklyDays: 4 }) + ";");
+    try { F("var st = document.createElement('style'); st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{width:0;height:0}'; document.head.appendChild(st);"); } catch (e) { out.errors.push('scrollbar: ' + e); }
+
+    const goDone = () => { F("activeSession = null; switchTab('today'); renderToday();"); };
+    const goNudge = () => {
+      F("activeSession = " + JSON.stringify(SESSION) + ";");
+      F("uiState.currentTab = 'train'; switchTab('train'); renderSessionStudio();");
+    };
+
+    if (mode === 'loop') {
+      for (const vw of [360, 390]) {
+        f.style.width = vw + 'px';
+        await new Promise(r => setTimeout(r, 140));
+        for (const light of [false, true]) {
+          for (const accent of THEMES) {
+            try {
+              F("document.body.className = " + JSON.stringify((light ? 'theme-light ' : '') + 'accent-' + accent) + ";");
+              seed();
+              goDone();
+              await new Promise(r => setTimeout(r, 60));
+              out.results.push(measure(vw + '-done-' + (light ? 'light-' : 'dark-') + accent));
+              goNudge();
+              await new Promise(r => setTimeout(r, 60));
+              out.results.push(measure(vw + '-nudge-' + (light ? 'light-' : 'dark-') + accent));
+            } catch (e) { out.errors.push('loop ' + vw + ' ' + accent + ' ' + light + ': ' + e); }
+          }
+        }
+      }
+    } else if (mode === 'nudge') {
+      F("document.body.className = 'accent-cobalt';");
+      goNudge();
+      await new Promise(r => setTimeout(r, 200));
+      try { F("var c = document.getElementById('ex-card-2'); if (c) window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 8);"); } catch (e) { }
+      await new Promise(r => setTimeout(r, 300));
+      out.results.push(measure('nudge-' + WIDTH));
+    } else if (mode === 'done') {
+      F("document.body.className = 'accent-cobalt';");
+      goDone();
+      await new Promise(r => setTimeout(r, 300));
+      try { F("window.scrollTo(0, 0);"); } catch (e) { }
+      out.results.push(measure('done-' + WIDTH));
+    } else if (mode === 'donelight') {
+      F("document.body.className = 'theme-light accent-cobalt';");
+      goDone();
+      await new Promise(r => setTimeout(r, 300));
+      out.results.push(measure('donelight-' + WIDTH));
+    } else if (mode === 'nudgelight') {
+      F("document.body.className = 'theme-light accent-cobalt';");
+      goNudge();
+      await new Promise(r => setTimeout(r, 200));
+      try { F("var c = document.getElementById('ex-card-2'); if (c) window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 8);"); } catch (e) { }
+      await new Promise(r => setTimeout(r, 300));
+      out.results.push(measure('nudgelight-' + WIDTH));
+    }
+
+    try { F("stopRest();"); } catch (e) { }
+    try { F("var r = document.getElementById('float-rest'); if (r) r.style.display = 'none';"); } catch (e) { }
+    try { F("var t = document.getElementById('toast'); if (t) t.style.display = 'none';"); } catch (e) { }
+    try { F("var a = document.getElementById('session-action-bar'); if (a) a.style.display = 'none';"); } catch (e) { }
+
+    window.__CHECK__ = out;
+    document.title = 'ready ' + mode + ' ' + out.results.length;
+  } catch (e) {
+    window.__CHECK__ = out;
+    out.errors.push('FATAL ' + e + ' | ' + (e && e.stack ? e.stack.split('\n')[1] : ''));
+    document.title = 'ERR ' + e;
+  }
+})();
+</script>
+</body>
+</html>

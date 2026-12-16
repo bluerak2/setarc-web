@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.42</title>
+  <title>SETARC v5.43</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -87,10 +87,19 @@
       --cal-v3: rgba(52, 108, 224, 0.72);
       --cal-v4: #346ce0;
 
+      /* v5.43 — 동심원 라운드: 안쪽 모서리 = 바깥 반지름 - 간격(--r-gap) */
       --r-xl: 22px;
       --r-lg: 16px;
-      --r-md: 12px;
-      --r-sm: 9px;
+      --r-gap: 4px;
+      --r-md: calc(var(--r-lg) - var(--r-gap));
+      --r-sm: calc(var(--r-md) - var(--r-gap));
+      /* v5.43 — 숫자 중심 타이포 위계 (시스템 폰트 · 웹폰트 0KB · tabular-nums) */
+      --fs-num-hero: 33px;
+      --fs-num-xl: 25.3px;
+      --fs-num-lg: 18.7px;
+      --fs-num-md: 14.3px;
+      --fw-num: 700;
+      --fw-num-strong: 800;
 
       --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
       --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.52);
@@ -1033,8 +1042,7 @@
 
       --r-xl: 18px;
       --r-lg: 16px;
-      --r-md: 12px;
-      --r-sm: 9px;
+      --r-gap: 4px;
 
       --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.20);
       --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.44);
@@ -1667,8 +1675,7 @@
 
       --r-xl: 22px;
       --r-lg: 20px;
-      --r-md: 14px;
-      --r-sm: 10px;
+      --r-gap: 4px;
 
       --shadow-card: none;
       --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.48);
@@ -4386,6 +4393,113 @@
     .ib-chart-empty { padding: 26px 10px; text-align: center; font-size: 12.9px; line-height: 1.6; color: var(--ink-3); }
     .ib-chart-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
     .ib-chart-foot > .cap { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-weight: 600; }
+
+    /* =====================================================================
+       SETARC v5.43 — ① 증량 넛지 칩 ② 터치 눌림·상태 확인 모션
+       ③ 완료 직후 홈 카드 ④ 숫자 타이포 위계 + 동심원 라운드 통일
+       ===================================================================== */
+
+    /* ---- ④ 동심원 라운드: 카드(--r-lg) 안쪽은 한 단계씩 줄인 토큰만 쓴다 ---- */
+    .num-in, .rir-chip, .chk-pill, .set-adj-in, .step-chip, .set-idx, .set-row,
+    .fr-btn, .ovl-chip, .prog-opt.compact, .step-chip.on {
+      border-radius: var(--r-sm);
+    }
+    .set-adj-btn, .prog-opt, .home-done-btn, .next-chk-btn, .volt-cta, .btn-volt, .btn-out, .btn-teal,
+    .start-floating-cta, .home-done-heat {
+      border-radius: var(--r-md);
+    }
+    .ex-card, .ex-card.ex-compact, .home-metric-card, .cockpit-done-wrap { border-radius: var(--r-lg); }
+
+    /* ---- ④ 숫자 중심 타이포 위계 (시스템 폰트 + tabular-nums, 웹폰트 0KB) ---- */
+    .num, .num-in, .set-adj-in, .fr-time, .hud-clock, .hud-vol, .ovl-chip,
+    .home-done-num, .home-done-sub, .ib-metric-val, .cal-w-vol {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+    .fr-time { font-weight: var(--fw-num-strong); letter-spacing: -0.03em; }
+    .home-done-num { font-size: var(--fs-num-hero); font-weight: var(--fw-num-strong); letter-spacing: -0.04em; }
+    .ib-metric-val { font-size: var(--fs-num-lg); font-weight: var(--fw-num-strong); }
+    .home-done-sub, .ovl-chip { font-weight: var(--fw-num); }
+
+    /* ---- ① 정체기 · 증량 넛지 칩: 조용한 1개, 누르면 남은 세트 일괄 증량 ---- */
+    .ovl-chip {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px;
+      height: 20px; padding: 0 7px; border-radius: 999px;
+      background: var(--volt-soft); border: 1px solid var(--volt-border);
+      color: var(--volt-text); font-size: 10.8px; font-weight: 800; letter-spacing: -0.01em;
+      white-space: nowrap; line-height: 1;
+      transition: transform 120ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    .ovl-chip:active { transform: scale(0.97); box-shadow: inset 0 0 0 1px var(--volt); }
+
+    /* ---- ② 핵심 반복 조작의 눌림 감각 (0.97 · 미세 테두리 하이라이트) ---- */
+    .chk-pill, .next-chk-btn, .prog-opt, .fr-btn, .ex-pill, .step-chip,
+    .rir-chip, .set-idx, .set-adj-btn, .hud-chip, .ex-act-mini, .home-done-btn, .ovl-chip {
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 120ms var(--ease), box-shadow 140ms var(--ease),
+                  background-color 160ms var(--ease), border-color 160ms var(--ease), opacity 160ms var(--ease);
+    }
+    .chk-pill:active, .next-chk-btn:active, .prog-opt:active, .fr-btn:active, .ex-pill:active,
+    .step-chip:active, .rir-chip:active, .set-idx:active, .set-adj-btn:active, .hud-chip:active,
+    .ex-act-mini:active, .home-done-btn:active {
+      transform: scale(0.97);
+      box-shadow: inset 0 0 0 1px var(--volt-border);
+    }
+
+    /* ---- ② 상태 확인용 짧은 모션 (transform·opacity만, 0.2초 이내) ---- */
+    @keyframes setTickPop {
+      0% { transform: scale(0.9); opacity: 0.55; }
+      55% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes prBadgePop {
+      0% { transform: scale(0.86); opacity: 0; }
+      60% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .chk-pill.tick-pop { animation: setTickPop 180ms var(--ease) both; }
+    .pr-trophy-badge.pr-new { animation: prBadgePop 190ms var(--ease) both; }
+
+    /* ---- ③ 운동 완료 직후 홈 상단 카드 ---- */
+    .cockpit.is-done-today { border-color: var(--teal-border); }
+    .cockpit-done-wrap { margin-bottom: 2px; }
+    .home-done-head { display: flex; align-items: center; gap: 7px; min-width: 0; margin-bottom: 6px; }
+    .home-done-title {
+      min-width: 0; font-size: 13.8px; font-weight: 600; color: var(--ink-2);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .home-done-vol { display: flex; align-items: baseline; gap: 5px; }
+    .home-done-num { line-height: 1.02; color: var(--ink); }
+    .home-done-unit { font-size: 13.2px; font-weight: 600; color: var(--ink-2); }
+    .home-done-sub { margin-top: 3px; font-size: 12.7px; color: var(--ink-3); letter-spacing: -0.1px; }
+    .home-done-heat {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px;
+      margin-top: 9px; padding: 6px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .home-done-heat .anatomy-card-col { padding: 4px 2px 3px; border-radius: var(--r-sm); }
+    .home-done-heat .anatomy-view-lbl { font-size: 9.6px; letter-spacing: 0.04em; margin-bottom: 1px; }
+    .home-done-heat .anatomy-fig { width: auto; height: 100px; max-width: 100%; }
+    .home-done-acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 9px; }
+    .home-done-btn {
+      min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--ink);
+      font-size: 13.2px; font-weight: 700; letter-spacing: -0.01em;
+    }
+
+    /* ---- ② 모션 최소화 설정에서는 새 모션·눌림 변형을 모두 끈다 ---- */
+    @media (prefers-reduced-motion: reduce) {
+      .chk-pill.tick-pop, .pr-trophy-badge.pr-new,
+      .chk-pill, .next-chk-btn, .prog-opt, .fr-btn, .ex-pill, .step-chip,
+      .rir-chip, .set-idx, .set-adj-btn, .hud-chip, .ex-act-mini, .home-done-btn, .ovl-chip {
+        animation: none !important;
+        transition: none !important;
+      }
+      .chk-pill:active, .next-chk-btn:active, .prog-opt:active, .fr-btn:active, .ex-pill:active,
+      .step-chip:active, .rir-chip:active, .set-idx:active, .set-adj-btn:active, .hud-chip:active,
+      .ex-act-mini:active, .home-done-btn:active, .ovl-chip:active {
+        transform: none !important;
+      }
+    }
 </style>
 </head>
 <body class="accent-cobalt">
@@ -4432,6 +4546,9 @@
     <!-- 1. 오늘 추천 운동 & 자유 운동 -->
     <section class="cockpit">
       <div class="cycle-rail" id="cockpit-cycle-rail"></div>
+      <!-- v5.43 — 오늘 운동 완료 직후에만 보이는 달성 요약(+ 회복 히트맵 미리보기) -->
+      <div id="cockpit-done-wrap" class="cockpit-done-wrap" style="display:none;"></div>
+      <div id="cockpit-live-wrap">
       <div class="cockpit-mid" style="margin-bottom:14px;">
         <div style="min-width:0;flex:1;">
           <div style="display:inline-flex;align-items:center;gap:6px;margin-bottom:5px;">
@@ -4447,6 +4564,7 @@
         <span>루틴 보기</span>
         <svg class="ico-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
+      </div>
     </section>
 
     <!-- 2. 이번 주 페이스 & 오늘 수분·단백질 -->
@@ -5080,7 +5198,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.42 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.43 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5162,7 +5280,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.42';
+const APP_VERSION = '5.43';
 const APP_BUILD_DATE = '2026.12.17';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -8836,12 +8954,12 @@ const ANATOMY_BACK_HEAT_PATHS = [
 
 
 /* v5.22 — 부위별 heat path 문자열만 만든다 (티커에서 부분 갱신에도 사용) */
-function buildAnatomyHeatPaths(paths, loadMap) {
+function buildAnatomyHeatPaths(paths, loadMap, isStatic) {
   return paths.map(p => {
     const tint = muscleHeatTint(loadMap[p[0]] || 0);
     if (!tint) return '';
     /* v5.28 — 구획 사이/인체 외곽과의 흰 틈을 없애기 위해 같은 색 얇은 외곽선을 함께 긋는다 */
-    return `<path class="anatomy-hit" data-muscle="${p[0]}" onclick="inspectAnatomyMuscle('${p[0]}')" d="${p[1]}" fill="${tint.fill}" fill-opacity="${tint.op}" fill-rule="nonzero" stroke="${tint.fill}" stroke-opacity="${tint.op}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" shape-rendering="geometricPrecision" pointer-events="all" style="cursor:pointer;paint-order:stroke fill;"/>`;
+    return `<path class="anatomy-hit" data-muscle="${p[0]}" ${isStatic ? 'pointer-events="none" style="cursor:default;paint-order:stroke fill;"' : `onclick="inspectAnatomyMuscle('${p[0]}')" pointer-events="all" style="cursor:pointer;paint-order:stroke fill;"`} d="${p[1]}" fill="${tint.fill}" fill-opacity="${tint.op}" fill-rule="nonzero" stroke="${tint.fill}" stroke-opacity="${tint.op}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" shape-rendering="geometricPrecision"/>`;
   }).join('');
 }
 
@@ -8859,16 +8977,20 @@ function updateAnatomyHeatOnly(container, loadMap) {
   }
 }
 
-function renderAnatomySvgHtml(loadMap) {
+function renderAnatomySvgHtml(loadMap, opts) {
   lastAnatomyLoadMap = loadMap;
-  const heatPaths = (paths) => buildAnatomyHeatPaths(paths, loadMap);
+  /* v5.43 — 홈 카드 미리보기는 클릭·선택 없이 보여 주기만 한다 */
+  const isStaticHeat = !!(opts && opts.static);
+  const heatPaths = (paths) => buildAnatomyHeatPaths(paths, loadMap, isStaticHeat);
   /* 회복 0% 구획도 클릭·선택 강조가 되도록 투명 path 로 남긴다 */
-  const segPaths = (paths) => paths.map(p => `<path class="anatomy-seg" data-muscle="${p[0]}" d="${p[1]}" fill-rule="evenodd" onclick="inspectAnatomyMuscle('${p[0]}')" pointer-events="all" style="cursor:pointer;"/>`).join('');
+  const segPaths = (paths) => paths.map(p => (isStaticHeat
+    ? `<path class="anatomy-seg" data-muscle="${p[0]}" d="${p[1]}" fill-rule="evenodd" pointer-events="none" style="cursor:default;"/>`
+    : `<path class="anatomy-seg" data-muscle="${p[0]}" d="${p[1]}" fill-rule="evenodd" onclick="inspectAnatomyMuscle('${p[0]}')" pointer-events="all" style="cursor:pointer;"/>`)).join('');
 
   const figure = (paths, view, label) => {
     const m = ANATOMY_FIG_META[view];
     return `
-    <svg class="anatomy-fig" viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="${label} 근육 회복 히트맵">
+    <svg class="anatomy-fig${isStaticHeat ? ' is-static' : ''}" viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="${label} 근육 회복 히트맵">
       <image class="anatomy-base-img" href="${m.img}" x="0" y="0" width="${m.w}" height="${m.h}" preserveAspectRatio="xMidYMid meet"/>
       <g class="anatomy-seg-g">${segPaths(paths)}</g>
       <g class="anatomy-heat-g">${heatPaths(paths)}</g>
@@ -12712,6 +12834,9 @@ function renderToday() {
       </div>`;
   }).join('');
 
+  /* v5.43 — ③ 오늘 운동을 마쳤으면 홈 상단 카드를 '달성 볼륨 + 회복 히트맵'으로 전환 */
+  try { renderHomeDoneCard(); } catch (e) {}
+
   /* v5.28 — 홈 '최근 운동' 카드 제거로 이 블록은 더 이상 DOM을 갱신하지 않는다 (분석 달력에서 확인) */
 }
 
@@ -15055,6 +15180,134 @@ function findNextPendingSet() {
   return null;
 }
 
+/* ===================== v5.43 — ① 정체기 · 증량 넛지 =====================
+   직전 같은 종목 기록에서 '모든 일반 세트'가 이번 계획 횟수를 채웠으면(=정체기),
+   카드 상단에 조용한 칩 1개만 띄운다. 누르면 미완료 세트 무게를 한 단위 올리고
+   칩을 영구히 숨긴다(같은 세션에서 중복 적용·되돌림 없음).
+   · 어시스트(보조 무게 역방향) · 자중(0kg) · 자세 유지(초) · 유산소/스트레칭 → 제외
+   · 증량 폭은 종목 단위(바벨 2.5 · 핀 5 · 사용자 지정) 그대로, 5kg 초과 단위는 제외 */
+const OVL_MAX_STEP_KG = 5;
+
+function uiHaptic(ms) {
+  try {
+    if (typeof navigator === 'undefined' || !navigator || typeof navigator.vibrate !== 'function') return false;
+    return !!navigator.vibrate(ms || 10);
+  } catch (e) { return false; }
+}
+
+function overloadNudgePlan(ex) {
+  try {
+    if (!ex || !ex.name) return null;
+    if (ex._overloadApplied === true) return null;
+    const name = getCanonicalExName(ex.name);
+    if (isAssistedPullup(name)) return null;
+    if (typeof isIsometricHold === 'function' && isIsometricHold(name)) return null;
+    if (typeof CARDIO_DB === 'object' && CARDIO_DB && CARDIO_DB[name]) return null;
+    const step = Number(getExerciseStep(name));
+    if (!(step > 0) || step > OVL_MAX_STEP_KG) return null;
+    const work = (ex.sets || []).filter(function (s) { return s && !s.warm; });
+    if (work.length < 2) return null;
+    const pending = work.filter(function (s) { return !s.done; });
+    if (!pending.length) return null;
+    if (pending.some(function (s) { return !(Number(s.w) > 0); })) return null;
+    const targetReps = Number(work[0].r) || 0;
+    if (!(targetReps > 0)) return null;
+    const prev = getLastExerciseRecord(name);
+    if (!prev || !Array.isArray(prev.sets) || prev.sets.length < 2) return null;
+    const hitAll = prev.sets.every(function (s) { return (Number(s.r) || 0) >= targetReps; });
+    if (!hitAll) return null;
+    if (prev.sets.some(function (s) { return !(Number(s.w) > 0); })) return null;
+    const curW = Number(work[0].w) || 0;
+    const nextW = normalizeExerciseWeight(name, curW + step);
+    if (!(nextW > curW)) return null;
+    return {
+      step: step, fromW: curW, toW: nextW, targetReps: targetReps,
+      prevDate: prev.date, count: pending.length, label: '+' + step + 'kg 도전'
+    };
+  } catch (e) { return null; }
+}
+
+function overloadNudgeChipHtml(ex, ei) {
+  if (!activeSession || !activeSession.started) return '';
+  const plan = overloadNudgePlan(ex);
+  if (!plan) return '';
+  return '<button type="button" class="ovl-chip" onclick="event.stopPropagation();applyOverloadNudge(' + ei + ')"'
+    + ' title="직전 ' + String(plan.prevDate || '').slice(5) + ' 전 세트 ' + plan.targetReps + '회 달성 · 남은 '
+    + plan.count + '세트를 ' + plan.toW + 'kg로" aria-label="' + plan.label + ' · 남은 세트 일괄 증량">'
+    + plan.label + '</button>';
+}
+
+function applyOverloadNudge(ei) {
+  if (!activeSession || !Array.isArray(activeSession.exercises)) return;
+  const ex = activeSession.exercises[ei];
+  if (!ex || ex._overloadApplied === true) return;
+  const plan = overloadNudgePlan(ex);
+  if (!plan) return;
+  let n = 0;
+  ex.sets.forEach(function (s) {
+    if (!s || s.warm || s.done) return;
+    s.w = normalizeExerciseWeight(ex.name, (Number(s.w) || 0) + plan.step);
+    n++;
+  });
+  ex._overloadApplied = true;
+  saveActiveSession();
+  renderSessionStudio();
+  updateStickyActionBar();
+  uiHaptic(12);
+  showToast('+' + plan.step + 'kg 적용 · 남은 ' + n + '세트');
+}
+
+/* ===================== v5.43 — ③ 운동 완료 직후 홈 카드 ===================== */
+function homeTodayWorkouts() {
+  const today = todayISO();
+  return (state.workouts || []).filter(function (w) { return w && w.date === today; });
+}
+
+function renderHomeDoneCard() {
+  const wrap = document.getElementById('cockpit-done-wrap');
+  if (!wrap) return;
+  const live = document.getElementById('cockpit-live-wrap');
+  const cockpit = document.querySelector('#page-today .cockpit');
+  const showLive = function () {
+    if (wrap) { wrap.style.display = 'none'; wrap.innerHTML = ''; }
+    if (live) live.style.display = '';
+    if (cockpit) cockpit.classList.remove('is-done-today');
+  };
+  try {
+    if (activeSession && activeSession.started) { showLive(); return; }
+    const list = homeTodayWorkouts();
+    if (!list.length) { showLive(); return; }
+    const last = list.slice().sort(function (a, b) { return getWorkoutEndTimestamp(a) - getWorkoutEndTimestamp(b); })[0];
+    const info = calcWorkoutVolume(last);
+    const durMin = Math.max(0, Math.round(Number(last.durationMin) || 0));
+    const exCnt = (last.exercises || []).length;
+    const cardioMin = (last.cardio && Number(last.cardio.min) > 0) ? Number(last.cardio.min) : 0;
+    const parts = [];
+    if (exCnt) parts.push(exCnt + '종목 · ' + info.effSets + '세트');
+    if (cardioMin) parts.push('유산소 ' + cardioMin + '분');
+    if (durMin) parts.push(durMin + '분');
+    if (list.length > 1) parts.push('오늘 ' + list.length + '회');
+    let heat = '';
+    try {
+      heat = '<div class="home-done-heat">' + renderAnatomySvgHtml(calcMuscleRecoveryMap(), { static: true }) + '</div>';
+    } catch (e) { heat = ''; }
+    const titleTxt = String(last.title || '오늘 운동').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    wrap.innerHTML = '<div class="home-done-head"><span class="badge b-teal">오늘 완료</span>'
+      + '<span class="home-done-title">' + titleTxt + '</span></div>'
+      + '<div class="home-done-vol"><span class="home-done-num">' + info.vol.toLocaleString() + '</span><span class="home-done-unit">kg 볼륨</span></div>'
+      + '<div class="home-done-sub">' + parts.join(' · ') + '</div>'
+      + heat
+      + '<div class="home-done-acts">'
+      + '<button type="button" class="home-done-btn" onclick="switchTab(\'report\');setReportSub(\'calendar\')">오늘 기록</button>'
+      + '<button type="button" class="home-done-btn" onclick="previewHomeSelectedRoutine()">루틴 보기</button>'
+      + '<button type="button" class="home-done-btn" onclick="startFreeWorkoutFromBar()">+ 자유 운동</button>'
+      + '</div>';
+    wrap.style.display = '';
+    if (live) live.style.display = 'none';
+    if (cockpit) cockpit.classList.add('is-done-today');
+  } catch (e) { showLive(); }
+}
+
 function renderSessionStudio() {
   if (!activeSession) return;
   /* v5.17 — 오늘 운동 카드 롱프레스 드래그 위임 리스너(한 번만) */
@@ -15182,6 +15435,8 @@ function renderSessionStudio() {
         return effW * (1 + (Number(s.r) || 0) / 30);
       })) * 10) / 10 : 0;
       const isNewPr = started && doneC > 0 && prevBestE1 > 0 && curBestE1 > prevBestE1;
+      /* v5.43 — PR 배지가 처음 뜨는 순간에만 짧게 강조 (매 렌더 반복 없음) */
+      if (isNewPr && ex._prPulse !== true) ex._prPulse = true;
       const isBarbellType = /바벨|스미스|스쿼트|벤치 프레스|데드리프트|오버헤드 프레스|티바|굿모닝/.test(ex.name) && !/덤벨|머신|고블릿|불가리안|핵 스쿼트/.test(ex.name);
       const firstWorkW = (work[0] && work[0].w > 0) ? work[0].w : 60;
       const muscles = (getMuscleInfo(ex.name).primary || []).join('·');
@@ -15209,6 +15464,9 @@ function renderSessionStudio() {
         const rirVal = clampRirValue(s.rir);
         const adjKey = ei + ':' + si;
         const isAdj = setAdjKey === adjKey;
+        /* v5.43 — 방금 체크한 세트만 0.18초 상태 확인 모션 */
+        const justChecked = !!s.done && !!uiState.lastChecked && uiState.lastChecked.ei === ei
+          && uiState.lastChecked.si === si && uiState.lastChecked.done === true && (Date.now() - uiState.lastChecked.t) < 600;
         /* v5.26b — type=number 는 setSelectionRange() 를 지원하지 않아(InvalidStateError) 자동 전체 선택이
            동작하지 않는다. type=text + inputmode(숫자 키패드는 그대로) 로 바꿔 iOS/안드로이드 모두 선택되게 한다. */
         const wAttr = ' onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'w\');selectNumAll(this)" onclick="selectNumAll(this)" oninput="var v=String(this.value).replace(/[^0-9.]/g,\'\');if(v!==this.value)this.value=v;if(v!==\'\'&&isFinite(Number(v))){activeSession.exercises[' + ei + '].sets[' + si + '].w=Number(v);saveActiveSession();}" onchange="commitSetField(' + ei + ',' + si + ',\'w\',this.value);"';
@@ -15233,7 +15491,7 @@ function renderSessionStudio() {
           + '<button type="button" class="num-in set-val' + (isAdj ? ' on' : '') + '" onclick="toggleSetAdjust(' + ei + ',' + si + ')" aria-label="무게 ' + s.w + 'kg 조절" aria-expanded="' + (isAdj ? 'true' : 'false') + '">' + s.w + '</button>'
           + '<button type="button" class="num-in set-val' + (isAdj ? ' on' : '') + '" onclick="toggleSetAdjust(' + ei + ',' + si + ')" aria-label="횟수 ' + s.r + '회 조절" aria-expanded="' + (isAdj ? 'true' : 'false') + '">' + s.r + '</button>'
           + '<button type="button" class="rir-chip" onclick="openRirPickSheet(' + ei + ',' + si + ')" aria-label="RIR 선택 (현재 R' + rirVal + ')" aria-haspopup="dialog"><span>R' + rirVal + '</span><span class="rir-caret">▾</span></button>'
-          + '<button class="chk-pill ' + (s.done ? 'on' : (!started ? 'standby' : '')) + '" onclick="toggleSetDone(' + ei + ',' + si + ')">'
+          + '<button class="chk-pill ' + (s.done ? 'on' : (!started ? 'standby' : '')) + (justChecked ? ' tick-pop' : '') + '" onclick="toggleSetDone(' + ei + ',' + si + ')">'
           + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
           + '<span>' + (s.done ? '완료' : '체크') + '</span></button>'
           + '<button onclick="removeSet(' + ei + ',' + si + ')" style="color:var(--ink-3);font-size:14.3px;">✕</button>'
@@ -15266,7 +15524,8 @@ function renderSessionStudio() {
       const headRow = '<div class="ex-row" onclick="' + (started ? ('toggleExCard(' + ei + ')') : ('openSessionExDetail(' + ei + ')')) + '">'
         + '<div class="ex-thumb ex-row-thumb" onclick="event.stopPropagation();openExercisePreviewSheet(\'' + escJs(ex.name) + '\')" title="운동 상세 · 일러스트 보기">' + safeIllust(ex.name, 46) + '</div>'
         + '<div class="ex-row-main"' + (isOpen ? (' onclick="event.stopPropagation();openExercisePreviewSheet(\'' + escJs(ex.name) + '\')" style="cursor:pointer;"') : '') + '>'
-        + '<div class="ex-row-title"><span class="ex-row-num">' + (ei + 1) + '</span><span class="ex-row-name">' + ex.name + '</span>' + (isNewPr ? '<span class="pr-trophy-badge">🏆 PR</span>' : '') + (allDone ? doneBadgeHtml() : '') + '</div>'
+        + '<div class="ex-row-title"><span class="ex-row-num">' + (ei + 1) + '</span><span class="ex-row-name">' + ex.name + '</span>' + (isNewPr ? ('<span class="pr-trophy-badge' + (ex._prPulse ? ' pr-new' : '') + '">🏆 PR</span>') : '')
+        + overloadNudgeChipHtml(ex, ei) + (allDone ? doneBadgeHtml() : '') + '</div>'
         + '<div class="ex-row-sum">' + sumTxt + (started && doneC > 0 ? ' <b>· ' + doneC + '/' + work.length + ' 완료</b>' : '') + '</div>'
         + '</div>'
         + '<div class="ex-row-acts">' + _actsHtml + '</div>'
@@ -15662,6 +15921,9 @@ function toggleSetDone(ei, si) {
   const ex = activeSession.exercises[ei];
   const s = ex.sets[si];
   s.done = !s.done;
+  /* v5.43 — 체크 순간의 짧은 진동 + 상태 확인 모션 플래그 */
+  uiState.lastChecked = { ei: ei, si: si, done: !!s.done, t: Date.now() };
+  uiHaptic(s.done ? 14 : 8);
   let adj = null;
   if (s.done) {
     adj = autoAdjustRemainingSets(ei, si);

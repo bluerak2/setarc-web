@@ -1,5 +1,5 @@
 // build 2026-12-16 · SETARC v5.41 (자동 모드 목표 체중 연동 감량 유지 절충안)
-const CACHE_NAME = 'setarc-v5.42';
+const CACHE_NAME = 'setarc-v5.43';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
 
 self.addEventListener('install', e => {
