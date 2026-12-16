@@ -27,8 +27,8 @@ function finish(){
 }
 
 async function measureRest(W){
-  f.width = W; f.height = 780;
-  await sleep(300);
+  f.style.width = W + 'px'; f.style.height = '780px';
+  await sleep(350);
   const w = f.contentWindow, d = f.contentDocument;
   const box = d.getElementById('float-rest');
   const row = box.querySelector('.fr-row');
@@ -36,7 +36,7 @@ async function measureRest(W){
   const sep = box.querySelector('.fr-sep');
   const gaps = [];
   for (let i = 1; i < btns.length; i++) gaps.push(px(btns[i].x - (btns[i - 1].x + btns[i - 1].w)));
-  const ex = d.querySelector('#live-ex-cards .ex-card');
+  const ex = d.querySelector('#live-ex-cards .ex-card:not(.st-card)');
   return {
     W,
     bar: rect(box),
@@ -66,9 +66,6 @@ async function run(){
   await sleep(2800);
   const w = f.contentWindow, d = f.contentDocument;
   try {
-    w.uiState.currentTab = 'train';
-    w.uiState.trainListMode = false;
-    w.uiState.trainSub = 'today';
     w.activeSession = {
       started: true, title: '하체 A', date: w.todayISO(), memo: '',
       cardioName: '트레드밀 (런닝머신) 경사 걷기', cardioMin: 15, cardioSpeed: 5.5, cardioIncline: 8,
@@ -78,9 +75,10 @@ async function run(){
         { name: '레그 프레스', sets: [{ weight: 80, reps: 12, done: false }] }
       ]
     };
+    w.setTrainSub('today');
     w.renderTrainTab();
-    await sleep(300);
-    const ex0 = d.querySelector('#live-ex-cards .ex-card');
+    await sleep(350);
+    const ex0 = d.querySelector('#live-ex-cards .ex-card:not(.st-card)');
     const sc0 = d.getElementById('st-bar');
     R.sessionFirstScreen = {
       stretchCardH: sc0 ? rect(sc0).h : null,
@@ -110,9 +108,9 @@ async function run(){
   } catch (e) { R.kbError = String(e); }
 
   try {
-    f.width = 360; f.height = 780;
+    f.style.width = '360px'; f.style.height = '780px';
     await sleep(250);
-    w.uiState.trainListMode = true;
+    w.openRoutineListFromHome();
     w.renderWeeklyBalanceBar = function(){
       return '<div class="wb-bar" id="wb-bar"><button type="button" class="wb-main"><span>⚖️ 이번 주 가슴↑ · 등↓</span><span class="wb-tag">· 균형 맞추기</span></button><button type="button" class="wb-x">×</button></div>';
     };
@@ -132,6 +130,7 @@ async function run(){
 
   try {
     w.activeSession = null;
+    w.openRoutineListFromHome();
     w.renderTrainTab();
     await sleep(300);
     const rt1 = d.querySelector('.rt-card');
@@ -140,13 +139,13 @@ async function run(){
   } catch (e) { R.bannerBalanceOnly = { error: String(e) }; }
 
   try {
-    w.uiState.trainListMode = false;
     w.activeSession = {
       started: true, title: '하체 A', date: w.todayISO(), memo: '',
       cardioName: '트레드밀 (런닝머신) 경사 걷기', cardioMin: 15, cardioSpeed: 5.5, cardioIncline: 8,
       cardioFirst: false, cardioOpen: false,
       exercises: [{ name: '바벨 스쿼트', sets: [{ weight: 60, reps: 10, done: false }, { weight: 60, reps: 10, done: false }] }]
     };
+    w.setTrainSub('today');
     w.renderTrainTab();
     await sleep(300);
     w.openStretchSheet();
