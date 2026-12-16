@@ -9910,8 +9910,14 @@ function previewInbodyCalc() {
   const gBadge = document.getElementById('ib-goal-badge');
   if (gBadge) {
     const highCut = gender === 'F' ? 28 : 22;
+    /* v5.41 (#18094) — 자동 모드 절충안(목표 체중까지 1.5kg+ & 하한 이상)이면
+       체성분 탭 상단 배지도 운동 전략과 같은 '감량 · 근보존'으로 표시한다 */
+    const floorCut = gender === 'F' ? 18 : 12;
+    const goalPrefNow = (state.prefs && state.prefs.trainingGoal) ? state.prefs.trainingGoal : 'auto';
+    const keepCutAuto = goalPrefNow === 'auto' && bfp !== null && bfp < highCut && bfp >= floorCut
+      && targetWeight !== null && (w - targetWeight) >= 1.5;
     gBadge.textContent = bfp !== null
-      ? (bfp > highCut ? '체지방 감량 · 근보강' : '린매스 · 근비대')
+      ? (bfp >= highCut ? '체지방 감량 · 근보강' : (keepCutAuto ? '감량 · 근보존' : '린매스 · 근비대'))
       : ((bmi >= 25 || (targetWeight !== null && w - targetWeight >= 1.5)) ? '체지방 감량 추천' : '체중 기반 균형 관리');
   }
 
