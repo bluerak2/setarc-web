@@ -1,5 +1,5 @@
-// build 2026-12-16 · SETARC v5.39 (프리웨이트:머신 비율 맞춤 추천 · 세션 순서 · 프로필 배지/점 제거)
-const CACHE_NAME = 'setarc-v5.39';
+// build 2026-12-16 · SETARC v5.40 (누적 경력 자동 승급·디트레이닝·근육 기억 · 주 운동일수 순위 요약 · 운동 탭 2분할 버튼)
+const CACHE_NAME = 'setarc-v5.40';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
 
 self.addEventListener('install', e => {

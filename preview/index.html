@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.39</title>
+  <title>SETARC v5.40</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -629,6 +629,16 @@
       background: var(--volt); color: var(--on-brand); font-size: 17.6px; font-weight: 600;
       display: flex; align-items: center; justify-content: center; gap: 9px;
       box-shadow: var(--shadow-float);
+    }
+    /* v5.40 (#17781 · #17786) — 운동 시작 전 하단 버튼 2분할: 자유 운동(1) : 루틴 시작(2) */
+    .start-split-bar { display: flex; align-items: stretch; gap: 8px; width: 100%; }
+    .start-split-bar .start-split-free {
+      flex: 1 1 0; width: auto; min-width: 0; min-height: 54px; border-radius: 16px;
+      font-size: 15.4px; font-weight: 600; box-shadow: var(--shadow-float); white-space: nowrap;
+    }
+    .start-split-bar .start-split-routine {
+      flex: 2 1 0; width: auto; min-width: 0; min-height: 54px; border-radius: 16px;
+      font-size: 17.6px; font-weight: 700; white-space: nowrap; box-shadow: var(--shadow-float);
     }
     .next-set-bar {
       width: 100%; background: var(--dock-bg); backdrop-filter: blur(16px);
@@ -4161,6 +4171,7 @@
     }
     .wd-step.on { background: var(--volt); border-color: var(--volt); color: var(--on-brand); }
     /* v5.39 (#17680 · #17707) — 4일에 고정으로 붙던 점 대신 맞춤 추천 일수에만 1st·2nd·3rd 배지 */
+    .wd-rank-line { word-break: keep-all; }
     .wd-step.has-rec { padding-bottom: 9px; }
     .wd-step .wd-rec {
       position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%);
@@ -5040,7 +5051,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.39 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.40 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5122,7 +5133,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.39';
+const APP_VERSION = '5.40';
 const APP_BUILD_DATE = '2026.12.16';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -6120,6 +6131,8 @@ const MUSCLE_GUIDE = {
      장두 성장에 유리 → 삼두는 복합 간접 합산만으로는 부족할 수 있다.
    계산 규칙 (투명·결정적)
    - 운동 경력 beginner  : mev·mav·mrv × 0.72 (mev 하한 3, 주 5~10세트로도 충분)
+   - 운동 경력 intermediate : × 1.00 (기준 — 약 6개월 꾸준한 훈련, ACSM)
+   - 운동 경력 advanced  : mev·mav·mrv × 1.12 (고볼륨 여유 — 수년 훈련, ACSM)
    - 나이 40세 이상   : mav 상한·mrv × 0.85 (힘줄·관절·회복 시계)
    - 운동 목적 effective : fatloss ×0.80 / cut 0.85 / strength 0.85 / hypertrophy 1.0
    - 우선 보강 부위      : mav 상한·mrv +2세트
@@ -6128,7 +6141,7 @@ const V32_DIRECT_MUSCLES = ['삼두', '이두', '어깨'];
 const V32_DIRECT_DETAIL = { '삼두': '장두·고립 보강', '이두': '고립 보강', '어깨': '측면·후면 보강' };
 const V32_DIRECT_DEFAULT_EX = { '삼두': '케이블 로프 트라이셉 익스텐션', '이두': '베이지안 케이블 컬', '어깨': '원암 케이블 레터럴 레이즈' };
 const V32_MAX_SETS_PER_EX = 4;
-const V32_GUIDE = { beginnerScale: 0.72, age40Scale: 0.85, goalScale: { fatloss: 0.80, cut: 0.85, strength: 0.85, hypertrophy: 1.0 }, focusBonus: 2 };
+const V32_GUIDE = { beginnerScale: 0.72, intermediateScale: 1.0, advancedScale: 1.12, age40Scale: 0.85, goalScale: { fatloss: 0.80, cut: 0.85, strength: 0.85, hypertrophy: 1.0 }, focusBonus: 2 };
 const V32_GOAL_LABEL = { fatloss: '감량 집중', cut: '감량·근보존', strength: '근력', hypertrophy: '근비대' };
 
 let _v32GuideCache = { key: '', map: null, prof: null };
@@ -6136,7 +6149,15 @@ let _v32GuideCache = { key: '', map: null, prof: null };
 function v32GuideKey() {
   const ib = state.inbody || {};
   const p = state.prefs || {};
-  return [ib.experience || '-', ib.age || '-', ib.gender || '-', ib.weight || '-', ib.smm || '-', ib.bfp || '-',
+  /* v5.40 — 자동 경력 판정(누적 기록·디트레이닝)이 바뀌면 볼륨 캐시도 갱신한다 */
+  let expLv = ib.experience || '-';
+  let expSig = '';
+  try {
+    const r = resolveEffectiveExperience(state);
+    expLv = r.level;
+    expSig = [r.totalWorkouts, r.lastDate || '-', todayISO()].join(':');
+  } catch (e) {}
+  return [expLv, expSig, ib.experience || '-', ib.age || '-', ib.gender || '-', ib.weight || '-', ib.smm || '-', ib.bfp || '-',
     ib.targetWeight || '-', (ib.history || []).length, p.trainingGoal || 'auto', p.focusArea || 'balanced'].join('|');
 }
 
@@ -6144,7 +6165,10 @@ function getVolumeProfile() {
   const key = v32GuideKey();
   if (_v32GuideCache.key === key && _v32GuideCache.prof) return _v32GuideCache.prof;
   const ib = state.inbody || {};
-  const experience = ib.experience === 'experienced' ? 'experienced' : 'beginner';
+  /* v5.40 (#17718) — 수동 경험 + 누적 운동 기록(승급·디트레이닝·근육 기억)으로 정한 유효 경력 */
+  let experience = 'beginner';
+  try { experience = resolveEffectiveExperience(state).level || 'beginner'; }
+  catch (e) { experience = ib.experience === 'experienced' ? 'intermediate' : 'beginner'; }
   const age = Number(ib.age) || 28;
   let goal = 'hypertrophy', focusMuscles = [], focusShort = '';
   try {
@@ -6158,7 +6182,7 @@ function getVolumeProfile() {
       focusShort = strat.focus.short || '';
     }
   } catch (e) {}
-  const expScale = experience === 'beginner' ? V32_GUIDE.beginnerScale : 1.0;
+  const expScale = experience === 'beginner' ? V32_GUIDE.beginnerScale : (experience === 'advanced' ? V32_GUIDE.advancedScale : V32_GUIDE.intermediateScale);
   const goalScale = V32_GUIDE.goalScale[goal] || 1.0;
   const ageScale = age >= 40 ? V32_GUIDE.age40Scale : 1.0;
   const prof = {
@@ -6205,6 +6229,8 @@ function getVolumeBasisLabel() {
   const prof = getVolumeProfile();
   const parts = [V32_GOAL_LABEL[prof.goal] || '근비대'];
   if (prof.experience === 'beginner') parts.push('입문');
+  else if (prof.experience === 'intermediate') parts.push('중급');
+  else if (prof.experience === 'advanced') parts.push('상급');
   if (prof.age40) parts.push('40세+');
   if ((prof.focusMuscles || []).length) parts.push(`${prof.focusShort || '우선 부위'} 보강`);
   return `프로필 · ${parts.join(' · ')} 맞춤 기준`;
@@ -13136,11 +13162,196 @@ function recModalityOf(name) {
   if (t === 'machine' || t === 'cable') return 'machine';
   return 'other';
 }
+/* =========================================================================
+   SETARC v5.40 — 누적 운동 기록 기반 자동 경력 판정 · 디트레이닝 · 근육 기억
+   (#17718 · #17742 · #17765 · #17770)
+
+   근거
+   - ACSM Position Stand(2009): novice(경력 없음·수년 휴식) 주 2~3일,
+     intermediate(약 6개월 꾸준한 훈련) 주 3~4일, advanced(수년 훈련) 주 4~5일.
+   - 디트레이닝: 4주 내외 휴식은 근력 손실이 작고, 12주 휴식에서도 근력은 -5~15% 정도이며
+     5~8주 재훈련으로 대부분 원래 수준을 되찾는다(Taaffe & Marcus 1997, Blocquiaux 2020).
+   - 근육 기억: 과거 훈련 경험자의 재훈련은 더 빠르게 원래 수준으로 돌아온다(Stronger by Science 2022).
+
+   판정 규칙 (결정적·투명)
+   ① 수동 기준 — 설정의 경험·5대 기록('experienced') → 최소 중급
+   ② 자동 승급
+      · 입문 → 중급: 첫 운동 후 56일(8주)+ · 누적 24회+ · 최근 8주 16회+(평균 주 2회)
+        이고 최근 8주 중 4주 이상이 주 2회+ (몰아치기 한 달 금지)
+      · 중급 → 상급: 첫 운동 후 168일(24주)+ · 누적 72회+ · 최근 24주 72회+ ·
+        최근 8주 24회+(주 3회) 이고 최근 8주 중 6주 이상이 주 2회+
+   ③ 디트레이닝 — 마지막 운동 후 28~62일: 1단계 하향(상급→중급, 중급→입문) /
+      63일+: 입문(재적응)
+   ④ 근육 기억 복귀 — 누적 24회+ 사용자가 공백 후 최근 3주 6회+(2주+) 꾸준하면
+      원래(피크) 단계로 복귀
+   ========================================================================= */
+const EXP_LEVEL_ORDER = { beginner: 0, intermediate: 1, advanced: 2 };
+const EXP_LEVEL_LABELS = { beginner: '입문', intermediate: '중급', advanced: '상급' };
+const EXP_AUTO_RULES = {
+  intermediate: { minAgeDays: 56, minTotal: 24, windowDays: 56, minWindowCount: 16, minSteadyWeeks: 4, minRecent8: 16, minRecent8Steady: 4 },
+  advanced: { minAgeDays: 168, minTotal: 72, windowDays: 168, minWindowCount: 72, minSteadyWeeks: 18, minRecent8: 24, minRecent8Steady: 6, minRecent24w: 72 },
+  detrainOneDays: 28, detrainFullDays: 63,
+  memoryDays: 21, memoryMinCount: 6, memoryMinWeeks: 2, memoryMinTotal: 24
+};
+function expDayNum(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+  if (!m) return null;
+  const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return isFinite(t) ? Math.round(t / 86400000) : null;
+}
+function expHigherLevel(a, b) { return (EXP_LEVEL_ORDER[b] > EXP_LEVEL_ORDER[a]) ? b : a; }
+function expDownOneLevel(lv) { return lv === 'advanced' ? 'intermediate' : 'beginner'; }
+function expManualBaseLevel(ib) {
+  const raw = String((ib && ib.experience) || '');
+  if (raw === 'advanced') return 'advanced';
+  if (raw === 'experienced' || raw === 'intermediate') return 'intermediate';
+  if (raw === 'beginner') return 'beginner';
+  /* 경력 값이 비어 있어도 5대 운동 기록을 넣었으면 기존 경험자로 본다 */
+  const lifts = (ib && ib.lifts && typeof ib.lifts === 'object') ? ib.lifts : {};
+  const anyLift = ['bench', 'squat', 'deadlift', 'ohp', 'row', 'lat'].some(k => {
+    const r = lifts[k] || {};
+    return Number(r.w) > 0 && Number(r.r) > 0;
+  });
+  return anyLift ? 'intermediate' : 'beginner';
+}
+/* 기간 창(rolling) 안의 최대 세션 수와 '주 2회+ 인 주' 최대 개수 — 몰아치기 걸러 내기 */
+function expRollingStats(days, windowDays) {
+  const n = days.length;
+  let maxCount = 0, maxSteady = 0, j = 0;
+  for (let i = 0; i < n; i++) {
+    while (days[i] - days[j] > windowDays - 1) j++;
+    const count = i - j + 1;
+    if (count > maxCount) maxCount = count;
+    if (count >= 8 && count >= maxCount - 1) {
+      const buckets = {};
+      for (let k = j; k <= i; k++) {
+        const b = Math.floor((days[k] - days[j]) / 7);
+        buckets[b] = (buckets[b] || 0) + 1;
+      }
+      let st = 0;
+      Object.keys(buckets).forEach(b => { if (buckets[b] >= 2) st++; });
+      if (st > maxSteady) maxSteady = st;
+    }
+  }
+  return { maxCount: maxCount, maxSteadyWeeks: maxSteady };
+}
+function resolveEffectiveExperience(st, refDateISO) {
+  const S = st || state || {};
+  const ib = S.inbody || {};
+  const manualBase = expManualBaseLevel(ib);
+  const refDay = expDayNum(refDateISO || todayISO());
+  const days = [];
+  (Array.isArray(S.workouts) ? S.workouts : []).forEach(w => {
+    const d = expDayNum(w && w.date);
+    if (d !== null) days.push(d);
+  });
+  days.sort((a, b) => a - b);
+  const total = days.length;
+  const out = {
+    level: manualBase, manualBase: manualBase, peak: manualBase, earned: 'beginner', auto: manualBase,
+    totalWorkouts: total, firstDate: null, lastDate: null, daysSinceLast: null, trainingAgeDays: 0,
+    recent8Count: 0, recent21Count: 0, recent24wCount: 0, recent8SteadyWeeks: 0, recent21Weeks: 0,
+    hadGap: false, detrainingDays: 0, detraining: false, muscleMemory: false, reason: 'manual'
+  };
+  if (!total || refDay === null) return out;
+
+  const first = days[0], last = days[total - 1];
+  const trainingAgeDays = Math.max(0, refDay - first);
+  const daysSinceLast = Math.max(0, refDay - last);
+
+  /* 최근 공백(28일+) — 가장 최근 공백 이후가 '현재 훈련 블록'이다 */
+  let blockStartIdx = 0;
+  for (let i = 1; i < total; i++) {
+    if (days[i] - days[i - 1] >= EXP_AUTO_RULES.detrainOneDays) blockStartIdx = i;
+  }
+  const hadGap = blockStartIdx > 0;
+  const block = days.slice(blockStartIdx);
+  const blockAge = Math.max(0, refDay - block[0]);
+  const blockTotal = block.length;
+
+  /* 현재 블록 기준 최근 창 집계 + 주별 2회+ 인 주 수 */
+  let recent8 = 0, recent21 = 0, recent24w = 0, recent8Steady = 0;
+  const b8 = {}, b21 = {};
+  block.forEach(d => {
+    const age = refDay - d;
+    if (age < 0) return;
+    if (age <= 55) {
+      recent8++;
+      const k = Math.floor(age / 7);
+      b8[k] = (b8[k] || 0) + 1;
+    }
+    if (age <= EXP_AUTO_RULES.memoryDays - 1) {
+      recent21++;
+      b21[Math.floor(age / 7)] = (b21[Math.floor(age / 7)] || 0) + 1;
+    }
+    if (age <= EXP_AUTO_RULES.advanced.windowDays - 1) recent24w++;
+  });
+  Object.keys(b8).forEach(k => { if (b8[k] >= 2) recent8Steady++; });
+  const recent21Weeks = Object.keys(b21).length;
+
+  /* 과거 최고 창(피크) — 공백 전에 쌓은 기록도 '원래 단계'로 기억한다 */
+  const s56 = expRollingStats(days, EXP_AUTO_RULES.intermediate.windowDays);
+  const s168 = expRollingStats(days, EXP_AUTO_RULES.advanced.windowDays);
+  let earned = 'beginner';
+  if (total >= EXP_AUTO_RULES.advanced.minTotal && trainingAgeDays >= EXP_AUTO_RULES.advanced.minAgeDays
+      && s168.maxCount >= EXP_AUTO_RULES.advanced.minWindowCount && s168.maxSteadyWeeks >= EXP_AUTO_RULES.advanced.minSteadyWeeks) {
+    earned = 'advanced';
+  } else if (total >= EXP_AUTO_RULES.intermediate.minTotal && trainingAgeDays >= EXP_AUTO_RULES.intermediate.minAgeDays
+      && s56.maxCount >= EXP_AUTO_RULES.intermediate.minWindowCount && s56.maxSteadyWeeks >= EXP_AUTO_RULES.intermediate.minSteadyWeeks) {
+    earned = 'intermediate';
+  }
+  const peak = expHigherLevel(earned, manualBase);
+
+  /* 지금 자동 승급 기준 충족 여부 (현재 블록 기준) */
+  let auto = 'beginner';
+  if (blockTotal >= EXP_AUTO_RULES.advanced.minTotal && blockAge >= EXP_AUTO_RULES.advanced.minAgeDays
+      && recent24w >= EXP_AUTO_RULES.advanced.minRecent24w && recent8 >= EXP_AUTO_RULES.advanced.minRecent8
+      && recent8Steady >= EXP_AUTO_RULES.advanced.minRecent8Steady) {
+    auto = 'advanced';
+  } else if (blockTotal >= EXP_AUTO_RULES.intermediate.minTotal && blockAge >= EXP_AUTO_RULES.intermediate.minAgeDays
+      && recent8 >= EXP_AUTO_RULES.intermediate.minRecent8 && recent8Steady >= EXP_AUTO_RULES.intermediate.minRecent8Steady) {
+    auto = 'intermediate';
+  }
+  auto = expHigherLevel(auto, manualBase);
+
+  let level = peak, reason = 'earned', detraining = false, muscleMemory = false;
+  if (daysSinceLast >= EXP_AUTO_RULES.detrainFullDays) {
+    level = 'beginner'; detraining = true; reason = 'detrain2';
+  } else if (daysSinceLast >= EXP_AUTO_RULES.detrainOneDays) {
+    level = expDownOneLevel(peak); detraining = true; reason = 'detrain1';
+  } else if (hadGap && EXP_LEVEL_ORDER[peak] > EXP_LEVEL_ORDER[auto]) {
+    if (total >= EXP_AUTO_RULES.memoryMinTotal && recent21 >= EXP_AUTO_RULES.memoryMinCount
+        && recent21Weeks >= EXP_AUTO_RULES.memoryMinWeeks) {
+      level = peak; muscleMemory = true; reason = 'memory';
+    } else {
+      level = expDownOneLevel(peak); detraining = true; reason = 'recovery';
+    }
+  } else {
+    level = expHigherLevel(peak, auto);
+    reason = (EXP_LEVEL_ORDER[auto] > EXP_LEVEL_ORDER[peak]) ? 'promoted'
+      : (peak === manualBase && earned === 'beginner') ? 'manual' : 'earned';
+  }
+
+  out.level = level; out.peak = peak; out.earned = earned; out.auto = auto;
+  out.totalWorkouts = total;
+  out.firstDate = new Date(first * 86400000).toISOString().slice(0, 10);
+  out.lastDate = new Date(last * 86400000).toISOString().slice(0, 10);
+  out.daysSinceLast = daysSinceLast; out.trainingAgeDays = trainingAgeDays;
+  out.recent8Count = recent8; out.recent21Count = recent21; out.recent24wCount = recent24w;
+  out.recent8SteadyWeeks = recent8Steady; out.recent21Weeks = recent21Weeks;
+  out.hadGap = hadGap; out.detrainingDays = detraining ? daysSinceLast : 0; out.detraining = detraining;
+  out.muscleMemory = muscleMemory; out.reason = reason;
+  return out;
+}
+/* 현재 유효 운동 경력 단계 — 'beginner' | 'intermediate' | 'advanced' */
 function recExperienceLevel() {
-  const e = (state && state.inbody && state.inbody.experience) ? String(state.inbody.experience) : '';
-  if (e === 'experienced') return 'experienced';
-  if (e === 'beginner') return 'beginner';
-  return 'unknown';
+  try {
+    const r = resolveEffectiveExperience(state);
+    return (r && r.level) ? r.level : 'beginner';
+  } catch (e) {
+    const e0 = (state && state.inbody && state.inbody.experience) ? String(state.inbody.experience) : '';
+    return e0 === 'experienced' ? 'intermediate' : 'beginner';
+  }
 }
 function recBodyFatHigh(gender, bfp) {
   const v = Number(bfp);
@@ -13157,8 +13368,9 @@ function getTargetModalityRatio(ctx) {
   const age = Number(c.age) || 0;
   if (age >= 50) r -= 0.12;
   else if (age >= 40) r -= 0.08;
-  /* 경력 — 입문자는 자세 붕괴 위험이 적은 머신부터 */
+  /* 경력 — 입문자는 머신부터(-0.10), 상급은 프리웨이트 복합을 조금 더(+0.05), 중급 0 */
   if (recExperienceLevel() === 'beginner') r -= 0.10;
+  else if (recExperienceLevel() === 'advanced') r += 0.05;
   /* 성별·체성분 — 여성, 체지방 과다, 근감소 추세면 관절·피로 관리 쪽으로 */
   const gender = c.gender || recGender();
   const trendRaw = (c.smmTrend === null || c.smmTrend === undefined) ? null : Number(c.smmTrend);
@@ -14379,7 +14591,7 @@ function loadSessionDraft(title, exTemplate, dateISO, memo, sourceRtId = null, o
   const cRec = getCardioRecommendations(title, isCardioOnlyRt);
   const topC = cRec.presets[0];
   activeSession = {
-    started: false, sourceRtId, isCardioOnly: isCardioOnlyRt, cardioFirst: isFatlossMode || isCardioOnlyRt, title, date: dateISO || todayISO(), memo: memo || '',
+    started: false, isFreeWorkout: isFree, sourceRtId, isCardioOnly: isCardioOnlyRt, cardioFirst: isFatlossMode || isCardioOnlyRt, title, date: dateISO || todayISO(), memo: memo || '',
     cardioName: topC.name, cardioMin: topC.min, cardioSpeed: topC.m1, cardioIncline: topC.m2, cardioOpen: isFatlossMode || isCardioOnlyRt,
     exercises: exTemplate.map(ex => {
       const rirRec = getRirRecommendation(ex.name);
@@ -14421,6 +14633,22 @@ function savePreviewToTemplate() {
   }));
   saveState();
   showToast(`현재 구성을 '${rt.name}' 기본 루틴에 저장했습니다`);
+}
+
+/* v5.40 (#17781 · #17786) — 운동 시작 전 하단 2버튼 */
+function startRoutineFromBar() {
+  /* 루틴 미리보기 초안(오늘 추천 루틴)을 그대로 시작한다 */
+  if (activeSession && !activeSession.started && !activeSession.isFreeWorkout && !activeSession.isCardioOnly) {
+    startActiveWorkout();
+    return;
+  }
+  previewRecommendedRoutine();
+  if (activeSession && !activeSession.started) startActiveWorkout();
+}
+function startFreeWorkoutFromBar() {
+  /* 빈 자유 운동 세션으로 바로 진입 — 원하는 종목을 추가해 자유롭게 구성·시작 */
+  launchFreeWorkoutNow(true);
+  updateStickyActionBar();
 }
 
 function startActiveWorkout() {
@@ -14968,7 +15196,13 @@ function updateStickyActionBar() {
   if (uiState.currentTab !== 'train' || !activeSession || restVisible || uiState.trainListMode || uiState.trainSub === 'library') { bar.classList.remove('show'); return; }
   bar.classList.add('show');
   if (!activeSession.started) {
-    bar.innerHTML = `<button id="sticky-start-btn" class="start-floating-cta" onclick="startActiveWorkout()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>운동 시작하기</span></button>`;
+    /* v5.40 (#17781 · #17786) — 운동 시작 전: 루틴 미리보기는 '자유 운동(1) : ▶ 루틴 시작(2)' 2분할.
+       빈 자유 운동·유산소 초안은 방금 구성한 그대로 시작할 수 있게 단일 '운동 시작하기'를 유지한다. */
+    if (activeSession.isFreeWorkout || activeSession.isCardioOnly) {
+      bar.innerHTML = `<button id="sticky-start-btn" class="start-floating-cta" onclick="startActiveWorkout()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>운동 시작하기</span></button>`;
+      return;
+    }
+    bar.innerHTML = `<div class="start-split-bar"><button id="sticky-free-btn" type="button" class="btn-out start-split-free" onclick="startFreeWorkoutFromBar()">자유 운동</button><button id="sticky-start-btn" type="button" class="start-floating-cta start-split-routine" onclick="startRoutineFromBar()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg><span class="start-split-label">루틴 시작</span></button></div>`;
     return;
   }
   const next = findNextPendingSet();
@@ -17912,13 +18146,26 @@ function getRecommendedWeeklyDays(ctx) {
   const trendRaw = (c.smmTrend === null || c.smmTrend === undefined) ? null : Number(c.smmTrend);
   const lowMuscle = (trendRaw !== null && isFinite(trendRaw) && trendRaw < 0);
   const senior = age >= 40;
-  const beginner = recExperienceLevel() === 'beginner';
+  /* v5.40 (#17742 · #17765) — 자동 경력 판정: 입문 3~4일 / 중급 4~5일 / 상급 5~6일 (+40+·체성분 보정) */
+  const expLevel = recExperienceLevel();
+  const beginner = expLevel === 'beginner';
+  const advanced = expLevel === 'advanced';
   const bodyLoad = recBodyFatHigh(gender, bfp) || lowMuscle;
-  const gentle = senior || beginner || bodyLoad;
+  const gentle = senior || bodyLoad;
   let days;
-  if (goal === 'fatloss') days = (senior && beginner) ? [3] : [3, 4];
-  else if (goal === 'cut') days = gentle ? [3, 4] : [4];
-  else days = gentle ? [3, 4] : [4, 5];
+  if (goal === 'fatloss') {
+    if (senior && beginner) days = [3];
+    else if (advanced && !gentle) days = [4, 5];
+    else days = [3, 4];
+  } else if (goal === 'cut') {
+    if (beginner) days = [3, 4];
+    else if (advanced) days = gentle ? [4] : [4, 5];
+    else days = gentle ? [3, 4] : [4];
+  } else {
+    if (beginner) days = [3, 4];
+    else if (advanced) days = gentle ? [4, 5] : [5, 6];
+    else days = gentle ? [3, 4] : [4, 5];
+  }
   const out = [];
   days.forEach(v => {
     const n = Math.max(2, Math.min(6, Math.round(Number(v) || 0)));
@@ -17927,8 +18174,16 @@ function getRecommendedWeeklyDays(ctx) {
   out.sort((a, b) => a - b);
   return out.slice(0, 3);
 }
-/* v5.39 (#17707) — 추천 일수 순위 라벨 (배지 전용 · 사유 문구는 쓰지 않는다, #17724) */
+/* v5.39 (#17707) — 추천 일수 순위 라벨 */
 const WD_RANK_LABELS = ['1st', '2nd', '3rd'];
+/* v5.40 (#17742 · #17753) — 순위 이유를 두세 단어 괄호로만 붙인 초간단 요약 한 줄
+   예) 추천 1st 주 4회(회복 균형) · 2nd 주 5회(고볼륨) */
+const WD_DAY_TAGS = { 1: '전신 압축', 2: '최소 유지', 3: '회복 우선', 4: '회복 균형', 5: '고볼륨', 6: '고빈도', 7: '매일 분할' };
+function getWeeklyDaysRankSummary(days) {
+  const list = Array.isArray(days) ? days.slice(0, 3) : [];
+  if (!list.length) return '';
+  return '추천 ' + list.map((d, i) => `${WD_RANK_LABELS[i]} 주 ${d}회(${WD_DAY_TAGS[d] || '맞춤'})`).join(' · ');
+}
 
 function weeklyDaysNote(n) {
   return n === 1 ? '전신 1일 · 주 1회로 전 부위 압축'
@@ -17966,7 +18221,8 @@ function renderWeeklyDaysSheet() {
           return `<button type="button" class="wd-step ${v === n ? 'on' : ''} ${r >= 0 ? 'has-rec' : ''}" onclick="wdSelect(${v})">${v}${badge}</button>`;
         }).join('')}
       </div>
-      <div class="cap" style="margin-bottom:14px;color:var(--ink-2);font-size:13.8px;">${weeklyDaysNote(n)}</div>
+      <div class="cap" style="margin-bottom:4px;color:var(--ink-2);font-size:13.8px;">${weeklyDaysNote(n)}</div>
+      <div class="cap wd-rank-line" style="margin-bottom:14px;color:var(--ink-3);font-size:11.9px;line-height:1.45;">${getWeeklyDaysRankSummary(recDays)}</div>
       <button class="btn-volt" style="width:100%;margin-bottom:8px;" onclick="applyWeeklyDays(${n})">주 ${n}회로 루틴 짜기</button>
       <button class="btn-out" style="width:100%;" onclick="closeSheet()">닫기</button>
     </div>`);
