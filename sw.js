@@ -1,5 +1,5 @@
-// build 2026-12-16 · SETARC v5.30 (전 종목 4프레임 템포 아트 · 워터마크 제거 · 추천 한 줄)
-const CACHE_NAME = 'setarc-v5.30';
+// build 2026-12-16 · SETARC v5.31 (2프레임 복귀 · 고해상도 아트 · 완료 종목 표시)
+const CACHE_NAME = 'setarc-v5.31';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
 
 self.addEventListener('install', e => {
