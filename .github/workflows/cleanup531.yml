@@ -1,0 +1,21 @@
+name: cleanup531
+on:
+  workflow_dispatch:
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: remove temp files
+        run: |
+          rm -f .github/workflows/dep531p.yml .github/workflows/dep531q.yml .github/workflows/dep531s.yml \
+                .github/workflows/dep531w.yml .github/workflows/dep531x.yml .github/workflows/dep531f.yml \
+                .github/workflows/cleanup531.yml \
+                .github/workflows/probe.txt .github/workflows/probe2.txt probe.txt b.tgz b2.tgz b3.tgz b4.tgz b5.tgz preview/harness.html
+          git config user.name "bluerak2"
+          git config user.email "bluerak2@users.noreply.github.com"
+          git add -A
+          git commit -m "Remove temporary v5.31 deploy workflows and files" || echo nothing
+          git push
