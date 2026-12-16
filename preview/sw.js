@@ -1,5 +1,5 @@
-// build 2026-12-16 · SETARC v5.36 (불필요한 안내 문구 정리 + 생년월일 → 만 나이 자동 계산)
-const CACHE_NAME = 'setarc-v5.36';
+// build 2026-12-16 · SETARC v5.37 (생년월일 년·월·일 휠 다이얼 피커)
+const CACHE_NAME = 'setarc-v5.37';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
 
 self.addEventListener('install', e => {

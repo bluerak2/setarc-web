@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.36</title>
+  <title>SETARC v5.37</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4303,6 +4303,52 @@
     .prev-set-hint { margin-top: 2px !important; }
     .set-adj { margin-top: 4px !important; }
     .ex-open-body .set-row + .set-row { margin-top: 3px !important; }
+    /* ===== SETARC v5.37 — 생년월일 휠 다이얼 피커 ===== */
+    .bw-head { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 6px; margin: 12px 4px 4px; }
+    .bw-head span { text-align: center; font-size: 12.1px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.03em; }
+    .bw-wrap { position: relative; height: 220px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border-strong); overflow: hidden; user-select: none; -webkit-user-select: none; }
+    .bw-cols { position: relative; z-index: 1; display: grid; grid-template-columns: 1.35fr 1fr 1fr; height: 100%; }
+    .bw-col {
+      height: 100%; margin: 0; padding: 0; overflow-y: auto; scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+      scrollbar-width: none; outline: none;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.28) 15%, #000 33%, #000 67%, rgba(0,0,0,0.28) 85%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.28) 15%, #000 33%, #000 67%, rgba(0,0,0,0.28) 85%, transparent 100%);
+    }
+    .bw-col::-webkit-scrollbar { display: none; }
+    .bw-pad { height: 88px; pointer-events: none; }
+    .bw-item {
+      display: flex; align-items: center; justify-content: center; width: 100%; height: 44px; min-height: 44px;
+      margin: 0; padding: 0; background: transparent; border: none; border-radius: 10px; -webkit-appearance: none; appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      scroll-snap-align: center; scroll-snap-stop: always;
+      font-family: inherit; font-size: 19.8px; font-weight: 600; font-variant-numeric: tabular-nums;
+      color: var(--ink-3); opacity: 0.55; cursor: pointer;
+      transition: color 120ms var(--ease), opacity 120ms var(--ease);
+    }
+    .bw-item.on { color: var(--ink); font-weight: 800; opacity: 1; font-size: 22px; }
+    .bw-band {
+      position: absolute; left: 6px; right: 6px; top: 44px; height: 132px; z-index: 0;
+      border-radius: 14px; background: var(--surface-2);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      pointer-events: none;
+    }
+    .bw-band-mid {
+      position: absolute; left: 0; right: 0; top: 44px; height: 44px;
+      border-radius: 12px; background: var(--volt-soft); border: 1.5px solid var(--volt-border);
+    }
+    .bw-age { margin-top: 10px; text-align: center; font-weight: 700; min-height: 20px; font-size: 14.9px; }
+    .bw-age-line { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; min-height: 24px; }
+    .bw-age-line b { font-size: 17.6px; font-weight: 800; color: var(--volt-text); font-variant-numeric: tabular-nums; }
+    .birth-row {
+      width: 100%; display: flex; align-items: center; gap: 8px; padding: 0; min-height: 30px;
+      background: transparent; border: none; text-align: left; font-family: inherit; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .birth-row-val { flex: 1; min-width: 0; font-size: 18.7px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .birth-row-val.empty { color: var(--ink-3); font-weight: 600; font-size: 16.5px; }
+    .birth-row-sep { color: var(--ink-3); flex-shrink: 0; }
+    .birth-row-chev { color: var(--ink-3); font-size: 16px; flex-shrink: 0; }
 </style>
 </head>
 <body class="accent-cobalt">
@@ -4796,10 +4842,12 @@
       </div>
       <div class="ib-field" style="padding:9px 12px;">
         <label>생년월일</label>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <input type="date" id="set-birth-date" style="font-size:16.5px;flex:1;min-width:0;" oninput="setUserBirthDate(this.value)" onchange="setUserBirthDate(this.value)" />
+        <button type="button" class="birth-row" id="set-birth-btn" onclick="openBirthDateSheet()" aria-label="생년월일 선택">
+          <span class="birth-row-val num empty" id="set-birth-date">생년월일 선택</span>
+          <span class="birth-row-sep">·</span>
           <span class="badge b-volt num" id="set-birth-age" style="flex-shrink:0;">만 나이</span>
-        </div>
+          <span class="birth-row-chev" aria-hidden="true">›</span>
+        </button>
       </div>
       <div class="cap" id="set-age-40-state" style="display:none;" aria-hidden="true"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
@@ -4990,7 +5038,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.36 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.37 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5072,7 +5120,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.36';
+const APP_VERSION = '5.37';
 const APP_BUILD_DATE = '2026.12.16';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -13301,8 +13349,13 @@ function syncAge40UI() {
   const bd = String(prof.birthDate || '');
   const binp = document.getElementById('set-birth-date');
   if (binp) {
-    if (document.activeElement !== binp) binp.value = bd;
-    if (binp.setAttribute) binp.setAttribute('max', todayISO());
+    if (bd) {
+      binp.textContent = bd;
+      if (binp.classList) binp.classList.remove('empty');
+    } else {
+      binp.textContent = '생년월일 선택';
+      if (binp.classList) binp.classList.add('empty');
+    }
   }
   const bage = document.getElementById('set-birth-age');
   if (bage) bage.textContent = a > 0 ? ('만 ' + a + '세') : '만 나이';
@@ -13350,6 +13403,315 @@ function setUserAge(v) {
   if (document.getElementById('fc-rec-body')) renderRecommendedPanel();
   syncAge40UI();
   showToast(n >= 40 ? `만 ${n}세 저장 · 40+ 4중 회복 시계 적용` : `만 ${n}세 저장 · 기본 회복 로직`);
+}
+
+/* =========================================================================
+   SETARC v5.37 — 생년월일 휠 다이얼 피커 (년 · 월 · 일 3열 드럼 스크롤)
+   · 온보딩 3단계에 인라인('ob'), 설정 → 프로필 생년월일 바텀 시트('bs')에
+     같은 컴포넌트를 마운트한다.
+   · CSS scroll-snap( mandatory ) + 상하 페이드 마스크 + 중앙 하이라이트 밴드.
+   · 터치 드래그(네이티브) · 마우스 휠 · 항목 탭(부드러운 이동) · 마우스 드래그 지원.
+   ========================================================================= */
+const BIRTH_WHEEL_ITEM_H = 44;
+let birthWheelRegistry = {};
+
+function birthWheelTodayParts(baseISO) {
+  const d = parseDate(baseISO || todayISO());
+  if (!d || isNaN(d.getTime())) {
+    const n = new Date();
+    return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() };
+  }
+  return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
+}
+function birthWheelYearRange(baseISO) {
+  const t = birthWheelTodayParts(baseISO);
+  return { min: t.y - 100, max: t.y - 14 };
+}
+function birthWheelDaysInMonth(y, m) {
+  return new Date(Number(y), Number(m), 0).getDate();
+}
+function birthWheelISO(y, m, d) {
+  return String(y) + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+function birthWheelClampYMD(y, m, d, baseISO) {
+  const t = birthWheelTodayParts(baseISO);
+  const r = birthWheelYearRange(baseISO);
+  let yy = Math.round(Number(y)); if (!isFinite(yy)) yy = t.y - 28;
+  yy = Math.max(r.min, Math.min(r.max, yy));
+  let mm = Math.round(Number(m)); if (!isFinite(mm)) mm = 1;
+  mm = Math.max(1, Math.min(12, mm));
+  let dd = Math.round(Number(d)); if (!isFinite(dd)) dd = 1;
+  dd = Math.max(1, Math.min(birthWheelDaysInMonth(yy, mm), dd));
+  if (yy === r.max) {           /* 만 14세 경계: 오늘(월·일) 이후는 선택 불가 */
+    if (mm > t.m) mm = t.m;
+    if (mm === t.m && dd > t.d) dd = t.d;
+  }
+  dd = Math.max(1, Math.min(birthWheelDaysInMonth(yy, mm), dd));
+  return { y: yy, m: mm, d: dd };
+}
+function birthWheelDayMaxFor(y, m, baseISO) {
+  const t = birthWheelTodayParts(baseISO);
+  const r = birthWheelYearRange(baseISO);
+  const maxD = birthWheelDaysInMonth(y, m);
+  if (y === r.max) {
+    if (m > t.m) return Math.min(birthWheelDaysInMonth(y, t.m), t.d);
+    if (m === t.m) return Math.min(maxD, t.d);
+  }
+  return maxD;
+}
+function birthWheelDefaultYMD(birthDate, legacyAge, baseISO) {
+  const p = parseBirthDateYMD(birthDate);
+  if (p && isValidBirthDateISO(birthDate, baseISO)) {
+    const age = calcFullAgeFromBirthDate(birthDate, baseISO);
+    if (age !== null && age >= 14 && age <= 100) return birthWheelClampYMD(p.y, p.m, p.d, baseISO);
+  }
+  const t = birthWheelTodayParts(baseISO);
+  const a = Number(legacyAge);
+  const y = (a > 0 && a <= 100) ? (t.y - a) : 1995;
+  return birthWheelClampYMD(y, 1, 1, baseISO);
+}
+function birthWheelOptions(part, y, m, d, baseISO) {
+  const out = [];
+  if (part === 'y') {
+    const r = birthWheelYearRange(baseISO);
+    for (let v = r.min; v <= r.max; v++) out.push(v);
+  } else if (part === 'm') {
+    for (let v = 1; v <= 12; v++) out.push(v);
+  } else {
+    const hi = birthWheelDayMaxFor(y, m, baseISO);
+    for (let v = 1; v <= hi; v++) out.push(v);
+  }
+  return out;
+}
+function birthWheelItemHtml(prefix, part, v, sel) {
+  return '<button type="button" class="bw-item' + (v === sel ? ' on' : '') + '" data-v="' + v +
+    '" onclick="pickBirthWheel(\'' + prefix + '\',\'' + part + '\',' + v + ')">' + v + '</button>';
+}
+function birthWheelColInner(prefix, part, y, m, d, sel) {
+  const list = birthWheelOptions(part, y, m, d);
+  let html = '<div class="bw-pad"></div>';
+  for (let i = 0; i < list.length; i++) html += birthWheelItemHtml(prefix, part, list[i], sel);
+  return html + '<div class="bw-pad"></div>';
+}
+function birthWheelHtml(prefix, ymd) {
+  const c = birthWheelClampYMD(ymd && ymd.y, ymd && ymd.m, ymd && ymd.d);
+  return '<div class="bw-wrap" id="' + prefix + '-bw" data-prefix="' + prefix + '" data-y="' + c.y + '" data-m="' + c.m + '" data-d="' + c.d + '">' +
+    '<div class="bw-band" aria-hidden="true"><div class="bw-band-mid"></div></div>' +
+    '<div class="bw-cols">' +
+      '<div class="bw-col" id="' + prefix + '-bw-y" data-part="y" role="listbox" aria-label="출생 연도">' + birthWheelColInner(prefix, 'y', c.y, c.m, c.d, c.y) + '</div>' +
+      '<div class="bw-col" id="' + prefix + '-bw-m" data-part="m" role="listbox" aria-label="월">' + birthWheelColInner(prefix, 'm', c.y, c.m, c.d, c.m) + '</div>' +
+      '<div class="bw-col" id="' + prefix + '-bw-d" data-part="d" role="listbox" aria-label="일">' + birthWheelColInner(prefix, 'd', c.y, c.m, c.d, c.d) + '</div>' +
+    '</div>' +
+  '</div>';
+}
+function birthWheelIndexForValue(prefix, part, v) {
+  if (part === 'y') return v - birthWheelYearRange().min;
+  return v - 1;
+}
+function setBirthWheelScroll(el, top, smooth) {
+  if (!el) return;
+  if (smooth && typeof el.scrollTo === 'function') {
+    try { el.scrollTo({ top: top, behavior: 'smooth' }); return; } catch (e) {}
+  }
+  try { el.scrollTop = Math.max(0, top); } catch (e) {}
+}
+function syncBirthWheelHighlight(prefix) {
+  const reg = birthWheelRegistry[prefix];
+  if (!reg) return;
+  ['y', 'm', 'd'].forEach(function(p) {
+    const el = document.getElementById(prefix + '-bw-' + p);
+    if (!el || typeof el.querySelectorAll !== 'function') return;
+    const items = el.querySelectorAll('.bw-item');
+    const sel = p === 'y' ? reg.y : (p === 'm' ? reg.m : reg.d);
+    for (let i = 0; i < items.length; i++) {
+      const iv = Number(items[i].getAttribute('data-v'));
+      if (items[i].classList) { if (iv === sel) items[i].classList.add('on'); else items[i].classList.remove('on'); }
+      if (items[i].setAttribute) items[i].setAttribute('aria-selected', iv === sel ? 'true' : 'false');
+    }
+  });
+}
+function syncBirthWheelDom(prefix) {
+  const reg = birthWheelRegistry[prefix];
+  if (!reg) return null;
+  const wrap = document.getElementById(prefix + '-bw');
+  if (wrap && wrap.dataset) { wrap.dataset.y = reg.y; wrap.dataset.m = reg.m; wrap.dataset.d = reg.d; }
+  ['y', 'm', 'd'].forEach(function(p) {
+    const el = document.getElementById(prefix + '-bw-' + p);
+    if (!el) return;
+    const v = p === 'y' ? reg.y : (p === 'm' ? reg.m : reg.d);
+    setBirthWheelScroll(el, birthWheelIndexForValue(prefix, p, v) * BIRTH_WHEEL_ITEM_H, false);
+  });
+  syncBirthWheelHighlight(prefix);
+  return reg;
+}
+function rebuildBirthWheelDayCol(prefix) {
+  const reg = birthWheelRegistry[prefix];
+  if (!reg) return;
+  const el = document.getElementById(prefix + '-bw-d');
+  if (!el) return;
+  el.innerHTML = birthWheelColInner(prefix, 'd', reg.y, reg.m, reg.d, reg.d);
+}
+function birthWheelSet(prefix, part, value, opts) {
+  opts = opts || {};
+  const reg = birthWheelRegistry[prefix];
+  if (!reg) return null;
+  const prev = { y: reg.y, m: reg.m, d: reg.d };
+  const prevDayMax = birthWheelDayMaxFor(prev.y, prev.m);
+  let y = reg.y, m = reg.m, d = reg.d;
+  const v = Math.round(Number(value));
+  if (part === 'y' && isFinite(v)) y = v;
+  else if (part === 'm' && isFinite(v)) m = v;
+  else if (part === 'd' && isFinite(v)) d = v;
+  const c = birthWheelClampYMD(y, m, d);
+  const dayMax = birthWheelDayMaxFor(c.y, c.m);
+  reg.y = c.y; reg.m = c.m; reg.d = c.d;
+  const dayColChanged = dayMax !== prevDayMax;
+  if (dayColChanged) rebuildBirthWheelDayCol(prefix);
+  ['y', 'm', 'd'].forEach(function(p) {
+    const el = document.getElementById(prefix + '-bw-' + p);
+    if (!el) return;
+    const now = p === 'y' ? reg.y : (p === 'm' ? reg.m : reg.d);
+    if (p === part) {
+      if (opts.fromScroll) return;
+      setBirthWheelScroll(el, birthWheelIndexForValue(prefix, p, now) * BIRTH_WHEEL_ITEM_H, !!opts.smooth);
+    } else if (now !== prev[p] || dayColChanged) {
+      setBirthWheelScroll(el, birthWheelIndexForValue(prefix, p, now) * BIRTH_WHEEL_ITEM_H, !!opts.smooth);
+    }
+  });
+  const wrap = document.getElementById(prefix + '-bw');
+  if (wrap && wrap.dataset) { wrap.dataset.y = reg.y; wrap.dataset.m = reg.m; wrap.dataset.d = reg.d; }
+  if (!opts.fromScroll) syncBirthWheelHighlight(prefix);
+  const iso = birthWheelISO(reg.y, reg.m, reg.d);
+  const age = calcFullAgeFromBirthDate(iso);
+  if (typeof reg.onChange === 'function') reg.onChange(iso, age);
+  return iso;
+}
+function pickBirthWheel(prefix, part, value) {
+  return birthWheelSet(prefix, part, value, { smooth: true });
+}
+function birthWheelStep(prefix, part, dir) {
+  const reg = birthWheelRegistry[prefix];
+  if (!reg) return null;
+  const cur = part === 'y' ? reg.y : (part === 'm' ? reg.m : reg.d);
+  return birthWheelSet(prefix, part, cur + (dir >= 0 ? 1 : -1), { smooth: true });
+}
+function birthWheelCommitScroll(prefix, part) {
+  const reg = birthWheelRegistry[prefix];
+  if (!reg) return;
+  const el = document.getElementById(prefix + '-bw-' + part);
+  if (!el) return;
+  const idx = Math.round((Number(el.scrollTop) || 0) / BIRTH_WHEEL_ITEM_H);
+  const list = birthWheelOptions(part, reg.y, reg.m, reg.d);
+  const clampedIdx = Math.max(0, Math.min(list.length - 1, idx));
+  const val = list[clampedIdx];
+  const cur = part === 'y' ? reg.y : (part === 'm' ? reg.m : reg.d);
+  if (val === cur) { syncBirthWheelHighlight(prefix); return; }
+  birthWheelSet(prefix, part, val, { fromScroll: true });
+}
+function bindBirthWheelCol(prefix, part) {
+  const el = document.getElementById(prefix + '-bw-' + part);
+  if (!el || typeof el.addEventListener !== 'function') return;
+  if (el.__bwBound === prefix) return;
+  el.__bwBound = prefix;
+  let timer = 0;
+  el.addEventListener('scroll', function() {
+    const reg = birthWheelRegistry[prefix];
+    if (reg && typeof el.querySelectorAll === 'function') {
+      const items = el.querySelectorAll('.bw-item');
+      if (items.length) {
+        const idx = Math.max(0, Math.min(items.length - 1, Math.round((Number(el.scrollTop) || 0) / BIRTH_WHEEL_ITEM_H)));
+        for (let i = 0; i < items.length; i++) {
+          if (!items[i].classList) continue;
+          if (i === idx) items[i].classList.add('on'); else items[i].classList.remove('on');
+        }
+      }
+    }
+    try { clearTimeout(timer); } catch (e) {}
+    timer = setTimeout(function() { birthWheelCommitScroll(prefix, part); }, 140);
+  }, { passive: true });
+  el.addEventListener('wheel', function(e) {
+    if (!e || !e.deltaY) return;
+    if (e.cancelable) e.preventDefault();
+    birthWheelStep(prefix, part, e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+  let drag = null;
+  el.addEventListener('pointerdown', function(e) {
+    if (!e || e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { sy: e.clientY, top: Number(el.scrollTop) || 0, moved: false };
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  el.addEventListener('pointermove', function(e) {
+    if (!drag) return;
+    const dy = e.clientY - drag.sy;
+    if (Math.abs(dy) > 3) drag.moved = true;
+    if (drag.moved) el.scrollTop = drag.top - dy;
+  });
+  const endDrag = function() {
+    if (!drag) return;
+    const moved = drag.moved;
+    drag = null;
+    if (moved) {
+      el.__bwDraggedAt = Date.now();
+      try { clearTimeout(timer); } catch (e) {}
+      birthWheelCommitScroll(prefix, part);
+    }
+  };
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
+  el.addEventListener('click', function(e) {
+    if (el.__bwDraggedAt && Date.now() - el.__bwDraggedAt < 160) {
+      if (e.stopPropagation) e.stopPropagation();
+      if (e.preventDefault) e.preventDefault();
+    }
+  }, true);
+}
+function birthWheelMount(prefix, ymd, onChange) {
+  const c = birthWheelClampYMD(ymd && ymd.y, ymd && ymd.m, ymd && ymd.d);
+  birthWheelRegistry[prefix] = { y: c.y, m: c.m, d: c.d, onChange: typeof onChange === 'function' ? onChange : null };
+  ['y', 'm', 'd'].forEach(function(p) { bindBirthWheelCol(prefix, p); });
+  syncBirthWheelDom(prefix);
+  try {
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function() { if (birthWheelRegistry[prefix]) syncBirthWheelDom(prefix); });
+    }
+  } catch (e) {}
+  return { y: c.y, m: c.m, d: c.d, iso: birthWheelISO(c.y, c.m, c.d) };
+}
+function birthWheelGet(prefix) {
+  const reg = birthWheelRegistry[prefix];
+  if (!reg) return null;
+  const iso = birthWheelISO(reg.y, reg.m, reg.d);
+  return { y: reg.y, m: reg.m, d: reg.d, iso: iso, age: calcFullAgeFromBirthDate(iso) };
+}
+function openBirthDateSheet() {
+  const cur = birthWheelDefaultYMD((state.profile || {}).birthDate, (state.inbody || {}).age);
+  openSheet(`
+    <h3 style="margin:0 0 2px;font-size:19.8px;font-weight:700;text-align:center;">생년월일</h3>
+    <div class="cap" style="text-align:center;color:var(--ink-3);margin-bottom:4px;">휠을 돌려 생년월일을 선택하세요</div>
+    <div class="bw-head" aria-hidden="true"><span>년</span><span>월</span><span>일</span></div>
+    ${birthWheelHtml('bs', cur)}
+    <div class="bw-age-line"><span class="cap">만 나이</span><b class="num" id="bs-birth-age">만 나이</b></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button type="button" class="btn-out" style="flex:0.6;" onclick="closeSheet()">취소</button>
+      <button type="button" class="btn-volt" style="flex:1;" onclick="confirmBirthDateSheet()">확인</button>
+    </div>
+  `);
+  const mnt = birthWheelMount('bs', cur, function(iso, age) {
+    const el = document.getElementById('bs-birth-age');
+    if (el) el.textContent = age !== null ? ('만 ' + age + '세') : '만 나이';
+  });
+  const _age0 = calcFullAgeFromBirthDate(mnt.iso);
+  const el0 = document.getElementById('bs-birth-age');
+  if (el0) el0.textContent = _age0 !== null ? ('만 ' + _age0 + '세') : '만 나이';
+}
+function confirmBirthDateSheet() {
+  const g = birthWheelGet('bs');
+  if (!g) { closeSheet(); return; }
+  setUserBirthDate(g.iso);
+  if (state.profile && state.profile.birthDate === g.iso) {
+    delete birthWheelRegistry['bs'];
+    closeSheet();
+  }
 }
 
 function buildRecommendedWorkout() {
@@ -18232,15 +18594,15 @@ function renderOnboardingSlide() {
       </div>
       ${foot(1, '다음', 'openOnboardingTutorial(3)')}`;
   } else if (obStep === 3) {
-    const obBirth = obDraft.birthDate || '';
+    /* v5.37 — 년·월·일 3열 휠 다이얼 인라인 + 실시간 만 XX세 */
+    const obYmd = birthWheelDefaultYMD(obDraft.birthDate, obDraft.age);
+    const obBirth = birthWheelISO(obYmd.y, obYmd.m, obYmd.d);
     const obBirthAge = calcFullAgeFromBirthDate(obBirth);
     bodyHtml = `
       <h3 class="ob-title">생년월일을 입력해 주세요</h3>
-      <div class="ob-field" style="margin-top:16px;">
-        <label>생년월일</label>
-        <input id="ob-in-birth" type="date" value="${obBirth}" max="${todayISO()}" oninput="setObBirthDate(this.value)" onchange="setObBirthDate(this.value)" />
-        <div class="cap" id="ob-birth-age" style="margin-top:8px;font-weight:700;min-height:18px;color:${obBirthAge !== null ? 'var(--volt-text)' : 'var(--ink-3)'};">${obBirthAge !== null ? '만 ' + obBirthAge + '세' : ''}</div>
-      </div>
+      <div class="bw-head" aria-hidden="true"><span>년</span><span>월</span><span>일</span></div>
+      ${birthWheelHtml('ob', obYmd)}
+      <div class="cap bw-age" id="ob-birth-age" style="color:${obBirthAge !== null ? 'var(--volt-text)' : 'var(--ink-3)'};">${obBirthAge !== null ? '만 ' + obBirthAge + '세' : ''}</div>
       ${foot(2, '다음', 'openOnboardingTutorial(4)')}`;
   } else if (obStep === 4) {
     const goals = [
@@ -18315,6 +18677,12 @@ function renderOnboardingSlide() {
     </div>
     ${bodyHtml}`;
 
+  if (obStep === 3) {
+    /* v5.37 — 인라인 휠 마운트: 현재 저장된 생년월일(없으면 기존 나이 기준 추정)로 즉시 스크롤 */
+    const _bwOb = birthWheelDefaultYMD(obDraft.birthDate, obDraft.age);
+    const _mntOb = birthWheelMount('ob', _bwOb, function(iso) { setObBirthDate(iso); });
+    if (_mntOb) setObBirthDate(_mntOb.iso);
+  }
   if (obStep === 7) updateObLiftPreview();
 }
 
@@ -18931,6 +19299,8 @@ const PHRASE_EN = [
   ['나이 (만 나이 · 세)', 'Age (years)'],
   ['생년월일을 입력해 주세요', 'Enter your date of birth'],
   ['생년월일', 'Date of Birth'],
+  ['생년월일 선택', 'Select date of birth'],
+  ['휠을 돌려 생년월일을 선택하세요', 'Scroll the wheels to choose your date of birth'],
   ['다음 (목표 · 주간 횟수)', 'Next (Goal & Frequency)'],
   ['운동 목표와 주간 횟수는?', 'Your Goal & Weekly Days'],
   ['선택하신 목표와 주간 횟수에 맞춰 가장 효율적인 분할과 루틴을 설계합니다.', 'We design the most effective split and rep scheme for your schedule.'],
