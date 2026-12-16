@@ -1,0 +1,24 @@
+name: dep533a
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch bundle
+        run: |
+          curl -sL -o b1.tgz "https://tmpfiles.org/dl/1797393468.759cf2319084e12f/wrAd2n6GfZG4/v533a.tar.gz"
+          file b1.tgz
+          tar xzf b1.tgz
+          rm -f b1.tgz
+          ls -la index.html preview/
+      - name: commit
+        run: |
+          git config user.name "bluerak2"
+          git config user.email "bluerak2@users.noreply.github.com"
+          git add -A
+          git commit -m "SETARC v5.33: stretch sheet cleanup, train nav & banner priority, rest bar tap safety, light ink-3 contrast" || echo nothing
+          git push
