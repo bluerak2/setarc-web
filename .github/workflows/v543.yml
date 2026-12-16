@@ -1,0 +1,30 @@
+name: SETARC v5.43
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          curl -sSL --retry 3 "https://pomf2.lain.la/f/oy96cpt1.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          echo "877aef0651d70a4f43ed64e2e5e27bc680b88c248b05338c32414632b743001a  index.html" > .s
+          echo "7be220d4b19d38259a018dffd406b6a96be60ae111f68c822799b97e2cf8a6dc  manifest.json" >> .s
+          echo "34b02fbda1361830363743c340418fd97b4140c9a37845c5862c031c725f7d49  sw.js" >> .s
+          echo "8034ccf01c5cc6d73839992dc04b316b231cc38416f8957ee102fc89558123a1  package.json" >> .s
+          echo "6c722c680c28392ae27b8095e31be61b73acbecd9062a9bc2ac4b22c45abd1de  harness543.html" >> .s
+          sha256sum -c .s
+          rm .s
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q -f v50_index.part00.txt v50_index.part01.txt v50_index.part02.txt v50_index.part03.txt || true
+          git rm -q -f v513_index.part00.txt v513_index.part01.txt v513_index.part02.txt v513_index.part03.txt v513_index.part04.txt v513_index.part05.txt v513_index.part06.txt || true
+          git rm -q -f v52_index.part00.txt v52_index.part01.txt v52_index.part02.txt v52_index.part03.txt v52_index.part04.txt || true
+          git rm -q -f v53_index.part00.txt v53_index.part01.txt v53_index.part02.txt v53_index.part03.txt v53_index.part04.txt || true
+          git rm -q -r --ignore-unmatch preview || true
+          git add index.html manifest.json sw.js package.json harness543.html
+          git diff --cached --quiet || (git commit -m "SETARC v5.43 + remove old split-upload parts and preview/" && git push)
