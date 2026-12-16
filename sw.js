@@ -1,5 +1,5 @@
-// build 2026-12-16 · SETARC v5.40 (누적 경력 자동 승급·디트레이닝·근육 기억 · 주 운동일수 순위 요약 · 운동 탭 2분할 버튼)
-const CACHE_NAME = 'setarc-v5.40';
+// build 2026-12-16 · SETARC v5.41 (자동 모드 목표 체중 연동 감량 유지 절충안)
+const CACHE_NAME = 'setarc-v5.41';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
 
 self.addEventListener('install', e => {

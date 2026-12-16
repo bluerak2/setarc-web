@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.40</title>
+  <title>SETARC v5.41</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -5051,7 +5051,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.40 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.41 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5133,7 +5133,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.40';
+const APP_VERSION = '5.41';
 const APP_BUILD_DATE = '2026.12.16';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -5489,6 +5489,8 @@ function analyzeInbodyStrategy() {
 
   const leanCut = gender === 'F' ? 22 : 18;
   const midCut = gender === 'F' ? 28 : 22;
+  /* v5.41 (#18094) — 건강 최소 체지방 하한: 이 아래로는 감량을 유지하지 않고 린매스로 전환 */
+  const safeCutFloor = gender === 'F' ? 18 : 12;
   const highCut = gender === 'F' ? 32 : 25;
   const veryHighCut = gender === 'F' ? 35 : 28;
   const bfpHigh = bfp >= highCut;
@@ -5507,6 +5509,11 @@ function analyzeInbodyStrategy() {
     tier = bfpVeryHigh ? 'maintain' : 'lean';
     tierLabel = bfpVeryHigh ? '근력 · 증량 (심폐 관리 병행)' : '근력 · 증량';
     postMin = bfpVeryHigh ? 15 : 10; legMin = 10; soloMin = bfpVeryHigh ? 25 : 20; jogMin = 10; walkIncline = bfpVeryHigh ? 4.0 : 3.0;
+  } else if (goalPref === 'auto' && bfp < midCut && bfp >= safeCutFloor && targetW !== null && (w - targetW) >= 1.5) {
+    /* v5.41 (#18094) — 절충안: 자동 모드에서 목표 체중까지 1.5kg 이상 남았고
+       체지방률이 건강 하한(남 12% / 여 18%) 이상이면, 기준(남 22% / 여 28%) 아래여도
+       '감량 · 근보존'을 유지한다(Case A 체중만 입력의 (w - targetW) >= 1.5 로직과 동일 기준). */
+    tier = 'cut'; tierLabel = '감량 · 근보존'; postMin = 20; legMin = 15; soloMin = 30; jogMin = 15; walkIncline = 5.5;
   } else if (bfp < leanCut) {
     tier = 'lean'; tierLabel = '린매스 · 회복'; postMin = 10; legMin = 10; soloMin = 20; jogMin = 10; walkIncline = 3.0;
   } else if (bfp < midCut) {
