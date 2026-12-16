@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.35</title>
+  <title>SETARC v5.36</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4795,8 +4795,11 @@
         <span class="badge b-muted" id="set-age-40-badge">만 나이</span>
       </div>
       <div class="ib-field" style="padding:9px 12px;">
-        <label>만 나이 (세)</label>
-        <input type="number" id="set-age-40" min="14" max="100" placeholder="예: 42" style="font-size:16.5px;" onchange="setUserAge(this.value)" />
+        <label>생년월일</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="date" id="set-birth-date" style="font-size:16.5px;flex:1;min-width:0;" oninput="setUserBirthDate(this.value)" onchange="setUserBirthDate(this.value)" />
+          <span class="badge b-volt num" id="set-birth-age" style="flex-shrink:0;">만 나이</span>
+        </div>
       </div>
       <div class="cap" id="set-age-40-state" style="display:none;" aria-hidden="true"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
@@ -4987,7 +4990,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.35 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.36 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5069,7 +5072,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.35';
+const APP_VERSION = '5.36';
 const APP_BUILD_DATE = '2026.12.16';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -9131,6 +9134,7 @@ let state = {
   routines: [],
   dailyLogs: {},
   inbody: JSON.parse(JSON.stringify(DEFAULT_INBODY)),
+  profile: { birthDate: '', age: null },
   lastOptimizedWeek: null,
   prefs: { defaultRest: 90, autoRest: true, trainingGoal: 'auto', roundShoulderCare: true, alertMode: 'both', duckAudio: true, preWarn10: true, targetRir: 2, autoNextReps: true, theme: 'dark', accent: 'cobalt', accentMigratedV09: true, ecgZone2Safe: true, focusArea: 'balanced', machineStep: 2.5, weekStart: 'mon' }
 };
@@ -9322,6 +9326,8 @@ function loadState() {
       state.routines = (Array.isArray(p.routines) && p.routines.length) ? p.routines : JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
       state.dailyLogs = p.dailyLogs || {};
       state.inbody = Object.assign(JSON.parse(JSON.stringify(CLEAN_DEFAULT_INBODY)), p.inbody || {});
+      state.profile = Object.assign({ birthDate: '', age: null }, (p.profile && typeof p.profile === 'object') ? p.profile : {});
+      try { syncProfileAgeFromBirthDate(); } catch (e) {}   /* v5.36 — 실행 때 생년월일로 만 나이 자동 갱신 */
       if (state.inbody.activity === 1.5 || state.inbody.activity === 1.75) {
         state.inbody.activity = state.inbody.activity === 1.75 ? 1.8 : 1.6;
       }
@@ -9424,6 +9430,7 @@ function loadState() {
     routines: JSON.parse(JSON.stringify(DEFAULT_ROUTINES)),
     dailyLogs: {},
     inbody: JSON.parse(JSON.stringify(CLEAN_DEFAULT_INBODY)),
+    profile: { birthDate: '', age: null },
     lastOptimizedWeek: null,
     lastBlockRotation: null,
     pro: { active: false, plan: null, trialEndsAt: null, trialUsed: false },
@@ -9716,7 +9723,7 @@ function renderBodyTab() {
   document.querySelectorAll('#ib-goal-seg [data-goal]').forEach(b => b.classList.toggle('active', b.dataset.goal === gPref));
   const rpEl = document.getElementById('ib-rest-preview');
   if (rpEl) rpEl.innerHTML = state.prefs.autoRest === false
-    ? `현재 <b>고정 휴식(${formatRestKor(state.prefs.defaultRest || 90)})</b> 사용 중 · 설정 탭에서 맞춤 자동 휴식을 켤 수 있습니다.`
+    ? `현재 <b>고정 휴식(${formatRestKor(state.prefs.defaultRest || 90)})</b> 사용 중`
     : getSmartRestSummaryLine();
   const rsOn = state.prefs.roundShoulderCare !== false;
   document.querySelectorAll('#ib-posture-seg .seg-b').forEach(b => b.classList.toggle('active', (b.dataset.posture === '1') === rsOn));
@@ -9865,6 +9872,7 @@ function saveInbodyProfile() {
   const actRaw = document.getElementById('ib-act').value;
 
   state.inbody.age = Number(document.getElementById('ib-age')?.value) || state.inbody.age || 28;
+  if (state.profile && state.profile.birthDate) { try { syncProfileAgeFromBirthDate(); } catch (e) {} }
   state.inbody.gender = document.getElementById('ib-gender')?.value || state.inbody.gender || 'M';
   state.inbody.height = h;
   state.inbody.weight = w;
@@ -12758,11 +12766,9 @@ function openStretchSheet(rtOverride) {
   }).join('');
   openSheet('<div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;">'
     + '<div style="flex:1;min-width:0;"><div class="cap" style="color:var(--volt-text);">운동 전 스트레칭</div>'
-    + '<h3 style="margin:3px 0 4px;font-size:19.8px;font-weight:700;">본 운동 전 3~5분</h3>'
-    + '<div class="cap" style="color:var(--ink-3);line-height:1.45;">오늘 주동근에 맞는 스트레칭만 골랐습니다. 통증이 있으면 범위를 줄이세요.</div></div>'
+    + '<h3 style="margin:3px 0 0;font-size:19.8px;font-weight:700;">본 운동 전 3~5분</h3></div>'
     + '<button type="button" class="icon-sq" style="width:30px;height:30px;flex-shrink:0;" onclick="closeSheet()" aria-label="닫기">✕</button></div>'
     + '<div class="card" style="padding:2px 14px;">' + rows + '</div>'
-    + '<div class="cap" style="margin:10px 0 12px;color:var(--ink-3);line-height:1.45;">스트레칭을 다 했다면 위 카드의 체크박스로 한 번에 표시하세요. 오른쪽 ×로 오늘 안내를 닫을 수 있고, 설정 → 고급 트레이닝 설정에서 끌 수 있습니다.</div>'
     + '<button class="btn-volt" onclick="closeSheet()">확인</button>');
 }
 
@@ -13238,11 +13244,68 @@ function recBuildRecoveryClock40(ctx, todayIso, is40) {
   };
 }
 
-/* SETARC v2.8 — 만 나이 저장 & 40+ 회복 시계 상태 표시 */
+/* SETARC v2.8 — 만 나이 저장 & 40+ 회복 시계 상태 표시
+   v5.36 — 생년월일(state.profile.birthDate)을 저장하면 오늘 날짜 기준 만 나이를 자동 계산해
+   state.profile.age 와 state.inbody.age(기존 40+ 회복 시계·추천 로직이 읽는 값)에 함께 반영한다.
+   기존 사용자처럼 birthDate 없이 age만 있어도 그대로 동작한다. */
+function parseBirthDateYMD(birthDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(birthDate == null ? '' : birthDate).trim());
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return { y: y, m: mo, d: d };
+}
+function isValidBirthDateISO(birthDate, baseISO) {
+  const p = parseBirthDateYMD(birthDate);
+  if (!p) return false;
+  const base = parseDate(baseISO || todayISO());
+  if (!base || isNaN(base.getTime())) return false;
+  return new Date(p.y, p.m - 1, p.d).getTime() <= base.getTime();
+}
+function calcFullAgeFromBirthDate(birthDate, baseISO) {
+  const p = parseBirthDateYMD(birthDate);
+  if (!p) return null;
+  const base = parseDate(baseISO || todayISO());
+  if (!base || isNaN(base.getTime())) return null;
+  const by = base.getFullYear(), bm = base.getMonth() + 1, bdd = base.getDate();
+  let age = by - p.y;
+  if (bm < p.m || (bm === p.m && bdd < p.d)) age -= 1;
+  if (age < 0 || age > 130) return null;
+  return age;
+}
+function syncProfileAgeFromBirthDate(baseISO) {
+  if (!state || typeof state !== 'object') return null;
+  if (!state.profile || typeof state.profile !== 'object') state.profile = { birthDate: '', age: null };
+  const prof = state.profile;
+  prof.birthDate = typeof prof.birthDate === 'string' ? prof.birthDate.trim() : '';
+  state.inbody = state.inbody || {};
+  if (prof.birthDate) {
+    const calc = calcFullAgeFromBirthDate(prof.birthDate, baseISO);
+    if (calc !== null && isValidBirthDateISO(prof.birthDate, baseISO)) {
+      prof.age = calc;
+      state.inbody.age = calc;
+      return calc;
+    }
+  }
+  const legacy = Number(state.inbody.age) || 0;
+  if (legacy > 0) prof.age = legacy;
+  else if (!(Number(prof.age) > 0)) prof.age = null;
+  return Number(prof.age) > 0 ? Number(prof.age) : null;
+}
 function syncAge40UI() {
+  try { syncProfileAgeFromBirthDate(); } catch (e) {}
   const a = Number((state.inbody || {}).age) || 0;
-  const inp = document.getElementById('set-age-40');
-  if (inp && document.activeElement !== inp) inp.value = a ? a : '';
+  const prof = (state.profile && typeof state.profile === 'object') ? state.profile : {};
+  const bd = String(prof.birthDate || '');
+  const binp = document.getElementById('set-birth-date');
+  if (binp) {
+    if (document.activeElement !== binp) binp.value = bd;
+    if (binp.setAttribute) binp.setAttribute('max', todayISO());
+  }
+  const bage = document.getElementById('set-birth-age');
+  if (bage) bage.textContent = a > 0 ? ('만 ' + a + '세') : '만 나이';
   const st = document.getElementById('set-age-40-state');
   if (st) st.textContent = a >= 40
     ? '40+ 4중 회복 시계 적용 중 (72~96h) · 근육 회복·디로딩·완전 휴식·혈관 팁이 추천에 반영됩니다.'
@@ -13251,11 +13314,37 @@ function syncAge40UI() {
   const b = document.getElementById('set-age-40-badge');
   if (b) { b.textContent = a >= 40 ? '40+ 적용 중' : (a > 0 ? `${a}세` : '만 나이'); b.className = 'badge ' + (a >= 40 ? 'b-warn' : 'b-muted'); }
 }
+function setUserBirthDate(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!state.profile || typeof state.profile !== 'object') state.profile = { birthDate: '', age: null };
+  state.inbody = state.inbody || {};
+  if (!s) {
+    state.profile.birthDate = '';
+    saveState();
+    syncAge40UI();
+    return;
+  }
+  const age = calcFullAgeFromBirthDate(s);
+  if (!isValidBirthDateISO(s) || age === null || age < 14 || age > 100) {
+    showToast('생년월일을 정확히 입력해 주세요 (만 나이 14~100세)');
+    syncAge40UI();
+    return;
+  }
+  state.profile.birthDate = s;
+  state.profile.age = age;
+  state.inbody.age = age;
+  saveState();
+  try { recPlan = buildRecommendedWorkout(); } catch (e) {}
+  if (document.getElementById('fc-rec-body')) renderRecommendedPanel();
+  syncAge40UI();
+  showToast(age >= 40 ? `만 ${age}세 저장 · 40+ 4중 회복 시계 적용` : `만 ${age}세 저장 · 생년월일 연동`);
+}
 function setUserAge(v) {
   const n = Number(v);
   if (!n || n < 14 || n > 100) { showToast('만 나이를 14~100 사이로 입력해 주세요'); syncAge40UI(); return; }
   state.inbody = state.inbody || {};
   state.inbody.age = n;
+  if (state.profile && state.profile.birthDate) state.profile.birthDate = '';
   saveState();
   try { recPlan = buildRecommendedWorkout(); } catch (e) {}
   if (document.getElementById('fc-rec-body')) renderRecommendedPanel();
@@ -13512,7 +13601,6 @@ function renderRecommendedPanel() {
   if (!recPlan || !recPlan.items.length) {
     el.innerHTML = `<div class="card" style="text-align:center;padding:18px 14px;">
       <div class="cap">추천에 필요한 기록을 아직 읽지 못했습니다.</div>
-      <div class="cap" style="margin-top:6px;color:var(--ink-3);">전체 종목 탭에서 직접 골라 시작할 수 있습니다.</div>
     </div>`;
     return;
   }
@@ -16867,6 +16955,7 @@ function syncSetupUI() {
   const fb = document.getElementById('fr-alert-lbl'); if (fb) fb.textContent = alertModeLabel(state.prefs.alertMode);
   updateNotifPermUI();
   syncWeeklyDaysUI();
+  try { syncAge40UI(); } catch (e) {}
 }
 
 async function saveExportedTextFile(filename, mimeType, textContent, successLabel) {
@@ -16943,6 +17032,8 @@ function importBackup(e) {
           { workouts: cleanWorkouts, routines: cleanRoutines, prefs: mergedPrefs }
         );
         state.inbody = Object.assign(JSON.parse(JSON.stringify(CLEAN_DEFAULT_INBODY)), state.inbody || {});
+        state.profile = Object.assign({ birthDate: '', age: null }, (state.profile && typeof state.profile === 'object') ? state.profile : {});
+        try { syncProfileAgeFromBirthDate(); } catch (e) {}
         if (Array.isArray(state.inbody.history) && state.inbody.history.length) { syncLatestInbodyFromHistory(); }
         /* v4.7 — 구버전 백업 복원 직후에도 종목명·무게 단위 마이그레이션을 적용 */
         try { migrateV32Tricep(state.routines, state.prefs); } catch (e) {}
@@ -16974,6 +17065,7 @@ function resetFreshUserData() {
   state.routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
   state.dailyLogs = {};
   state.inbody = JSON.parse(JSON.stringify(CLEAN_DEFAULT_INBODY));
+  state.profile = { birthDate: '', age: null };
   state.lastOptimizedWeek = null;
   state.lastBlockRotation = null;
   state.prefs.onboardingDone = false;
@@ -17024,6 +17116,7 @@ function loadSampleData(gender = 'M') {
   state.workouts = JSON.parse(JSON.stringify(sample.workouts));
   state.routines = JSON.parse(JSON.stringify(sample.routines));
   state.inbody = JSON.parse(JSON.stringify(sample.inbody));
+  state.profile = { birthDate: '', age: Number(state.inbody.age) || null };
   state.prefs.onboardingDone = true;
   state.prefs.trainingGoal = 'auto';
   syncLatestInbodyFromHistory();
@@ -17080,9 +17173,12 @@ function initObDraft() {
   const gPref = state.prefs?.trainingGoal || 'auto';
   const defaultGoal = gPref === 'fatloss' ? 'fatloss' : (gPref === 'cut' ? 'cut' : (gPref === 'strength' ? 'strength' : (gPref === 'hypertrophy' ? 'hypertrophy' : 'cut')));
   const savedLifts = (ib.lifts && typeof ib.lifts === 'object') ? ib.lifts : {};
+  const profBirth = (state.profile && state.profile.birthDate) ? String(state.profile.birthDate).trim() : '';
+  const profBirthAge = profBirth ? calcFullAgeFromBirthDate(profBirth) : null;
   obDraft = {
     gender: ib.gender || 'M',
-    age: Number(ib.age) || 28,
+    birthDate: profBirth,
+    age: profBirthAge !== null ? profBirthAge : (Number(ib.age) || 28),
     height: Number(ib.height) || 175,
     weight: Number(ib.weight) || 70,
     goal: defaultGoal,
@@ -17982,7 +18078,18 @@ function applyOnboardingPlanAndStart() {
   const plan = generateRecommendedPlan(obDraft);
 
   state.inbody.gender = obDraft.gender;
-  state.inbody.age = Number(obDraft.age) || 28;
+  const obBirthDate = String(obDraft.birthDate || '').trim();
+  const obBirthAge = obBirthDate ? calcFullAgeFromBirthDate(obBirthDate) : null;
+  if (!state.profile || typeof state.profile !== 'object') state.profile = { birthDate: '', age: null };
+  if (obBirthDate && obBirthAge !== null && isValidBirthDateISO(obBirthDate)) {
+    state.profile.birthDate = obBirthDate;
+    state.profile.age = obBirthAge;
+    state.inbody.age = obBirthAge;
+  } else {
+    state.profile.birthDate = '';
+    state.profile.age = Number(obDraft.age) || 28;
+    state.inbody.age = Number(obDraft.age) || 28;
+  }
   state.inbody.height = Number(obDraft.height) || 175;
   state.inbody.weight = Number(obDraft.weight) || 70;
   state.inbody.weeklyDays = Number(obDraft.weeklyDays) || 4;
@@ -18020,6 +18127,17 @@ function setObField(key, val, rerender = false) {
   obDraft[key] = val;
   if (rerender) renderOnboardingSlide();
   else if (obStep === 1) updateObBodyPreview();
+}
+function setObBirthDate(v) {
+  if (!obDraft) initObDraft();
+  obDraft.birthDate = String(v == null ? '' : v).trim();
+  const age = calcFullAgeFromBirthDate(obDraft.birthDate);
+  if (age !== null) obDraft.age = age;
+  const el = document.getElementById('ob-birth-age');
+  if (el) {
+    el.textContent = age !== null ? ('만 ' + age + '세') : '';
+    el.style.color = age !== null ? 'var(--volt-text)' : 'var(--ink-3)';
+  }
 }
 
 function updateObBodyPreview() {
@@ -18114,11 +18232,14 @@ function renderOnboardingSlide() {
       </div>
       ${foot(1, '다음', 'openOnboardingTutorial(3)')}`;
   } else if (obStep === 3) {
+    const obBirth = obDraft.birthDate || '';
+    const obBirthAge = calcFullAgeFromBirthDate(obBirth);
     bodyHtml = `
-      <h3 class="ob-title">나이를 입력해 주세요</h3>
+      <h3 class="ob-title">생년월일을 입력해 주세요</h3>
       <div class="ob-field" style="margin-top:16px;">
-        <label>만 나이 (세)</label>
-        <input id="ob-in-age" type="number" inputmode="numeric" step="1" value="${obDraft.age}" onfocus="selectNumAll(this)" oninput="setObField('age', Number(this.value))" />
+        <label>생년월일</label>
+        <input id="ob-in-birth" type="date" value="${obBirth}" max="${todayISO()}" oninput="setObBirthDate(this.value)" onchange="setObBirthDate(this.value)" />
+        <div class="cap" id="ob-birth-age" style="margin-top:8px;font-weight:700;min-height:18px;color:${obBirthAge !== null ? 'var(--volt-text)' : 'var(--ink-3)'};">${obBirthAge !== null ? '만 ' + obBirthAge + '세' : ''}</div>
       </div>
       ${foot(2, '다음', 'openOnboardingTutorial(4)')}`;
   } else if (obStep === 4) {
@@ -18308,7 +18429,6 @@ function openAllExercisesModal(keepState) {
       <div class="allex-count" id="allex-count"></div>
     </div>
     <div id="allex-list"></div>
-    <div class="cap" style="text-align:center;margin:10px 0 2px;">항목을 누르면 큰 동작 애니메이션이 열립니다</div>
   `);
   renderAllExercisesRows();
   const sheet = document.querySelector('#sheet-bg .sheet');
@@ -18809,6 +18929,8 @@ const PHRASE_EN = [
   ['내 신체 정보를 알려주세요', 'Tell Us About Your Body'],
   ['키·몸무게·나이·성별에 맞춰 시작 중량과 하루 권장 수분·단백질을 자동 계산합니다.', 'Used to estimate starter weights and daily water & protein targets.'],
   ['나이 (만 나이 · 세)', 'Age (years)'],
+  ['생년월일을 입력해 주세요', 'Enter your date of birth'],
+  ['생년월일', 'Date of Birth'],
   ['다음 (목표 · 주간 횟수)', 'Next (Goal & Frequency)'],
   ['운동 목표와 주간 횟수는?', 'Your Goal & Weekly Days'],
   ['선택하신 목표와 주간 횟수에 맞춰 가장 효율적인 분할과 루틴을 설계합니다.', 'We design the most effective split and rep scheme for your schedule.'],
