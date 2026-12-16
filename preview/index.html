@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.37</title>
+  <title>SETARC v5.38</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4834,18 +4834,18 @@
       <span class="badge b-muted num" id="setup-ver-pill">v5.1</span>
     </div>
 
-    <!-- 0. 프로필 (만 나이 → 40+ 4중 회복 시계) -->
+    <!-- 0. 프로필 (나이 → 40+ 4중 회복 시계) -->
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <div class="h2">프로필</div>
-        <span class="badge b-muted" id="set-age-40-badge">만 나이</span>
+        <span class="badge b-muted" id="set-age-40-badge" style="display:none;"></span>
       </div>
       <div class="ib-field" style="padding:9px 12px;">
         <label>생년월일</label>
         <button type="button" class="birth-row" id="set-birth-btn" onclick="openBirthDateSheet()" aria-label="생년월일 선택">
           <span class="birth-row-val num empty" id="set-birth-date">생년월일 선택</span>
           <span class="birth-row-sep">·</span>
-          <span class="badge b-volt num" id="set-birth-age" style="flex-shrink:0;">만 나이</span>
+          <span class="badge b-volt num" id="set-birth-age" style="flex-shrink:0;">나이</span>
           <span class="birth-row-chev" aria-hidden="true">›</span>
         </button>
       </div>
@@ -4858,7 +4858,7 @@
         <div class="cap" style="flex:1;color:var(--ink-2);line-height:1.5;">최고 기록으로 초기 무게를 맞춥니다.</div>
         <button type="button" class="badge b-muted b-txt" style="padding:6px 10px;font-size:12.1px;" onclick="openLiftRecordSheet()">5대 운동 기록 ›</button>
       </div>
-      <div class="cap" style="display:none;" aria-hidden="true">만 40세 이상이면 ① 근육 72~96시간 회복 ② 4~6주마다 힘줄·관절 디로딩 ③ 주 1일 완전 휴식 ④ 혈관·대사·수면 팁이 추천 루틴에 자동 반영됩니다.</div>
+      <div class="cap" style="display:none;" aria-hidden="true">40세 이상이면 ① 근육 72~96시간 회복 ② 4~6주마다 힘줄·관절 디로딩 ③ 주 1일 완전 휴식 ④ 혈관·대사·수면 팁이 추천 루틴에 자동 반영됩니다.</div>
     </div>
 
     <!-- 1. 휴식 타이머 · 알림 -->
@@ -5038,7 +5038,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.37 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.38 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5120,7 +5120,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.37';
+const APP_VERSION = '5.38';
 const APP_BUILD_DATE = '2026.12.16';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -6118,7 +6118,7 @@ const MUSCLE_GUIDE = {
      장두 성장에 유리 → 삼두는 복합 간접 합산만으로는 부족할 수 있다.
    계산 규칙 (투명·결정적)
    - 운동 경력 beginner  : mev·mav·mrv × 0.72 (mev 하한 3, 주 5~10세트로도 충분)
-   - 만 나이 40세 이상   : mav 상한·mrv × 0.85 (힘줄·관절·회복 시계)
+   - 나이 40세 이상   : mav 상한·mrv × 0.85 (힘줄·관절·회복 시계)
    - 운동 목적 effective : fatloss ×0.80 / cut 0.85 / strength 0.85 / hypertrophy 1.0
    - 우선 보강 부위      : mav 상한·mrv +2세트
    ================= SETARC v3.2 VOLUME GUIDE START ================= */
@@ -6203,7 +6203,7 @@ function getVolumeBasisLabel() {
   const prof = getVolumeProfile();
   const parts = [V32_GOAL_LABEL[prof.goal] || '근비대'];
   if (prof.experience === 'beginner') parts.push('입문');
-  if (prof.age40) parts.push('만 40세+');
+  if (prof.age40) parts.push('40세+');
   if ((prof.focusMuscles || []).length) parts.push(`${prof.focusShort || '우선 부위'} 보강`);
   return `프로필 · ${parts.join(' · ')} 맞춤 기준`;
 }
@@ -9375,7 +9375,7 @@ function loadState() {
       state.dailyLogs = p.dailyLogs || {};
       state.inbody = Object.assign(JSON.parse(JSON.stringify(CLEAN_DEFAULT_INBODY)), p.inbody || {});
       state.profile = Object.assign({ birthDate: '', age: null }, (p.profile && typeof p.profile === 'object') ? p.profile : {});
-      try { syncProfileAgeFromBirthDate(); } catch (e) {}   /* v5.36 — 실행 때 생년월일로 만 나이 자동 갱신 */
+      try { syncProfileAgeFromBirthDate(); } catch (e) {}   /* v5.36 — 실행 때 생년월일로 나이 자동 갱신 */
       if (state.inbody.activity === 1.5 || state.inbody.activity === 1.75) {
         state.inbody.activity = state.inbody.activity === 1.75 ? 1.8 : 1.6;
       }
@@ -13292,8 +13292,8 @@ function recBuildRecoveryClock40(ctx, todayIso, is40) {
   };
 }
 
-/* SETARC v2.8 — 만 나이 저장 & 40+ 회복 시계 상태 표시
-   v5.36 — 생년월일(state.profile.birthDate)을 저장하면 오늘 날짜 기준 만 나이를 자동 계산해
+/* SETARC v2.8 — 나이 저장 & 40+ 회복 시계 상태 표시
+   v5.36 — 생년월일(state.profile.birthDate)을 저장하면 오늘 날짜 기준 나이를 자동 계산해
    state.profile.age 와 state.inbody.age(기존 40+ 회복 시계·추천 로직이 읽는 값)에 함께 반영한다.
    기존 사용자처럼 birthDate 없이 age만 있어도 그대로 동작한다. */
 function parseBirthDateYMD(birthDate) {
@@ -13358,14 +13358,20 @@ function syncAge40UI() {
     }
   }
   const bage = document.getElementById('set-birth-age');
-  if (bage) bage.textContent = a > 0 ? ('만 ' + a + '세') : '만 나이';
+  if (bage) bage.textContent = a > 0 ? (a + '세') : '나이';
   const st = document.getElementById('set-age-40-state');
   if (st) st.textContent = a >= 40
     ? '40+ 4중 회복 시계 적용 중 (72~96h) · 근육 회복·디로딩·완전 휴식·혈관 팁이 추천에 반영됩니다.'
     : (a > 0 ? '기본 회복 로직 (40세 미만) · 48시간 기준으로 추천합니다.' : '나이를 입력하면 회복 시계가 자동으로 맞춰집니다.');
   syncWeeklyDaysUI();
   const b = document.getElementById('set-age-40-badge');
-  if (b) { b.textContent = a >= 40 ? '40+ 적용 중' : (a > 0 ? `${a}세` : '만 나이'); b.className = 'badge ' + (a >= 40 ? 'b-warn' : 'b-muted'); }
+  /* v5.38 (#17517) — 생년월일 줄의 나이와 중복되므로 제목 우측 숫자 배지는 없앤다.
+     40세 이상일 때만 '40+ 적용 중' 상태 문구를 남기고, 그 아래는 배지를 숨긴다. */
+  if (b) {
+    b.textContent = a >= 40 ? '40+ 적용 중' : '';
+    b.className = 'badge ' + (a >= 40 ? 'b-warn' : 'b-muted');
+    b.style.display = a >= 40 ? '' : 'none';
+  }
 }
 function setUserBirthDate(v) {
   const s = String(v == null ? '' : v).trim();
@@ -13379,7 +13385,7 @@ function setUserBirthDate(v) {
   }
   const age = calcFullAgeFromBirthDate(s);
   if (!isValidBirthDateISO(s) || age === null || age < 14 || age > 100) {
-    showToast('생년월일을 정확히 입력해 주세요 (만 나이 14~100세)');
+    showToast('생년월일을 정확히 입력해 주세요 (나이 14~100세)');
     syncAge40UI();
     return;
   }
@@ -13390,11 +13396,11 @@ function setUserBirthDate(v) {
   try { recPlan = buildRecommendedWorkout(); } catch (e) {}
   if (document.getElementById('fc-rec-body')) renderRecommendedPanel();
   syncAge40UI();
-  showToast(age >= 40 ? `만 ${age}세 저장 · 40+ 4중 회복 시계 적용` : `만 ${age}세 저장 · 생년월일 연동`);
+  showToast(age >= 40 ? `${age}세 저장 · 40+ 4중 회복 시계 적용` : `${age}세 저장 · 생년월일 연동`);
 }
 function setUserAge(v) {
   const n = Number(v);
-  if (!n || n < 14 || n > 100) { showToast('만 나이를 14~100 사이로 입력해 주세요'); syncAge40UI(); return; }
+  if (!n || n < 14 || n > 100) { showToast('나이를 14~100 사이로 입력해 주세요'); syncAge40UI(); return; }
   state.inbody = state.inbody || {};
   state.inbody.age = n;
   if (state.profile && state.profile.birthDate) state.profile.birthDate = '';
@@ -13402,7 +13408,7 @@ function setUserAge(v) {
   try { recPlan = buildRecommendedWorkout(); } catch (e) {}
   if (document.getElementById('fc-rec-body')) renderRecommendedPanel();
   syncAge40UI();
-  showToast(n >= 40 ? `만 ${n}세 저장 · 40+ 4중 회복 시계 적용` : `만 ${n}세 저장 · 기본 회복 로직`);
+  showToast(n >= 40 ? `${n}세 저장 · 40+ 4중 회복 시계 적용` : `${n}세 저장 · 기본 회복 로직`);
 }
 
 /* =========================================================================
@@ -13442,7 +13448,7 @@ function birthWheelClampYMD(y, m, d, baseISO) {
   mm = Math.max(1, Math.min(12, mm));
   let dd = Math.round(Number(d)); if (!isFinite(dd)) dd = 1;
   dd = Math.max(1, Math.min(birthWheelDaysInMonth(yy, mm), dd));
-  if (yy === r.max) {           /* 만 14세 경계: 오늘(월·일) 이후는 선택 불가 */
+  if (yy === r.max) {           /* 14세 경계: 오늘(월·일) 이후는 선택 불가 */
     if (mm > t.m) mm = t.m;
     if (mm === t.m && dd > t.d) dd = t.d;
   }
@@ -13690,7 +13696,7 @@ function openBirthDateSheet() {
     <div class="cap" style="text-align:center;color:var(--ink-3);margin-bottom:4px;">휠을 돌려 생년월일을 선택하세요</div>
     <div class="bw-head" aria-hidden="true"><span>년</span><span>월</span><span>일</span></div>
     ${birthWheelHtml('bs', cur)}
-    <div class="bw-age-line"><span class="cap">만 나이</span><b class="num" id="bs-birth-age">만 나이</b></div>
+    <div class="bw-age-line"><span class="cap">나이</span><b class="num" id="bs-birth-age">나이</b></div>
     <div style="display:flex;gap:8px;margin-top:12px;">
       <button type="button" class="btn-out" style="flex:0.6;" onclick="closeSheet()">취소</button>
       <button type="button" class="btn-volt" style="flex:1;" onclick="confirmBirthDateSheet()">확인</button>
@@ -13698,11 +13704,11 @@ function openBirthDateSheet() {
   `);
   const mnt = birthWheelMount('bs', cur, function(iso, age) {
     const el = document.getElementById('bs-birth-age');
-    if (el) el.textContent = age !== null ? ('만 ' + age + '세') : '만 나이';
+    if (el) el.textContent = age !== null ? (age + '세') : '나이';
   });
   const _age0 = calcFullAgeFromBirthDate(mnt.iso);
   const el0 = document.getElementById('bs-birth-age');
-  if (el0) el0.textContent = _age0 !== null ? ('만 ' + _age0 + '세') : '만 나이';
+  if (el0) el0.textContent = _age0 !== null ? (_age0 + '세') : '나이';
 }
 function confirmBirthDateSheet() {
   const g = birthWheelGet('bs');
@@ -14022,7 +14028,7 @@ function renderRecommendedPanel() {
     ${(p.clock40 && p.is40 ? `<div class="card" style="padding:12px 13px;margin:0 0 10px;border-color:rgba(255,138,92,0.42);background:linear-gradient(160deg,rgba(255,138,92,0.14),rgba(255,138,92,0.02));">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;">
         <span style="font-size:14.3px;font-weight:800;color:var(--ink);">40+ 4중 회복 시계</span>
-        <span class="badge b-warn" style="font-size:11px;padding:3px 7px;">만 ${p.age}세 적용 중 · 72~96h</span>
+        <span class="badge b-warn" style="font-size:11px;padding:3px 7px;">${p.age}세 적용 중 · 72~96h</span>
       </div>
       ${p.clock40.restDayNeeded ? `<div style="border-radius:10px;border:1px solid var(--red-border);background:var(--red-soft);padding:8px 10px;margin-bottom:7px;">
         <b style="color:var(--red-text);font-size:13.2px;">오늘은 완전 휴식일 권장</b>
@@ -18290,7 +18296,7 @@ function generateRecommendedPlan(draft) {
     /* [A티어] 3분할 로테이션 × 2 — 기본 PPL 2회전, 40+ / 팔·어깨 간섭 완화 시 몸통·말단·하체 2회전 */
     const dayTags6 = ['월', '화', '수', '목', '금', '토'];
     if (age40) {
-      splitTitle = '몸통 · 말단 · 하체 2회전 (만 40+ 간섭 최소화)';
+      splitTitle = '몸통 · 말단 · 하체 2회전 (40+ 간섭 최소화)';
       splitReason = `몸통(가슴·등)과 말단(어깨·팔)을 분리한 3분할을 두 번 반복해, 어깨·팔 피로가 가슴·등 수행을 방해하지 않으면서 전 부위를 주 2회 자극합니다. 세션당 4~5종목으로 관절 부담을 낮춘 40+ 친화 구성입니다.`;
       const torsoA = [
         mkEx('수렴형 머신 체스트 프레스', 40, true, true),
@@ -18497,7 +18503,7 @@ function setObBirthDate(v) {
   if (age !== null) obDraft.age = age;
   const el = document.getElementById('ob-birth-age');
   if (el) {
-    el.textContent = age !== null ? ('만 ' + age + '세') : '';
+    el.textContent = age !== null ? (age + '세') : '';
     el.style.color = age !== null ? 'var(--volt-text)' : 'var(--ink-3)';
   }
 }
@@ -18594,7 +18600,7 @@ function renderOnboardingSlide() {
       </div>
       ${foot(1, '다음', 'openOnboardingTutorial(3)')}`;
   } else if (obStep === 3) {
-    /* v5.37 — 년·월·일 3열 휠 다이얼 인라인 + 실시간 만 XX세 */
+    /* v5.37 — 년·월·일 3열 휠 다이얼 인라인 + 실시간 XX세 */
     const obYmd = birthWheelDefaultYMD(obDraft.birthDate, obDraft.age);
     const obBirth = birthWheelISO(obYmd.y, obYmd.m, obYmd.d);
     const obBirthAge = calcFullAgeFromBirthDate(obBirth);
@@ -18602,7 +18608,7 @@ function renderOnboardingSlide() {
       <h3 class="ob-title">생년월일을 입력해 주세요</h3>
       <div class="bw-head" aria-hidden="true"><span>년</span><span>월</span><span>일</span></div>
       ${birthWheelHtml('ob', obYmd)}
-      <div class="cap bw-age" id="ob-birth-age" style="color:${obBirthAge !== null ? 'var(--volt-text)' : 'var(--ink-3)'};">${obBirthAge !== null ? '만 ' + obBirthAge + '세' : ''}</div>
+      <div class="cap bw-age" id="ob-birth-age" style="color:${obBirthAge !== null ? 'var(--volt-text)' : 'var(--ink-3)'};">${obBirthAge !== null ? obBirthAge + '세' : ''}</div>
       ${foot(2, '다음', 'openOnboardingTutorial(4)')}`;
   } else if (obStep === 4) {
     const goals = [
@@ -19296,7 +19302,7 @@ const PHRASE_EN = [
   ['백업 파일(JSON) 불러오기 →', 'Import Backup (JSON) →'],
   ['내 신체 정보를 알려주세요', 'Tell Us About Your Body'],
   ['키·몸무게·나이·성별에 맞춰 시작 중량과 하루 권장 수분·단백질을 자동 계산합니다.', 'Used to estimate starter weights and daily water & protein targets.'],
-  ['나이 (만 나이 · 세)', 'Age (years)'],
+  ['나이 (세)', 'Age (years)'],
   ['생년월일을 입력해 주세요', 'Enter your date of birth'],
   ['생년월일', 'Date of Birth'],
   ['생년월일 선택', 'Select date of birth'],

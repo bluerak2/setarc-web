@@ -1,5 +1,5 @@
-// build 2026-12-16 · SETARC v5.37 (생년월일 년·월·일 휠 다이얼 피커)
-const CACHE_NAME = 'setarc-v5.37';
+// build 2026-12-16 · SETARC v5.38 (나이 표기 '만' 제거 · 프로필 중복 나이 배지 제거)
+const CACHE_NAME = 'setarc-v5.38';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
 
 self.addEventListener('install', e => {
