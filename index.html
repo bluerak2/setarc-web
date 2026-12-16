@@ -631,13 +631,13 @@
       box-shadow: var(--shadow-float);
     }
     /* v5.40 (#17781 · #17786) — 운동 시작 전 하단 버튼 2분할: 자유 운동(1) : 루틴 시작(2) */
-    .start-split-bar { display: flex; align-items: stretch; gap: 8px; width: 100%; }
+    .start-split-bar { display: grid; grid-template-columns: 1fr 2fr; align-items: stretch; gap: 8px; width: 100%; }
     .start-split-bar .start-split-free {
-      flex: 1 1 0; width: auto; min-width: 0; min-height: 54px; border-radius: 16px;
+      width: 100%; min-width: 0; min-height: 54px; border-radius: 16px;
       font-size: 15.4px; font-weight: 600; box-shadow: var(--shadow-float); white-space: nowrap;
     }
     .start-split-bar .start-split-routine {
-      flex: 2 1 0; width: auto; min-width: 0; min-height: 54px; border-radius: 16px;
+      width: 100%; min-width: 0; min-height: 54px; border-radius: 16px;
       font-size: 17.6px; font-weight: 700; white-space: nowrap; box-shadow: var(--shadow-float);
     }
     .next-set-bar {
