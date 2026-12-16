@@ -127,17 +127,27 @@ function bgOf(el, w) {
     try { F("setReportSub('body')"); } catch (e) { }
     F("uiState.ibHistMetric = " + JSON.stringify(metric) + "; uiState.ibHistSel = null; renderBodyTab();");
 
-    // 14개 테마(라이트·다크 × 7색) 실측
+    // 스크롤바 폭 제거 → iframe 폭 = 콘텐츠 폭
+    try { F("var st = document.createElement('style'); st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{width:0;height:0}'; document.head.appendChild(st);"); } catch (e) { out.errors.push('scrollbar: ' + e); }
+    await sleep(100);
+
+    // 14개 테마(라이트·다크 × 7색) × 360/390px 실측
     const keep = w.document.body.className;
-    for (const light of [false, true]) {
-      for (const accent of THEMES) {
-        try {
-          F("document.body.className = " + JSON.stringify((light ? 'theme-light ' : '') + 'accent-' + accent) + "; uiState.ibHistSel = null; renderInbodyHistory();");
-        } catch (e) { out.errors.push('render ' + accent + ' ' + light + ': ' + e); }
-        await sleep(30);
-        out.results.push(measure((light ? 'light-' : 'dark-') + accent));
+    for (const vw of [360, 390]) {
+      f.style.width = vw + 'px';
+      await sleep(120);
+      for (const light of [false, true]) {
+        for (const accent of THEMES) {
+          try {
+            F("document.body.className = " + JSON.stringify((light ? 'theme-light ' : '') + 'accent-' + accent) + "; uiState.ibHistSel = null; renderInbodyHistory();");
+          } catch (e) { out.errors.push('render ' + accent + ' ' + light + ': ' + e); }
+          await sleep(30);
+          out.results.push(measure(vw + '-' + (light ? 'light-' : 'dark-') + accent));
+        }
       }
     }
+    f.style.width = '390px';
+    await sleep(150);
     F("document.body.className = " + JSON.stringify(keep) + ";");
     if (mode === 'smm' || mode === 'bfp') {
       F("uiState.ibHistMetric = " + JSON.stringify(mode) + "; uiState.ibHistSel = 1; renderIbHistoryChart();");
