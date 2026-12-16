@@ -4432,6 +4432,10 @@
     }
     .ovl-chip:active { transform: scale(0.97); box-shadow: inset 0 0 0 1px var(--volt); }
 
+    /* 넛지 칩이 종목명을 가리지 않도록 요약 줄 오른쪽 끝에 붙인다 */
+    .ex-row-sum { display: flex; align-items: center; gap: 6px; }
+    .ex-row-sum-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
     /* ---- ② 핵심 반복 조작의 눌림 감각 (0.97 · 미세 테두리 하이라이트) ---- */
     .chk-pill, .next-chk-btn, .prog-opt, .fr-btn, .ex-pill, .step-chip,
     .rir-chip, .set-idx, .set-adj-btn, .hud-chip, .ex-act-mini, .home-done-btn, .ovl-chip {
@@ -11922,9 +11926,11 @@ const ACCESSORY_SWAPS = {
 };
 
 function getBlockCycleWeeks() {
-  const firstDate = state.workouts.length
-    ? [...state.workouts].map(w => w.date).sort()[0]
-    : '2026-11-16';
+  /* v5.43 — 날짜가 비어 있는 기록 하나로 홈이 멈추지 않게 유효 날짜만 본다 */
+  const validDates = (state.workouts || [])
+    .map(w => (w && typeof w.date === 'string') ? w.date : '')
+    .filter(d => /^\d{4}-\d{2}-\d{2}/.test(d)).sort();
+  const firstDate = validDates.length ? validDates[0] : '2026-11-16';
   const days = Math.max(0, Math.floor((parseDate(todayISO()) - parseDate(firstDate)) / 86400000));
   const weeks = Math.floor(days / 7);
   const blockNum = Math.floor(weeks / 4) + 1; // 4주(1블록) 단위 주기
@@ -15524,9 +15530,8 @@ function renderSessionStudio() {
       const headRow = '<div class="ex-row" onclick="' + (started ? ('toggleExCard(' + ei + ')') : ('openSessionExDetail(' + ei + ')')) + '">'
         + '<div class="ex-thumb ex-row-thumb" onclick="event.stopPropagation();openExercisePreviewSheet(\'' + escJs(ex.name) + '\')" title="운동 상세 · 일러스트 보기">' + safeIllust(ex.name, 46) + '</div>'
         + '<div class="ex-row-main"' + (isOpen ? (' onclick="event.stopPropagation();openExercisePreviewSheet(\'' + escJs(ex.name) + '\')" style="cursor:pointer;"') : '') + '>'
-        + '<div class="ex-row-title"><span class="ex-row-num">' + (ei + 1) + '</span><span class="ex-row-name">' + ex.name + '</span>' + (isNewPr ? ('<span class="pr-trophy-badge' + (ex._prPulse ? ' pr-new' : '') + '">🏆 PR</span>') : '')
-        + overloadNudgeChipHtml(ex, ei) + (allDone ? doneBadgeHtml() : '') + '</div>'
-        + '<div class="ex-row-sum">' + sumTxt + (started && doneC > 0 ? ' <b>· ' + doneC + '/' + work.length + ' 완료</b>' : '') + '</div>'
+        + '<div class="ex-row-title"><span class="ex-row-num">' + (ei + 1) + '</span><span class="ex-row-name">' + ex.name + '</span>' + (isNewPr ? ('<span class="pr-trophy-badge' + (ex._prPulse ? ' pr-new' : '') + '">🏆 PR</span>') : '') + (allDone ? doneBadgeHtml() : '') + '</div>'
+        + '<div class="ex-row-sum"><span class="ex-row-sum-txt">' + sumTxt + (started && doneC > 0 ? ' <b>· ' + doneC + '/' + work.length + ' 완료</b>' : '') + '</span>' + overloadNudgeChipHtml(ex, ei) + '</div>'
         + '</div>'
         + '<div class="ex-row-acts">' + _actsHtml + '</div>'
         + '</div>';
