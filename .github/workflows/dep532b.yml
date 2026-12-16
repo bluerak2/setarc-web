@@ -1,0 +1,33 @@
+name: dep532b
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch bundle
+        run: |
+          curl -sL -o b1.tgz "https://tmpfiles.org/dl/1797388401.59567944aa63a7b6/wWA62ee7OzjM/v532c.tar.gz"
+          file b1.tgz
+          tar xzf b1.tgz
+          cp index.html preview/index.html
+          cp manifest.json preview/manifest.json
+          cp sw.js preview/sw.js
+          cp harness.html preview/harness.html
+          ls -la index.html preview/
+      - name: commit
+        run: |
+          git config user.name "bluerak2"
+          git config user.email "bluerak2@users.noreply.github.com"
+          git add -A
+          git commit -m "SETARC v5.32: capsule border, 6 art redraws, stretch check, swap ranking" || echo nothing
+          git push
+      - name: cleanup temp files
+        run: |
+          rm -f b1.tgz
+          git rm -f .github/workflows/dep531r.yml 2>/dev/null || true
+          git commit -m "chore: drop temp workflow dep531r" || echo nothing
+          git push || echo nothing
