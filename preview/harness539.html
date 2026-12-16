@@ -8,10 +8,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 for(let i=0;i<80;i++){try{if(typeof w.switchTab==='function')break;}catch(e){}await sleep(400);}
 const F=c=>w.Function(c)();
 try{
-F("try{clearSession();}catch(e){}"); await sleep(300);
 if(mode==='settings'){F("switchTab('setup')");await sleep(900);}
 if(mode==='weekdays'){F("switchTab('setup')");await sleep(600);F("openWeeklyDaysSheet()");await sleep(900);}
 if(mode==='rec'){F("previewFreeWorkout()");await sleep(700);F("setFreePickTab('rec')");await sleep(900);}
+F("try{stopRest();}catch(e){}");
+F("try{var r=document.getElementById('float-rest');if(r)r.style.display='none';}catch(e){}");
+F("try{var t=document.getElementById('toast');if(t)t.style.display='none';}catch(e){}");
 document.title='ready '+mode;
 }catch(e){document.title='ERR '+e;}})();
 </script></body></html>
