@@ -1,0 +1,25 @@
+name: SETARC v5.41 b
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          curl -sSL --retry 3 "https://pomf2.lain.la/f/jc1jta74.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          echo "0f91d86d3d9e3208c217634d860923678379fa65167ffc08ad17d156ee132d66  index.html" > .s
+          echo "b667556a7b91a0efaa1fb1cafbc287df1711a1a7323d38a1b8defa2b89c8aaa5  manifest.json" >> .s
+          echo "3828f99b1dcb6bdb78d97ffa3901b2fa726caea04cb21d8375fe400f3c71e077  sw.js" >> .s
+          echo "515780368689261b1454a5438175d598a004c3b23ad8660bb9b06006c916fd00  package.json" >> .s
+          sha256sum -c .s
+          rm .s
+          cmp index.html preview/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.json sw.js package.json preview/index.html preview/manifest.json preview/sw.js
+          git diff --cached --quiet || (git commit -m "SETARC v5.41 (auto-mode target-weight-linked cut maintenance, safe body-fat floor)" && git push)
