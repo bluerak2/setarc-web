@@ -1,0 +1,30 @@
+name: SETARC v5.37 assemble
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and commit
+        run: |
+          set -e
+          curl -sSL --retry 3 "https://tmpfiles.org/dl/1797405268.5396223314a5159c/w1Ap2SLoC0S8/v537_bundle.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          wc -c index.html preview/index.html
+          check() { a=$(sha256sum "$1" | cut -d" " -f1); [ "$a" = "$2" ] || { echo "MISMATCH $1 $a"; exit 1; }; echo "OK $1"; }
+          check index.html 0895c2decccd77977edc87155c80709ff8e4f3bbcff64e7fe8e474c3db6718ad
+          check manifest.json 349f96d79d9d79a34d44bf5c6d86717698a2ad440d44129e7228c42bf905028c
+          check sw.js 0839f14e36ffc44cf4076045b1bc824b0d20b6f3709e4bb6dd0070c4994023bd
+          check package.json 584d1ca3652e42aacd1fe6c56fb6341590e5f810b78905c017ac150d2f76ebfd
+          check preview/index.html 0895c2decccd77977edc87155c80709ff8e4f3bbcff64e7fe8e474c3db6718ad
+          check preview/manifest.json 349f96d79d9d79a34d44bf5c6d86717698a2ad440d44129e7228c42bf905028c
+          check preview/sw.js 0839f14e36ffc44cf4076045b1bc824b0d20b6f3709e4bb6dd0070c4994023bd
+          check preview/harness537.html d64413e975db2a363768f6b069e05e9d054a6755a8221464b7c82c70ffd73c6d
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.json sw.js package.json preview/index.html preview/manifest.json preview/sw.js preview/harness537.html
+          git diff --cached --quiet || (git commit -m "SETARC v5.37 (birth date year/month/day wheel dial picker)" && git push)
+
