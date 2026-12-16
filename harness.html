@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SETARC v5.32 layout harness</title>
+<style>
+  html,body{margin:0;background:#0b0e14;color:#cfe0ff;font:12px/1.5 ui-monospace,monospace}
+  iframe{border:0;display:block;background:#0f131a}
+  #out{white-space:pre-wrap;padding:8px}
+</style>
+</head>
+<body>
+<iframe id="f" src="./index.html" width="360" height="820"></iframe>
+<pre id="out">booting…</pre>
+<script>
+const f = document.getElementById('f');
+const out = document.getElementById('out');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function measure(W) {
+  const w = f.contentWindow, d = f.contentDocument;
+  const res = { w: W };
+  const bars = d.querySelector('#page-today .home-pace-bars');
+  const card = d.querySelector('#page-today .home-metric-card');
+  if (!bars || !card) { res.err = 'no bars/card'; return res; }
+  const br = bars.getBoundingClientRect(), cr = card.getBoundingClientRect();
+  const cs = w.getComputedStyle(bars), cc = w.getComputedStyle(card);
+  res.barsRight = +br.right.toFixed(2);
+  res.cardRight = +cr.right.toFixed(2);
+  res.cardPadRight = cc.paddingRight;
+  res.barsOverflowPx = +(br.right - (cr.right - parseFloat(cc.paddingRight))).toFixed(2);
+  res.barsWidth = +br.width.toFixed(2);
+  res.barsHeight = +br.height.toFixed(2);
+  res.barsPadTop = cs.paddingTop;
+  const tr = d.querySelector('#page-today .mini-b-col.is-today .mini-b-track');
+  if (tr) {
+    const r = tr.getBoundingClientRect();
+    res.trackTopMinusBarsTop = +(r.top - br.top).toFixed(2);   // >= 1.5 이면 바깥 링도 잘리지 않음
+    res.trackW = +r.width.toFixed(2);
+    res.trackH = +r.height.toFixed(2);
+    res.trackBorder = w.getComputedStyle(tr).borderTopWidth;
+    res.trackShadow = w.getComputedStyle(tr).boxShadow.slice(0, 40);
+  } else { res.todayTrack = 'not found'; }
+  const last = d.querySelector('#page-today .home-pace-bars .mini-b-col:last-child .mini-b-track');
+  if (last) res.lastTrackRightVsBarsRight = +(last.getBoundingClientRect().right - br.right).toFixed(2);
+  res.docScrollW = d.documentElement.scrollWidth;
+  res.docClientW = d.documentElement.clientWidth;
+  res.bodyScrollW = d.body.scrollWidth;
+  return res;
+}
+
+window.addEventListener('load', async () => {
+  await sleep(2500);
+  const w = f.contentWindow;
+  try {
+    w.state.workouts = [
+      { id: 'hx1', date: w.todayISO(), title: '하체 A', exercises: [
+        { name: '바벨 스쿼트', sets: [{ weight: 60, reps: 10, done: true }, { weight: 60, reps: 10, done: true }] }] },
+      { id: 'hx2', date: w.todayISO(), title: '상체 A', exercises: [
+        { name: '벤치 프레스', sets: [{ weight: 40, reps: 10, done: true }] }] }
+    ];
+    w.renderToday();
+  } catch (e) { out.textContent = 'seed error: ' + e; }
+  await sleep(1200);
+  const rows = [];
+  for (const W of [320, 360, 375, 390, 430]) {
+    f.width = W;
+    w.dispatchEvent(new Event('resize'));
+    await sleep(500);
+    rows.push(measure(W));
+  }
+  out.textContent = 'HARNESS_RESULT ' + JSON.stringify(rows);
+  window.__done = true;
+});
+</script>
+</body>
+</html>
