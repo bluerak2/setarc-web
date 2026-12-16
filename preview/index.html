@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.38</title>
+  <title>SETARC v5.39</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4160,11 +4160,16 @@
       position: relative;
     }
     .wd-step.on { background: var(--volt); border-color: var(--volt); color: var(--on-brand); }
-    .wd-step .rec-dot {
-      position: absolute; top: 4px; right: 5px; width: 5px; height: 5px;
-      border-radius: 50%; background: var(--teal-text);
+    /* v5.39 (#17680 · #17707) — 4일에 고정으로 붙던 점 대신 맞춤 추천 일수에만 1st·2nd·3rd 배지 */
+    .wd-step.has-rec { padding-bottom: 9px; }
+    .wd-step .wd-rec {
+      position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%);
+      font-size: 8.6px; line-height: 1; font-weight: 800; letter-spacing: -0.2px;
+      color: var(--volt-text); pointer-events: none; white-space: nowrap;
     }
-    .wd-step.on .rec-dot { background: var(--on-brand); }
+    .wd-step .wd-rec.r2 { color: var(--teal-text); }
+    .wd-step .wd-rec.r3 { color: var(--ink-3); }
+    .wd-step.on .wd-rec { color: var(--on-brand); opacity: 0.82; }
 
     .ex-stats {
       display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline;
@@ -4347,7 +4352,6 @@
     }
     .birth-row-val { flex: 1; min-width: 0; font-size: 18.7px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
     .birth-row-val.empty { color: var(--ink-3); font-weight: 600; font-size: 16.5px; }
-    .birth-row-sep { color: var(--ink-3); flex-shrink: 0; }
     .birth-row-chev { color: var(--ink-3); font-size: 16px; flex-shrink: 0; }
 </style>
 </head>
@@ -4838,13 +4842,11 @@
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <div class="h2">프로필</div>
-        <span class="badge b-muted" id="set-age-40-badge" style="display:none;"></span>
       </div>
       <div class="ib-field" style="padding:9px 12px;">
         <label>생년월일</label>
         <button type="button" class="birth-row" id="set-birth-btn" onclick="openBirthDateSheet()" aria-label="생년월일 선택">
           <span class="birth-row-val num empty" id="set-birth-date">생년월일 선택</span>
-          <span class="birth-row-sep">·</span>
           <span class="badge b-volt num" id="set-birth-age" style="flex-shrink:0;">나이</span>
           <span class="birth-row-chev" aria-hidden="true">›</span>
         </button>
@@ -5038,7 +5040,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.38 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.39 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5120,7 +5122,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.38';
+const APP_VERSION = '5.39';
 const APP_BUILD_DATE = '2026.12.16';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -13106,6 +13108,147 @@ const GYM_EQ_EX = new Set([
 ]);
 const GYM_EQ_BONUS = 0.95;
 
+/* =========================================================================
+   SETARC v5.39 — 목적·체성분·나이·성별·경력 맞춤 프리웨이트 : 머신·케이블 비율
+   (#17626 추천 비율 · #17648 세션 내 순서)
+
+   · 근비대·근력 효과는 프리웨이트와 머신이 거의 같지만(2023 메타분석), 프리웨이트는
+     균형·안정근·중량 특이성이, 머신·케이블은 자세 유지·관절 부담·목표 근육 집중이 강점이다.
+     그래서 한 세션을 목표 비율(0.25~0.65)로 섞는다.
+   · 목표 비율은 ① 운동 목적 → ② 나이(회복·관절) → ③ 성별·체지방·근감소·경력 순으로 보정한다.
+   · 티어(S>A>B>C)·보유 기구(+0.95) 우선 원칙은 그대로 두고, 순차 선택 중 '목표 대비 남은
+     프리웨이트 몫'까지만 가산·감산(최대 ±1.4)해 한쪽으로 쏠리지 않게 한다.
+   ========================================================================= */
+const REC_FREE_GOAL_RATIO = { strength: 0.60, hypertrophy: 0.45, cut: 0.40, fatloss: 0.35 };
+const REC_FREE_RATIO_MIN = 0.25;
+const REC_FREE_RATIO_MAX = 0.65;
+const REC_MODALITY_BIAS_MAX = 1.4;   /* 가산·감산 상한 — S(5.0) vs A(3.6) 차이(1.4)와 같게 */
+const REC_SESSION_SLOTS = 6;         /* 추천 세션 종목 수 */
+
+/* 종목을 프리웨이트(바벨·덤벨) / 머신·케이블 / 기타(맨몸)로 나눈다.
+   GYM_EQ_EX(27종 보유 기구)는 이름에 '머신'이 없어도 기구로 확정한다
+   (리니어 로우·인클라인 숄더 프레스 콤보·바이킹 프레스·핵 슬라이드 등). */
+function recModalityOf(name) {
+  const n = String(name || '');
+  if (typeof GYM_EQ_EX !== 'undefined' && GYM_EQ_EX.has(n)) return 'machine';
+  const t = (typeof getExerciseEquipType === 'function') ? getExerciseEquipType(n) : '';
+  if (t === 'barbell' || t === 'dumbbell') return 'free';
+  if (t === 'machine' || t === 'cable') return 'machine';
+  return 'other';
+}
+function recExperienceLevel() {
+  const e = (state && state.inbody && state.inbody.experience) ? String(state.inbody.experience) : '';
+  if (e === 'experienced') return 'experienced';
+  if (e === 'beginner') return 'beginner';
+  return 'unknown';
+}
+function recBodyFatHigh(gender, bfp) {
+  const v = Number(bfp);
+  if (!isFinite(v) || v <= 0) return false;
+  return v >= (gender === 'F' ? 32 : 25);
+}
+
+/* 목표 프리웨이트 비율 — 0.25 ~ 0.65 로 클램프 */
+function getTargetModalityRatio(ctx) {
+  const c = ctx || {};
+  const goalKey = (c.goal && c.goal.effective) ? c.goal.effective : 'hypertrophy';
+  let r = (REC_FREE_GOAL_RATIO[goalKey] !== undefined) ? REC_FREE_GOAL_RATIO[goalKey] : REC_FREE_GOAL_RATIO.hypertrophy;
+  /* 나이 — 40+ 는 회복 창이 길어 머신·케이블 비중을 늘린다 */
+  const age = Number(c.age) || 0;
+  if (age >= 50) r -= 0.12;
+  else if (age >= 40) r -= 0.08;
+  /* 경력 — 입문자는 자세 붕괴 위험이 적은 머신부터 */
+  if (recExperienceLevel() === 'beginner') r -= 0.10;
+  /* 성별·체성분 — 여성, 체지방 과다, 근감소 추세면 관절·피로 관리 쪽으로 */
+  const gender = c.gender || recGender();
+  const trendRaw = (c.smmTrend === null || c.smmTrend === undefined) ? null : Number(c.smmTrend);
+  const lowMuscle = (trendRaw !== null && isFinite(trendRaw) && trendRaw < 0);
+  if (gender === 'F' || recBodyFatHigh(gender, c.bfp) || lowMuscle) r -= 0.05;
+  return Math.round(recClamp(r, REC_FREE_RATIO_MIN, REC_FREE_RATIO_MAX) * 100) / 100;
+}
+
+/* 세션 선택 중 상태 — 몇 종목이 프리웨이트/머신으로 채워졌는지 센다 */
+function recNewModalityState(ctx) {
+  const target = getTargetModalityRatio(ctx);
+  const st = {
+    target: target, free: 0, machine: 0, other: 0, total: 0,
+    slots: REC_SESSION_SLOTS,
+    targetFreeCount: Math.round(target * REC_SESSION_SLOTS * 10) / 10
+  };
+  if (ctx) ctx.mod = st;
+  return st;
+}
+function recResetModalityState(ctx) {
+  const mod = ctx && ctx.mod;
+  if (!mod) return;
+  mod.free = 0; mod.machine = 0; mod.other = 0; mod.total = 0;
+}
+/* 지금까지 고른 종목 기준 '목표보다 부족한 프리웨이트 몫' (음수면 이미 과다) */
+function recModalityShortfall(mod) {
+  const m = mod || {};
+  const target = (typeof m.target === 'number') ? m.target : REC_FREE_GOAL_RATIO.hypertrophy;
+  return target * (Number(m.total) || 0) - (Number(m.free) || 0);
+}
+/* 후보 종목에 줄 가산점 — 프리웨이트가 부족하면 프리웨이트에 +, 머신에 − (반대도 동일) */
+function recModalityBias(name, ctx) {
+  const mod = ctx && ctx.mod;
+  if (!mod) return 0;
+  const kind = recModalityOf(name);
+  if (kind === 'other') return 0;   /* 맨몸은 비율 계산에서 중립 */
+  const need = recClamp(recModalityShortfall(mod), -REC_MODALITY_BIAS_MAX, REC_MODALITY_BIAS_MAX);
+  return kind === 'free' ? need : -need;
+}
+function recModalityCount(ctx, name) {
+  const mod = ctx && ctx.mod;
+  if (!mod) return;
+  const kind = recModalityOf(name);
+  mod.total = (Number(mod.total) || 0) + 1;
+  if (kind === 'free') mod.free = (Number(mod.free) || 0) + 1;
+  else if (kind === 'machine') mod.machine = (Number(mod.machine) || 0) + 1;
+  else mod.other = (Number(mod.other) || 0) + 1;
+}
+/* 최종 종목 배열에서 실제 비율을 센다 (선택 중 카운터가 아니라 결과 기준) */
+function recModalitySummaryOfNames(names, target) {
+  const free = [], machine = [], other = [];
+  (Array.isArray(names) ? names : []).forEach(n => {
+    const kind = recModalityOf(n);
+    if (kind === 'free') free.push(n);
+    else if (kind === 'machine') machine.push(n);
+    else other.push(n);
+  });
+  const denom = free.length + machine.length;
+  return {
+    target: target,
+    targetFreeCount: Math.round((Number(target) || 0) * REC_SESSION_SLOTS * 10) / 10,
+    free: free.length, machine: machine.length, other: other.length,
+    count: names.length,
+    freeRatio: denom > 0 ? Math.round((free.length / denom) * 100) / 100 : 0,
+    freeNames: free, machineNames: machine
+  };
+}
+
+/* #17648 — 같은 부위 흐름(대근육 복합 → 소근육 고립)을 지키면서
+   프리웨이트(바벨·덤벨) 복합을 세션 앞쪽(최대 2종목)으로, 머신·케이블 고립·보조를 뒤쪽으로 보낸다.
+   · 맨몸·머신만 있는 세션은 순서를 그대로 둔다
+   · 프리웨이트가 3종목 이상이면 복합을 먼저 앞에 두고 나머지는 뒤쪽에 남긴다 */
+function recOrderByModality(picks) {
+  const list = Array.isArray(picks) ? picks.slice() : [];
+  if (list.length < 2) return list;
+  const freePicks = list.filter(p => recModalityOf(p && p.name) === 'free');
+  if (!freePicks.length) return list;
+  const others = list.filter(p => recModalityOf(p && p.name) !== 'free');
+  const leadCount = Math.min(2, freePicks.length);
+  let lead = freePicks.slice(0, leadCount);
+  if (!lead.some(p => REC_BIG_EX_RE.test(p.name))) {
+    const big = freePicks.filter(p => REC_BIG_EX_RE.test(p.name))[0];
+    if (big) lead = [big].concat(lead.filter(p => p.name !== big.name)).slice(0, leadCount);
+  }
+  /* 앞쪽 2종목 안에서도 대근육 복합이 소근육 고립보다 먼저 온다 */
+  lead.sort((a, b) => (REC_BIG_EX_RE.test(b.name) ? 1 : 0) - (REC_BIG_EX_RE.test(a.name) ? 1 : 0));
+  const tailFree = freePicks.filter(p => !lead.some(x => x.name === p.name));
+  return lead.concat(others).concat(tailFree);
+}
+
 function recScoreExercise(name, ctx) {
   const info = getMuscleInfo(name) || {};
   const tier = ({ S: 5, A: 3.6, B: 2.2, C: 1.2 })[getExerciseTier(name)] || 2;
@@ -13140,11 +13283,15 @@ function recExerciseBlocked(name, ctx) {
 
 /* 한 부위 테마에서 패턴·기구가 겹치지 않게 종목을 고르고, 부족하면 중복 허용으로 채움 */
 function recPickForTheme(theme, ctx, maxCount) {
+  /* v5.39 — 세션을 처음부터 다시 고르므로 비율 카운터도 초기화한다 */
+  recResetModalityState(ctx);
   const pool = Object.keys(EXERCISE_DB).filter(n => !HIDDEN_DUPLICATE_EX.has(n) && !isRecDemoted(n));
   const infoOf = n => getMuscleInfo(n) || {};
   const isCore = n => (infoOf(n).primary || []).some(m => theme.core.indexOf(m) >= 0);
   const isExtra = n => (infoOf(n).primary || []).some(m => theme.extra.indexOf(m) >= 0);
-  const rank = list => list.map(n => ({ n, s: recScoreExercise(n, ctx) })).sort((a, b) => b.s - a.s);
+  /* v5.39 (#17626) — 티어·보유 기구 점수에 비율 가산점(±1.4)만 더해 정렬한다 */
+  const scMod = n => recScoreExercise(n, ctx) + recModalityBias(n, ctx);
+  const rank = list => list.map(n => ({ n, s: scMod(n) })).sort((a, b) => b.s - a.s);
   const coreAll = rank(pool.filter(isCore));
   const extraAll = rank(pool.filter(n => !isCore(n) && isExtra(n)));
   const core = coreAll.filter(x => !recExerciseBlocked(x.n, ctx));
@@ -13153,7 +13300,7 @@ function recPickForTheme(theme, ctx, maxCount) {
   const picked = [], patterns = new Set(), equips = new Set();
   const choose = (list, tag, opts) => {
     const o = opts || {};
-    const cand = list.filter(x => !picked.some(p => p.name === x.n)).filter(x => {
+    const base = list.filter(x => !picked.some(p => p.name === x.n)).filter(x => {
       const pat = getExercisePattern(x.n);
       if (!o.allowSamePattern && pat && patterns.has(pat)) return false;
       const big = REC_BIG_EX_RE.test(x.n), iso = REC_ISO_RE.test(x.n);
@@ -13163,10 +13310,28 @@ function recPickForTheme(theme, ctx, maxCount) {
       if (o.iso === false && iso) return false;
       return true;
     });
-    if (!cand.length) return false;
+    if (!base.length) return false;
+    /* v5.39 (#17626) — 목표 비율의 최소·최대 몫을 지키도록 후보를 좁힌다.
+       최소 몫을 채우지 못할 자리면 프리웨이트, 최대 몫을 이미 채웠으면 머신·케이블만 남긴다.
+       (해당 종류 후보가 없으면 원래 후보로 돌아간다 — 티어·패턴 규칙이 항상 우선) */
+    let cand = base;
+    const mod = ctx && ctx.mod;
+    if (mod) {
+      const slots = Number(mod.slots) || REC_SESSION_SLOTS;
+      const targetCount = (Number(mod.target) || REC_FREE_GOAL_RATIO.hypertrophy) * slots;
+      /* 목표 비율에 가장 가까운 프리웨이트 종목 수 (예: 0.45×6 → 3종목) */
+      const preferFree = Math.max(1, Math.round(targetCount));
+      const slotsLeft = Math.max(1, slots - (Number(mod.total) || 0));
+      const needFree = preferFree - (Number(mod.free) || 0);
+      const freeCand = base.filter(x => recModalityOf(x.n) === 'free');
+      const macCand = base.filter(x => recModalityOf(x.n) !== 'free');
+      if (needFree >= slotsLeft && freeCand.length) cand = freeCand;
+      else if (needFree <= 0 && macCand.length) cand = macCand;
+    }
     const fresh = o.equipNew === false ? [] : cand.filter(x => !equips.has(getExerciseEquipType(x.n)));
     const pick = (fresh.length ? fresh : cand)[0];
     picked.push({ name: pick.n, tag });
+    recModalityCount(ctx, pick.n);
     const pat = getExercisePattern(pick.n);
     if (pat) patterns.add(pat);
     equips.add(getExerciseEquipType(pick.n));
@@ -13183,13 +13348,13 @@ function recPickForTheme(theme, ctx, maxCount) {
   let guard = 0;
   while (picked.length < maxCount && guard < coreAll.length + extraAll.length + 4) {
     guard++;
-    const list = coreAll.concat(extraAll).sort((a, b) => b.s - a.s);
+    const list = coreAll.concat(extraAll).map(x => ({ n: x.n, s: scMod(x.n) })).sort((a, b) => b.s - a.s);
     if (!list.some(x => choose([x], '마무리', {}))) break;
   }
   guard = 0;
   while (picked.length < maxCount && guard < coreAll.length + extraAll.length + 4) {
     guard++;
-    const list = coreAll.concat(extraAll).sort((a, b) => b.s - a.s);
+    const list = coreAll.concat(extraAll).map(x => ({ n: x.n, s: scMod(x.n) })).sort((a, b) => b.s - a.s);
     if (!list.some(x => choose([x], '마무리', { allowSamePattern: true, equipNew: false }))) break;
   }
   return picked;
@@ -13364,14 +13529,9 @@ function syncAge40UI() {
     ? '40+ 4중 회복 시계 적용 중 (72~96h) · 근육 회복·디로딩·완전 휴식·혈관 팁이 추천에 반영됩니다.'
     : (a > 0 ? '기본 회복 로직 (40세 미만) · 48시간 기준으로 추천합니다.' : '나이를 입력하면 회복 시계가 자동으로 맞춰집니다.');
   syncWeeklyDaysUI();
-  const b = document.getElementById('set-age-40-badge');
-  /* v5.38 (#17517) — 생년월일 줄의 나이와 중복되므로 제목 우측 숫자 배지는 없앤다.
-     40세 이상일 때만 '40+ 적용 중' 상태 문구를 남기고, 그 아래는 배지를 숨긴다. */
-  if (b) {
-    b.textContent = a >= 40 ? '40+ 적용 중' : '';
-    b.className = 'badge ' + (a >= 40 ? 'b-warn' : 'b-muted');
-    b.style.display = a >= 40 ? '' : 'none';
-  }
+  /* v5.39 (#17580) — 프로필 제목 우측 `40+ 적용 중` 배지를 완전히 없앴다.
+     나이는 아래 생년월일 줄 `29세` 하나로만 보여 주고, 40+ 회복 시계 안내는
+     `set-age-40-state` 문구가 맡는다. */
 }
 function setUserBirthDate(v) {
   const s = String(v == null ? '' : v).trim();
@@ -13761,6 +13921,9 @@ function buildRecommendedWorkout() {
   const is40 = age40 >= 40;
   const clock40 = recBuildRecoveryClock40(ctx, today, is40);
   ctx.is40 = is40; ctx.age = age40; ctx.clock40 = clock40;
+  /* v5.39 (#17626) — 목적·체성분·나이·성별·경력으로 이번 세션의 프리웨이트 목표 비율을 잡는다 */
+  ctx.experience = recExperienceLevel();
+  recNewModalityState(ctx);
 
   const scored = REC_THEME_DEFS.map(theme => {
     const coreFat = theme.core.map(m => fatigue[m] || 0);
@@ -13846,7 +14009,9 @@ function buildRecommendedWorkout() {
     });
   }
 
-  const items = mainPicks.map((p, idx) => recBuildItem(p.name, theme, ctx, p.tag, idx === 0));
+  /* v5.39 (#17648) — 앞쪽 프리웨이트 복합(최대 2) → 뒤쪽 머신·케이블 고립·보조 */
+  const orderedPicks = recOrderByModality(mainPicks);
+  const items = orderedPicks.map((p, idx) => recBuildItem(p.name, theme, ctx, p.tag, idx === 0));
   if (clock40.deloadNeeded) items.forEach(it => { it.hint = (it.hint ? it.hint + ' · ' : '') + '디로딩 주간 · 중량 35%↓'; });
 
   const badges = [];
@@ -13870,6 +14035,7 @@ function buildRecommendedWorkout() {
   return {
     date: today, dayKor, themeKey: theme.key, themeLabel: theme.label, themeShort: theme.short,
     reason: recBuildReason(theme, best, ctx), badges, items,
+    modality: recModalitySummaryOfNames(orderedPicks.map(p => p.name), (ctx.mod || {}).target),
     metrics: {
       recovery: best.recovery,
       cur: Math.round(d0.cur), target: d0.target,
@@ -17726,6 +17892,44 @@ function weeklyDaysDraft(n) {
     lifts: ib.lifts || {}
   };
 }
+/* =========================================================================
+   SETARC v5.39 — 주 운동일수 맞춤 추천 (#17680 · #17683 · #17691)
+   · 목적·경력·나이·체성분으로 2~3일 폭의 추천 일수를 계산한다(최대 3개).
+   · 스포츠과학 기준: 근비대·근력은 부위당 주 2회가 되도록 4~5일,
+     감량·근보존은 근손실 방지로 4일, 감량 집중은 3~4일(+유산소),
+     40세 이상·입문·체지방 과다·근감소 추세는 회복·관절 부담을 고려해 3~4일로 낮춘다.
+   ========================================================================= */
+function getRecommendedWeeklyDays(ctx) {
+  const c = ctx || {};
+  const ib = (state && state.inbody) ? state.inbody : {};
+  const goalRaw = (c.goal && c.goal.effective) ? c.goal.effective
+    : ((typeof resolveTrainingGoal === 'function') ? resolveTrainingGoal().effective : 'hypertrophy');
+  const goal = (REC_FREE_GOAL_RATIO[goalRaw] !== undefined) ? goalRaw : 'hypertrophy';
+  const age = Number((c.age !== undefined && c.age !== null) ? c.age : ib.age) || 0;
+  const gender = c.gender || recGender();
+  const bfpRaw = (c.bfp !== undefined) ? c.bfp : ib.bfp;
+  const bfp = (bfpRaw === null || bfpRaw === undefined || !(Number(bfpRaw) > 0)) ? null : Number(bfpRaw);
+  const trendRaw = (c.smmTrend === null || c.smmTrend === undefined) ? null : Number(c.smmTrend);
+  const lowMuscle = (trendRaw !== null && isFinite(trendRaw) && trendRaw < 0);
+  const senior = age >= 40;
+  const beginner = recExperienceLevel() === 'beginner';
+  const bodyLoad = recBodyFatHigh(gender, bfp) || lowMuscle;
+  const gentle = senior || beginner || bodyLoad;
+  let days;
+  if (goal === 'fatloss') days = (senior && beginner) ? [3] : [3, 4];
+  else if (goal === 'cut') days = gentle ? [3, 4] : [4];
+  else days = gentle ? [3, 4] : [4, 5];
+  const out = [];
+  days.forEach(v => {
+    const n = Math.max(2, Math.min(6, Math.round(Number(v) || 0)));
+    if (out.indexOf(n) < 0) out.push(n);
+  });
+  out.sort((a, b) => a - b);
+  return out.slice(0, 3);
+}
+/* v5.39 (#17707) — 추천 일수 순위 라벨 (배지 전용 · 사유 문구는 쓰지 않는다, #17724) */
+const WD_RANK_LABELS = ['1st', '2nd', '3rd'];
+
 function weeklyDaysNote(n) {
   return n === 1 ? '전신 1일 · 주 1회로 전 부위 압축'
     : n === 2 ? '전신 A·B · 부위당 주 2회'
@@ -17747,6 +17951,8 @@ function wdSelect(n) {
 function renderWeeklyDaysSheet() {
   const cur = currentWeeklyDays();
   const n = wdDraftDays;
+  /* v5.39 (#17680 · #17691) — 목적·경력·나이·체성분 맞춤 추천 일수(최대 3개) */
+  const recDays = getRecommendedWeeklyDays();
   openSheet(`
     <div style="text-align:left;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
@@ -17754,7 +17960,11 @@ function renderWeeklyDaysSheet() {
         <span class="badge b-muted">현재 주 ${cur}회</span>
       </div>
       <div class="wd-steps">
-        ${[1, 2, 3, 4, 5, 6, 7].map(v => `<button type="button" class="wd-step ${v === n ? 'on' : ''}" onclick="wdSelect(${v})">${v}${v === 4 ? '<span class="rec-dot"></span>' : ''}</button>`).join('')}
+        ${[1, 2, 3, 4, 5, 6, 7].map(v => {
+          const r = recDays.indexOf(v);
+          const badge = r >= 0 ? '<span class="wd-rec' + (r > 0 ? ' r' + (r + 1) : '') + '">' + WD_RANK_LABELS[r] + '</span>' : '';
+          return `<button type="button" class="wd-step ${v === n ? 'on' : ''} ${r >= 0 ? 'has-rec' : ''}" onclick="wdSelect(${v})">${v}${badge}</button>`;
+        }).join('')}
       </div>
       <div class="cap" style="margin-bottom:14px;color:var(--ink-2);font-size:13.8px;">${weeklyDaysNote(n)}</div>
       <button class="btn-volt" style="width:100%;margin-bottom:8px;" onclick="applyWeeklyDays(${n})">주 ${n}회로 루틴 짜기</button>
