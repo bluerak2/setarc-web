@@ -18,159 +18,178 @@ const f = document.getElementById('f');
 const out = document.getElementById('out');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const R = {};
+const px = v => Math.round(v * 10) / 10;
+const rect = el => { const r = el.getBoundingClientRect(); return { x: px(r.left), y: px(r.top), w: px(r.width), h: px(r.height), right: px(r.right), bottom: px(r.bottom) }; };
 
-function px(v){ return Math.round(v*10)/10; }
-function rect(el){ const r = el.getBoundingClientRect(); return {x:px(r.left),y:px(r.top),w:px(r.width),h:px(r.height),right:px(r.right),bottom:px(r.bottom)}; }
+function finish(){
+  window.__out = R;
+  out.textContent = JSON.stringify(R, null, 1);
+}
 
 async function measureRest(W){
   f.width = W; f.height = 780;
-  await sleep(250);
+  await sleep(300);
   const w = f.contentWindow, d = f.contentDocument;
   const box = d.getElementById('float-rest');
   const row = box.querySelector('.fr-row');
-  const btns = [...box.querySelectorAll('.fr-actions .fr-btn')].map(b => ({t:b.textContent.trim(), ...rect(b)}));
+  const btns = Array.from(box.querySelectorAll('.fr-actions .fr-btn')).map(b => Object.assign({ t: b.textContent.trim() }, rect(b)));
   const sep = box.querySelector('.fr-sep');
-  const time = d.getElementById('fr-countdown');
   const gaps = [];
-  for (let i=1;i<btns.length;i++) gaps.push(px(btns[i].x - (btns[i-1].x + btns[i-1].w)));
+  for (let i = 1; i < btns.length; i++) gaps.push(px(btns[i].x - (btns[i - 1].x + btns[i - 1].w)));
+  const ex = d.querySelector('#live-ex-cards .ex-card');
   return {
     W,
-    box: rect(box),
-    rowScroll: px(row.scrollWidth), rowClient: px(row.clientWidth),
+    bar: rect(box),
+    rowScrollW: px(row.scrollWidth), rowClientW: px(row.clientWidth),
     rowOverflow: px(row.scrollWidth - row.clientWidth),
-    buttons: btns,
+    buttons: btns.map(b => ({ t: b.t, w: b.w, h: b.h, x: b.x })),
     gaps,
-    sep: sep ? rect(sep) : null,
-    timeW: rect(time).w,
+    sepW: sep ? rect(sep).w : null,
+    timeW: rect(d.getElementById('fr-countdown')).w,
     docScrollW: d.documentElement.scrollWidth, docClientW: d.documentElement.clientWidth,
+    overflowDoc: d.documentElement.scrollWidth - d.documentElement.clientWidth,
     cardPadBottom: w.getComputedStyle(d.getElementById('live-ex-cards')).paddingBottom,
-    firstExTop: d.querySelector('#live-ex-cards .ex-card') ? px(d.querySelector('#live-ex-cards .ex-card').getBoundingClientRect().top) : null,
-    innerH: w.innerHeight
+    firstExTop: ex ? px(ex.getBoundingClientRect().top) : null,
+    viewportH: w.innerHeight,
+    barTopFromBottom: px(w.innerHeight - rect(box).bottom)
   };
 }
 
+function lum(rgb){
+  const m = rgb.match(/[\d.]+/g).slice(0, 3).map(Number).map(c => c / 255);
+  const g = c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  return 0.2126 * g(m[0]) + 0.7152 * g(m[1]) + 0.0722 * g(m[2]);
+}
+function cr(a, b){ const la = lum(a), lb = lum(b); const hi = Math.max(la, lb), lo = Math.min(la, lb); return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100; }
+
 async function run(){
-  await sleep(2600);
+  await sleep(2800);
   const w = f.contentWindow, d = f.contentDocument;
   try {
-    /* 세션 + 루틴 데이터 */
-    w.state.routines = JSON.parse(JSON.stringify(w.DEFAULT_ROUTINES));
+    w.uiState.currentTab = 'train';
+    w.uiState.trainListMode = false;
+    w.uiState.trainSub = 'today';
     w.activeSession = {
       started: true, title: '하체 A', date: w.todayISO(), memo: '',
       cardioName: '트레드밀 (런닝머신) 경사 걷기', cardioMin: 15, cardioSpeed: 5.5, cardioIncline: 8,
       cardioFirst: false, cardioOpen: false,
       exercises: [
-        { name: '바벨 스쿼트', sets: [{weight:60,reps:10,done:false},{weight:60,reps:10,done:false}] },
-        { name: '레그 프레스', sets: [{weight:80,reps:12,done:false}] }
+        { name: '바벨 스쿼트', sets: [{ weight: 60, reps: 10, done: false }, { weight: 60, reps: 10, done: false }] },
+        { name: '레그 프레스', sets: [{ weight: 80, reps: 12, done: false }] }
       ]
     };
-    w.uiState.currentTab = 'train';
-    w.uiState.trainListMode = false;
-    w.uiState.trainSub = 'today';
     w.renderTrainTab();
     await sleep(300);
+    const ex0 = d.querySelector('#live-ex-cards .ex-card');
+    const sc0 = d.getElementById('st-bar');
+    R.sessionFirstScreen = {
+      stretchCardH: sc0 ? rect(sc0).h : null,
+      firstExTop: ex0 ? px(ex0.getBoundingClientRect().top) : null,
+      viewportH: w.innerHeight,
+      firstExVisible: ex0 ? (ex0.getBoundingClientRect().top < w.innerHeight - 40) : null
+    };
+  } catch (e) { R.sessionFirstScreen = { error: String(e) }; }
 
-    /* 휴식 바 표시 */
+  try {
     w.startFloatingRest(95, '대근육 복합 · 테스트');
-    await sleep(400);
-    R.restBefore = {};
+    await sleep(500);
     for (const W of [320, 360, 393, 430]) R['rest' + W] = await measureRest(W);
+  } catch (e) { R.restError = String(e); }
 
-    /* 키보드 입력 시 하단 바 숨김 */
+  try {
     d.body.classList.add('kb-open');
-    await sleep(80);
-    R.kbHidden = { restDisplay: w.getComputedStyle(d.getElementById('float-rest').parentNode).display,
-                   actionDisplay: w.getComputedStyle(d.getElementById('session-action-bar')).display };
+    await sleep(120);
+    R.kbOpen = {
+      restWrapDisplay: w.getComputedStyle(d.getElementById('float-rest').parentNode).display,
+      actionBarDisplay: w.getComputedStyle(d.getElementById('session-action-bar')).display
+    };
     d.body.classList.remove('kb-open');
-    await sleep(80);
-    R.kbRestored = { restDisplay: w.getComputedStyle(d.getElementById('float-rest').parentNode).display };
-    w.stopRest && w.stopRest();
+    await sleep(120);
+    R.kbClosed = { restWrapDisplay: w.getComputedStyle(d.getElementById('float-rest').parentNode).display };
+    if (w.stopRest) w.stopRest();
+  } catch (e) { R.kbError = String(e); }
 
-    /* 배너 우선순위: 복귀 + 주간 균형 동시 */
+  try {
     f.width = 360; f.height = 780;
-    await sleep(200);
+    await sleep(250);
     w.uiState.trainListMode = true;
-    w.renderWeeklyBalanceBar = function(){ return '<div class="wb-bar" id="wb-bar"><button class="wb-main"><span>⚖️ 이번 주 가슴↑ · 등↓</span><span class="wb-tag">· 균형 맞추기</span></button><button class="wb-x">×</button></div>'; };
+    w.renderWeeklyBalanceBar = function(){
+      return '<div class="wb-bar" id="wb-bar"><button type="button" class="wb-main"><span>⚖️ 이번 주 가슴↑ · 등↓</span><span class="wb-tag">· 균형 맞추기</span></button><button type="button" class="wb-x">×</button></div>';
+    };
     w.renderTrainTab();
-    await sleep(300);
+    await sleep(400);
     const rb = d.getElementById('rb-compact');
     const wb = d.getElementById('wb-bar');
     const rt0 = d.querySelector('.rt-card');
-    R.banner = {
-      compactExists: !!rb, compactH: rb ? rect(rb).h : null,
-      wbExists: !!wb, wbH: wb ? rect(wb).h : null,
+    R.bannerBoth = {
+      compactBanner: !!rb, compactH: rb ? rect(rb).h : null,
+      balanceBar: !!wb, balanceH: wb ? rect(wb).h : null,
       firstRoutineTop: rt0 ? px(rt0.getBoundingClientRect().top) : null,
-      innerH: w.innerHeight,
-      listHtmlHead: (d.getElementById('train-routine-list').innerHTML || '').slice(0, 120)
+      viewportH: w.innerHeight,
+      firstRoutineVisible: rt0 ? (rt0.getBoundingClientRect().top < w.innerHeight - 60) : null
     };
+  } catch (e) { R.bannerBoth = { error: String(e) }; }
 
-    /* 배너 1개(균형만)일 때 */
+  try {
     w.activeSession = null;
     w.renderTrainTab();
-    await sleep(200);
+    await sleep(300);
     const rt1 = d.querySelector('.rt-card');
-    R.bannerOnlyBalance = { firstRoutineTop: rt1 ? px(rt1.getBoundingClientRect().top) : null };
+    const wb1 = d.getElementById('wb-bar');
+    R.bannerBalanceOnly = { firstRoutineTop: rt1 ? px(rt1.getBoundingClientRect().top) : null, balanceBar: !!wb1 };
+  } catch (e) { R.bannerBalanceOnly = { error: String(e) }; }
 
-    /* 세션 화면 첫 종목 위치 (스트레칭 카드 포함) */
+  try {
+    w.uiState.trainListMode = false;
     w.activeSession = {
       started: true, title: '하체 A', date: w.todayISO(), memo: '',
       cardioName: '트레드밀 (런닝머신) 경사 걷기', cardioMin: 15, cardioSpeed: 5.5, cardioIncline: 8,
       cardioFirst: false, cardioOpen: false,
-      exercises: [{ name: '바벨 스쿼트', sets: [{weight:60,reps:10,done:false},{weight:60,reps:10,done:false}] }]
+      exercises: [{ name: '바벨 스쿼트', sets: [{ weight: 60, reps: 10, done: false }, { weight: 60, reps: 10, done: false }] }]
     };
-    w.uiState.trainListMode = false;
     w.renderTrainTab();
     await sleep(300);
-    const sc = d.getElementById('st-bar');
-    const ex0 = d.querySelector('#live-ex-cards .ex-card');
-    R.session = {
-      stretchCard: sc ? rect(sc) : null,
-      firstExTop: ex0 ? px(ex0.getBoundingClientRect().top) : null,
-      innerH: w.innerHeight,
-      visibleWithoutScroll: ex0 ? (ex0.getBoundingClientRect().top < w.innerHeight - 40) : null
-    };
-
-    /* 스트레칭 시트: 완료 버튼 없음 확인 */
     w.openStretchSheet();
-    await sleep(250);
+    await sleep(350);
     const sheetHtml = d.getElementById('sheet-content').innerHTML || '';
     R.stretchSheet = {
       hasDonePill: sheetHtml.indexOf('st-done-pill') !== -1,
-      hasDoneText: sheetHtml.indexOf('완료') !== -1,
+      hasDoneWord: sheetHtml.indexOf('완료') !== -1,
       rows: (sheetHtml.match(/class="st-row"/g) || []).length,
-      buttons: (sheetHtml.match(/<button/g) || []).length
+      buttons: (sheetHtml.match(/<button/g) || []).length,
+      head: sheetHtml.slice(0, 100)
     };
     w.closeSheet();
-    await sleep(150);
-
-    /* 라이트 모드 --ink-3 대비 */
-    function lum(rgb){
-      const m = rgb.match(/\d+(\.\d+)?/g).slice(0,3).map(Number).map(c => c/255);
-      const f2 = c => c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4);
-      return 0.2126*f2(m[0]) + 0.7152*f2(m[1]) + 0.0722*f2(m[2]);
-    }
-    function cr(a,b){ const la=lum(a), lb=lum(b); const hi=Math.max(la,lb), lo=Math.min(la,lb); return Math.round(((hi+0.05)/(lo+0.05))*100)/100; }
-    d.body.className = (d.body.className.replace(/\s*theme-light/g,'') + ' theme-light').trim();
     await sleep(200);
-    const caps = [...d.querySelectorAll('.cap')].slice(0, 40);
+  } catch (e) { R.stretchSheet = { error: String(e) }; }
+
+  try {
+    d.body.className = (d.body.className.replace(/theme-light/g, '') + ' theme-light').trim();
+    await sleep(300);
+    const caps = Array.from(d.querySelectorAll('.cap')).slice(0, 60);
     const samples = caps.map(el => {
       const cs = w.getComputedStyle(el);
       let bgEl = el, bg = 'rgba(0, 0, 0, 0)';
-      while (bgEl && (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent')) { bg = w.getComputedStyle(bgEl).backgroundColor; bgEl = bgEl.parentElement; }
-      return { color: cs.color, bg: bg };
-    }).filter(x => x.color && x.bg && x.bg !== 'rgba(0, 0, 0, 0)');
-    R.light = {
+      let hops = 0;
+      while (bgEl && hops < 8 && (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent')) {
+        bg = w.getComputedStyle(bgEl).backgroundColor; bgEl = bgEl.parentElement; hops++;
+      }
+      return { color: cs.color, bg: bg, fontSize: cs.fontSize };
+    }).filter(x => x.bg && x.bg.indexOf('rgba(0, 0, 0, 0)') !== 0);
+    const ratios = samples.map(x => cr(x.color, x.bg));
+    R.lightMode = {
       ink3: w.getComputedStyle(d.body).getPropertyValue('--ink-3').trim(),
       surface2: w.getComputedStyle(d.body).getPropertyValue('--surface-2').trim(),
-      samples: samples.slice(0, 6),
-      worst: samples.map(x => cr(x.color, x.bg)).sort((a,b)=>a-b).slice(0,3)
+      samples: samples.length,
+      worstRatio: ratios.length ? Math.min.apply(null, ratios) : null,
+      below45: samples.filter((x, i) => ratios[i] < 4.5).slice(0, 5),
+      example: samples.slice(0, 3),
+      ratiosFirst10: ratios.slice(0, 10)
     };
-    d.body.className = d.body.className.replace(/\s*theme-light/g,'').trim();
-  } catch (e) {
-    R.error = String(e && e.stack || e);
-  }
-  window.__out = R;
-  out.textContent = JSON.stringify(R, null, 1);
+    d.body.className = d.body.className.replace(/theme-light/g, '').trim();
+  } catch (e) { R.lightMode = { error: String(e) }; }
+
+  finish();
 }
 window.addEventListener('load', () => { run(); });
 </script>
