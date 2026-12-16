@@ -1,0 +1,25 @@
+name: SETARC v5.40
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          curl -sSL --retry 3 "https://pomf2.lain.la/f/uewf0pq5.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          echo "4ca60a0b3b3a4773645f7ad2a92806170784ce780248b43cbd7ae5bbee7a4561  index.html" > .s
+          echo "37a19dd9d732538cb4ab1bfcba7739f885e2edf62834608370ba1a129d9101b7  manifest.json" >> .s
+          echo "e155d65910018cb6e17366326275a6804880b6cb732fbf46621f86180fe13d7a  sw.js" >> .s
+          echo "01bad9c64d42cbda7a41d4c64c93f73b5ca8552806aa143ce32aacdb220764f7  package.json" >> .s
+          sha256sum -c .s
+          rm .s
+          cmp index.html preview/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.json sw.js package.json preview/index.html preview/manifest.json preview/sw.js
+          git diff --cached --quiet || (git commit -m "SETARC v5.40 (auto experience promotion, detraining return, weekly rank summary, 2-button grid start bar)" && git push)
