@@ -9077,9 +9077,9 @@ const PROTEIN_FOODS = [
   { id: 'egg1', name: '삶은 계란 (1개)', grams: 6, desc: '전란 1알 기준' },
   { id: 'nuts', name: '견과류 (1봉)', grams: 4, desc: '하루견과 20~25g 1봉 기준' },
   { id: 'pbar', name: '단백질바 (1개)', grams: 15, desc: '시중 프로틴바 평균 함량' },
-  { id: 'beef', name: '소고기 · 돼지 살코기 (150g)', grams: 32, desc: '우둔·안심·목살 등 살코기 1인분' },
+  { id: 'grill', name: '고기 구이 (1인분)', grams: 30, desc: '삼겹·목살·소고기 150~180g 기준' },
+  { id: 'sashimi', name: '생선회 (1인분)', grams: 28, desc: '광어·연어 등 회 150g 기준' },
   { id: 'fish', name: '연어 · 참치캔 · 두부', grams: 20, desc: '참치 1캔 / 두부 반모 / 생선 1토막' },
-  { id: 'seafood', name: '새우 · 오징어 등 해산물 (100g)', grams: 18, desc: '자숙 새우·오징어 100g 기준' },
   { id: 'pasta', name: '파스타 · 일반 한식 식사', grams: 16, desc: '면·밥+반찬 1끼 기본 단백질' },
   { id: 'greek', name: '그릭요거트 · 우유 · 두유', grams: 10, desc: '그릭요거트 100g 또는 고단백 두유 1팩' }
 ];
@@ -10900,11 +10900,22 @@ function evaluateReadiness() {
    예전에는 제목 완전 일치만 봐서, 주 N회 루틴을 새로 짜 Day 1 괄호 부위명이 바뀌면
    그 주에 이미 끝낸 Day 1 기록이 매칭에서 빠져 ✓ 가 풀렸다.
    → 저장된 routineId → 제목 완전 일치 → short 접두(예: '상체 A') 순으로 본다. */
+/* v5.31 — 기록 제목의 '괄호 앞 이름' (예: "밀기 A (가슴)" → "밀기 A") */
+function workoutTitleKey(t) {
+  var v = String(t || '').trim();
+  var a = v.indexOf('('), b = v.indexOf('（');
+  var cut = -1;
+  if (a >= 0) cut = a;
+  if (b >= 0 && (cut < 0 || b < cut)) cut = b;
+  return (cut >= 0 ? v.slice(0, cut) : v).trim();
+}
 function routineMatchesWorkout(rt, w) {
   if (!rt || !w) return false;
   if (w.routineId && w.routineId === rt.id) return true;
   if (w.title && rt.name && w.title === rt.name) return true;
-  if (rt.short && w.title && w.title.indexOf(rt.short) === 0) return true;
+  /* v5.31 — 접두(indexOf===0) 매칭은 "밀기 A" 기록이 "밀기"(Day 5)까지 잡는 버그가 있었다.
+     괄호 앞 이름이 정확히 같을 때만 인정한다. */
+  if (rt.short && w.title && workoutTitleKey(w.title) === rt.short) return true;
   return false;
 }
 
@@ -10921,12 +10932,30 @@ function getWeeklySplitStatus() {
   const weekW = state.workouts.filter(w => w.date >= start && w.date <= end);
   const mSets = calcMuscleSets(weekW, false);
   const map = {};
+  const legacy = [];
   state.routines.forEach((rt) => {
     if (rt.id === 'rt-chest') map[rt.id] = mSets['가슴'] >= 8;
     else if (rt.id === 'rt-legs') map[rt.id] = (mSets['대퇴사두'] >= 6 || mSets['햄스트링'] >= 6);
     else if (rt.id === 'rt-back') map[rt.id] = mSets['광배'] >= 8;
     else if (rt.id === 'rt-shoulder') map[rt.id] = mSets['어깨'] >= 6;
-    else map[rt.id] = weekW.some(w => routineMatchesWorkout(rt, w));
+    else { map[rt.id] = false; legacy.push(rt); }
+  });
+  /* v5.31 — 이번 주 기록 1건은 루틴 1개만 체크한다(1:1 소모).
+     우선순위 ① w.routineId === rt.id ② w.title === rt.name ③ 괄호 앞 이름 일치 */
+  const score = (rt, w) => {
+    if (w.routineId && w.routineId === rt.id) return 3;
+    if (w.title && rt.name && w.title === rt.name) return 2;
+    if (rt.short && w.title && workoutTitleKey(w.title) === rt.short) return 1;
+    return 0;
+  };
+  weekW.slice().sort((a, b) => (a.date < b.date ? -1 : (a.date > b.date ? 1 : 0))).forEach((w) => {
+    let best = null, bestScore = 0;
+    legacy.forEach((rt) => {
+      if (map[rt.id]) return;
+      const sc = score(rt, w);
+      if (sc > bestScore) { bestScore = sc; best = rt; }
+    });
+    if (best) map[best.id] = true;
   });
   return map;
 }
@@ -17669,54 +17698,54 @@ function generateRecommendedPlan(draft) {
       }
     ]);
   } else if (days === 5) {
-    /* [S티어] 하이브리드 : 상체 · 하체 + Push · Pull · Legs → 전 부위 주 2회 */
-    splitTitle = '하이브리드 5분할 (상체 · 하체 + 밀기·당기기·하체)';
-    splitReason = `상체·하체로 한 주를 크게 나눈 뒤 밀기·당기기·하체를 더해, 주 5회로도 모든 주요 부위를 주 2회 자극합니다. 상체 날과 밀기·당기기·하체 날의 종목을 겹치지 않게 나눠 세션당 볼륨을 10세트 안팎으로 유지합니다.`;
+    /* v5.31 — 상·하 2회전 + 보강일. 척추·목·어깨 피로 누적을 줄이고
+       약점(팔·어깨·후면 삼각근)과 체지방 관리(Zone 2 유산소)를 함께 챙긴다. */
+    splitTitle = '상·하 2회전 + 보강 (주 5일)';
+    splitReason = `상체·하체를 두 번씩 돌려 주요 부위를 주 2회 자극하고, 마지막 날은 척추·대근육 피로가 적은 팔·어깨·후면 소근육 보강으로 채웁니다. 세션당 본세트는 12~15세트로 묶어 과부하를 막고, 보강일 끝에 Zone 2 유산소 15~20분을 더하면 체지방 관리까지 자연스럽게 이어집니다.`;
     const dayTags5 = ['월', '화', '수', '목', '금'];
-    const upper5 = [
+    const upperA5 = [
       mkEx('수렴형 머신 체스트 프레스', 40, true, true),
       mkEx('뉴트럴 그립 랫 풀다운', 40, true, false),
       mkEx('체스트 서포티드 티바 로우', 35, true, false),
       mkEx('숄더 프레스 머신', 30, true, false),
-      mkEx('원암 케이블 레터럴 레이즈', 7.5, false, false),
-      mkEx('케이블 트라이셉 푸쉬다운', 20, false, false)
+      mkEx('리버스 케이블 크로스오버', 7.5, false, false)
     ];
-    const lower5 = [
+    const lowerA5 = [
       mkEx('머신 시티드 레그 컬', 45, false, true),
       mkEx(isSenior ? '레그 프레스' : '핵 스쿼트', isSenior ? 80 : 65, true, true),
       mkEx('머신 레그 익스텐션', 55, false, false),
       mkEx('덤벨 런지', 10, true, false),
       mkEx(isSenior ? '머신 크런치' : '행잉 레그 레이즈', isSenior ? 25 : 0, false, false)
     ];
-    const push5 = [
+    const upperB5 = [
       mkEx('인클라인 덤벨 프레스', 14, true, true),
-      mkEx('펙 플라이 머신', 12.5, false, false),
-      mkEx('덤벨 숄더 프레스', 12, true, false),
-      mkEx('덤벨 레터럴 레이즈', 7, false, false),
-      mkEx('케이블 로프 트라이셉 익스텐션', 17.5, false, false)
-    ];
-    const pull5 = [
-      mkEx('랫 풀다운', 45, true, true),
+      mkEx('랫 풀다운', 45, true, false),
       mkEx('하이 로우 머신', 40, true, false),
-      mkEx('페이스 풀', 17.5, false, false),
-      mkEx('케이블 바이셉 컬', 17.5, false, false),
-      mkEx('켈소 슈러그', 30, false, false)
+      mkEx('덤벨 레터럴 레이즈', 7, false, false),
+      mkEx('케이블 트라이셉 푸쉬다운', 20, false, false)
     ];
-    const legs5 = [
+    const lowerB5 = [
       mkEx('바벨 루마니안 데드리프트', 45, true, true),
       mkEx('레그 프레스', 75, true, false),
       mkEx('라잉 레그 컬', 35, false, false),
       mkEx('케이블 힙 어브덕션', 10, false, false),
       mkEx('케이블 크런치', 25, false, false)
     ];
-    const names5 = [
-      ['rt-hyb-upper', '상체 (가슴·등·어깨·삼두)', '상체'],
-      ['rt-hyb-lower', '하체 (사두·햄스트링·둔근)', '하체'],
-      ['rt-hyb-push', '밀기 (가슴·어깨·삼두)', '밀기'],
-      ['rt-hyb-pull', '당기기 (등·이두·후면)', '당기기'],
-      ['rt-hyb-legs', '하체 (힙힌지·사두·코어)', '하체']
+    const access5 = [
+      mkEx('리버스 케이블 크로스오버', 7.5, false, false),
+      mkEx('페이스 풀', 17.5, false, false),
+      mkEx('베이지안 케이블 컬', 10, false, false),
+      mkEx('케이블 로프 트라이셉 익스텐션', 17.5, false, false),
+      mkEx('사이드 플랭크', 0, false, false)
     ];
-    const sets5 = [upper5, lower5, push5, pull5, legs5];
+    const names5 = [
+      ['rt-hyb-upper-a', '상체 A (가슴·광배·어깨)', '상체 A'],
+      ['rt-hyb-lower-a', '하체 A (사두·둔근·컬)', '하체 A'],
+      ['rt-hyb-upper-b', '상체 B (등상부·인클라인·후면·팔)', '상체 B'],
+      ['rt-hyb-lower-b', '하체 B (힙힌지·사두·둔근)', '하체 B'],
+      ['rt-hyb-accessory', '보강 (팔·어깨·후면 + 유산소)', '보강']
+    ];
+    const sets5 = [upperA5, lowerA5, upperB5, lowerB5, access5];
     routines = names5.map((n, i) => ({ id: n[0], name: n[1], short: n[2], dayTag: dayTags5[i], exercises: sets5[i] }));
   } else if (days === 6) {
     /* [A티어] 3분할 로테이션 × 2 — 기본 PPL 2회전, 40+ / 팔·어깨 간섭 완화 시 몸통·말단·하체 2회전 */
