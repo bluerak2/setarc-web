@@ -1,5 +1,5 @@
-// build 2026-12-16 · SETARC v5.32 (오늘 캡슐 테두리 · 6종 아트 재생성 · 스트레칭 완료 체크)
-const CACHE_NAME = 'setarc-v5.32';
+// build 2026-12-16 · SETARC v5.33 (스트레칭 시트 정리 · 운동 탭 동선/배너 · 휴식 바 오탭 방지 · 라이트 보조 라벨 대비)
+const CACHE_NAME = 'setarc-v5.33';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
 
 self.addEventListener('install', e => {

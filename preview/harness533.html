@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SETARC v5.33 layout harness</title>
+<style>
+  html,body{margin:0;background:#0b0e14;color:#cfe0ff;font:12px/1.5 ui-monospace,monospace}
+  iframe{border:0;display:block;background:#0f131a;width:360px;height:780px}
+  #out{white-space:pre-wrap;padding:8px;max-width:100%}
+</style>
+</head>
+<body>
+<iframe id="f" src="../index.html" width="360" height="780"></iframe>
+<pre id="out">booting…</pre>
+<script>
+const f = document.getElementById('f');
+const out = document.getElementById('out');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const R = {};
+
+function px(v){ return Math.round(v*10)/10; }
+function rect(el){ const r = el.getBoundingClientRect(); return {x:px(r.left),y:px(r.top),w:px(r.width),h:px(r.height),right:px(r.right),bottom:px(r.bottom)}; }
+
+async function measureRest(W){
+  f.width = W; f.height = 780;
+  await sleep(250);
+  const w = f.contentWindow, d = f.contentDocument;
+  const box = d.getElementById('float-rest');
+  const row = box.querySelector('.fr-row');
+  const btns = [...box.querySelectorAll('.fr-actions .fr-btn')].map(b => ({t:b.textContent.trim(), ...rect(b)}));
+  const sep = box.querySelector('.fr-sep');
+  const time = d.getElementById('fr-countdown');
+  const gaps = [];
+  for (let i=1;i<btns.length;i++) gaps.push(px(btns[i].x - (btns[i-1].x + btns[i-1].w)));
+  return {
+    W,
+    box: rect(box),
+    rowScroll: px(row.scrollWidth), rowClient: px(row.clientWidth),
+    rowOverflow: px(row.scrollWidth - row.clientWidth),
+    buttons: btns,
+    gaps,
+    sep: sep ? rect(sep) : null,
+    timeW: rect(time).w,
+    docScrollW: d.documentElement.scrollWidth, docClientW: d.documentElement.clientWidth,
+    cardPadBottom: w.getComputedStyle(d.getElementById('live-ex-cards')).paddingBottom,
+    firstExTop: d.querySelector('#live-ex-cards .ex-card') ? px(d.querySelector('#live-ex-cards .ex-card').getBoundingClientRect().top) : null,
+    innerH: w.innerHeight
+  };
+}
+
+async function run(){
+  await sleep(2600);
+  const w = f.contentWindow, d = f.contentDocument;
+  try {
+    /* 세션 + 루틴 데이터 */
+    w.state.routines = JSON.parse(JSON.stringify(w.DEFAULT_ROUTINES));
+    w.activeSession = {
+      started: true, title: '하체 A', date: w.todayISO(), memo: '',
+      cardioName: '트레드밀 (런닝머신) 경사 걷기', cardioMin: 15, cardioSpeed: 5.5, cardioIncline: 8,
+      cardioFirst: false, cardioOpen: false,
+      exercises: [
+        { name: '바벨 스쿼트', sets: [{weight:60,reps:10,done:false},{weight:60,reps:10,done:false}] },
+        { name: '레그 프레스', sets: [{weight:80,reps:12,done:false}] }
+      ]
+    };
+    w.uiState.currentTab = 'train';
+    w.uiState.trainListMode = false;
+    w.uiState.trainSub = 'today';
+    w.renderTrainTab();
+    await sleep(300);
+
+    /* 휴식 바 표시 */
+    w.startFloatingRest(95, '대근육 복합 · 테스트');
+    await sleep(400);
+    R.restBefore = {};
+    for (const W of [320, 360, 393, 430]) R['rest' + W] = await measureRest(W);
+
+    /* 키보드 입력 시 하단 바 숨김 */
+    d.body.classList.add('kb-open');
+    await sleep(80);
+    R.kbHidden = { restDisplay: w.getComputedStyle(d.getElementById('float-rest').parentNode).display,
+                   actionDisplay: w.getComputedStyle(d.getElementById('session-action-bar')).display };
+    d.body.classList.remove('kb-open');
+    await sleep(80);
+    R.kbRestored = { restDisplay: w.getComputedStyle(d.getElementById('float-rest').parentNode).display };
+    w.stopRest && w.stopRest();
+
+    /* 배너 우선순위: 복귀 + 주간 균형 동시 */
+    f.width = 360; f.height = 780;
+    await sleep(200);
+    w.uiState.trainListMode = true;
+    w.renderWeeklyBalanceBar = function(){ return '<div class="wb-bar" id="wb-bar"><button class="wb-main"><span>⚖️ 이번 주 가슴↑ · 등↓</span><span class="wb-tag">· 균형 맞추기</span></button><button class="wb-x">×</button></div>'; };
+    w.renderTrainTab();
+    await sleep(300);
+    const rb = d.getElementById('rb-compact');
+    const wb = d.getElementById('wb-bar');
+    const rt0 = d.querySelector('.rt-card');
+    R.banner = {
+      compactExists: !!rb, compactH: rb ? rect(rb).h : null,
+      wbExists: !!wb, wbH: wb ? rect(wb).h : null,
+      firstRoutineTop: rt0 ? px(rt0.getBoundingClientRect().top) : null,
+      innerH: w.innerHeight,
+      listHtmlHead: (d.getElementById('train-routine-list').innerHTML || '').slice(0, 120)
+    };
+
+    /* 배너 1개(균형만)일 때 */
+    w.activeSession = null;
+    w.renderTrainTab();
+    await sleep(200);
+    const rt1 = d.querySelector('.rt-card');
+    R.bannerOnlyBalance = { firstRoutineTop: rt1 ? px(rt1.getBoundingClientRect().top) : null };
+
+    /* 세션 화면 첫 종목 위치 (스트레칭 카드 포함) */
+    w.activeSession = {
+      started: true, title: '하체 A', date: w.todayISO(), memo: '',
+      cardioName: '트레드밀 (런닝머신) 경사 걷기', cardioMin: 15, cardioSpeed: 5.5, cardioIncline: 8,
+      cardioFirst: false, cardioOpen: false,
+      exercises: [{ name: '바벨 스쿼트', sets: [{weight:60,reps:10,done:false},{weight:60,reps:10,done:false}] }]
+    };
+    w.uiState.trainListMode = false;
+    w.renderTrainTab();
+    await sleep(300);
+    const sc = d.getElementById('st-bar');
+    const ex0 = d.querySelector('#live-ex-cards .ex-card');
+    R.session = {
+      stretchCard: sc ? rect(sc) : null,
+      firstExTop: ex0 ? px(ex0.getBoundingClientRect().top) : null,
+      innerH: w.innerHeight,
+      visibleWithoutScroll: ex0 ? (ex0.getBoundingClientRect().top < w.innerHeight - 40) : null
+    };
+
+    /* 스트레칭 시트: 완료 버튼 없음 확인 */
+    w.openStretchSheet();
+    await sleep(250);
+    const sheetHtml = d.getElementById('sheet-content').innerHTML || '';
+    R.stretchSheet = {
+      hasDonePill: sheetHtml.indexOf('st-done-pill') !== -1,
+      hasDoneText: sheetHtml.indexOf('완료') !== -1,
+      rows: (sheetHtml.match(/class="st-row"/g) || []).length,
+      buttons: (sheetHtml.match(/<button/g) || []).length
+    };
+    w.closeSheet();
+    await sleep(150);
+
+    /* 라이트 모드 --ink-3 대비 */
+    function lum(rgb){
+      const m = rgb.match(/\d+(\.\d+)?/g).slice(0,3).map(Number).map(c => c/255);
+      const f2 = c => c <= 0.03928 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4);
+      return 0.2126*f2(m[0]) + 0.7152*f2(m[1]) + 0.0722*f2(m[2]);
+    }
+    function cr(a,b){ const la=lum(a), lb=lum(b); const hi=Math.max(la,lb), lo=Math.min(la,lb); return Math.round(((hi+0.05)/(lo+0.05))*100)/100; }
+    d.body.className = (d.body.className.replace(/\s*theme-light/g,'') + ' theme-light').trim();
+    await sleep(200);
+    const caps = [...d.querySelectorAll('.cap')].slice(0, 40);
+    const samples = caps.map(el => {
+      const cs = w.getComputedStyle(el);
+      let bgEl = el, bg = 'rgba(0, 0, 0, 0)';
+      while (bgEl && (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent')) { bg = w.getComputedStyle(bgEl).backgroundColor; bgEl = bgEl.parentElement; }
+      return { color: cs.color, bg: bg };
+    }).filter(x => x.color && x.bg && x.bg !== 'rgba(0, 0, 0, 0)');
+    R.light = {
+      ink3: w.getComputedStyle(d.body).getPropertyValue('--ink-3').trim(),
+      surface2: w.getComputedStyle(d.body).getPropertyValue('--surface-2').trim(),
+      samples: samples.slice(0, 6),
+      worst: samples.map(x => cr(x.color, x.bg)).sort((a,b)=>a-b).slice(0,3)
+    };
+    d.body.className = d.body.className.replace(/\s*theme-light/g,'').trim();
+  } catch (e) {
+    R.error = String(e && e.stack || e);
+  }
+  window.__out = R;
+  out.textContent = JSON.stringify(R, null, 1);
+}
+window.addEventListener('load', () => { run(); });
+</script>
+</body>
+</html>
