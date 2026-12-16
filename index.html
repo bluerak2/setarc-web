@@ -9984,8 +9984,8 @@ function ibHistChartModel(key, selIdx) {
     + (sp.delta !== null && sp.delta !== 0 ? ' (' + (sp.delta > 0 ? '+' : '') + sp.delta.toFixed(1) + ')' : '');
   const tw = Math.min(IB_CHART_W - 8, 16 + tText.length * 5.6);
   const tx = Math.max(4, Math.min(IB_CHART_W - tw - 4, sp.x - tw / 2));
-  /* 배지가 곡선·Y축 눈금을 가리지 않도록 플롯 위쪽에 고정 (InBody 변화 그래프 방식) */
-  const ty = Math.max(2, Math.min(IB_CHART_PT - 19, sp.y - 26));
+  /* 배지가 곡선·Y축 눈금을 가리지 않도록 플롯 위쪽 여백에 고정 (InBody 변화 그래프 방식) */
+  const ty = 2;
 
   return {
     empty: false, def, series, n,
