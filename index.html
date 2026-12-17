@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.48</title>
+  <title>SETARC v5.49</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -764,7 +764,7 @@
       width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
       background: var(--bg-2); border-top: 1px solid var(--border-strong);
       border-radius: 26px 26px 0 0;
-      padding: 12px 18px calc(24px + var(--safe-bottom));
+      padding: 12px 18px calc(38px + var(--safe-bottom));
       transform: translateY(34px); transition: transform 300ms var(--ease);
     }
     .sheet-bg.open .sheet { transform: translateY(0); }
@@ -1446,7 +1446,7 @@
     .ob-field input { font-weight: 700; }
 
     /* Sheet & Toast */
-    .sheet { border-radius: 22px 22px 0 0; padding: 12px 20px calc(24px + var(--safe-bottom)); }
+    .sheet { border-radius: 22px 22px 0 0; padding: 12px 20px calc(38px + var(--safe-bottom)); }
     .toast { font-weight: 600; font-size: 14.3px; }
 
 
@@ -1899,7 +1899,7 @@
 
     /* Frosted 28px Bottom Sheet & Clean Accent Swatch */
     .sheet-bg { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-    .sheet { border-radius: 28px 28px 0 0; padding: 14px 20px calc(28px + var(--safe-bottom)); }
+    .sheet { border-radius: 28px 28px 0 0; padding: 14px 20px calc(42px + var(--safe-bottom)); }
     .swatch-dot {
       display: inline-block; width: 11px; height: 11px; border-radius: 50%;
       margin-right: 6px; vertical-align: -1px;
@@ -5312,7 +5312,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.48 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.49 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5394,7 +5394,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.48';
+const APP_VERSION = '5.49';
 const APP_BUILD_DATE = '2026.12.17';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -8125,7 +8125,7 @@ function getFunVolumeComparison(totalKg, seed) {
   return '오늘 ' + pick.name + ' ' + cnt + pick.unit + ' 무게를 들어 올렸어요!';
 }
 
-function openWorkoutCelebrationSheet(savedW, newPrList, weekCompleted) {
+function openWorkoutCelebrationSheet(savedW, newPrList, weekCompleted, big5Updated) {
   const info = calcWorkoutVolume(savedW);
   const cal = calcWorkoutCalories(savedW);
   const funMsg = info.vol > 0 ? getFunVolumeComparison(info.vol) : '유산소 완주! 심폐 지구력이 한 단계 올라갔어요!';
@@ -8133,6 +8133,13 @@ function openWorkoutCelebrationSheet(savedW, newPrList, weekCompleted) {
     ? `<div class="card" style="background:var(--volt-soft);border-color:var(--volt-border);padding:11px 13px;margin-bottom:12px;text-align:left;">
          <div style="font-size:13.8px;font-weight:700;color:var(--volt-text);margin-bottom:4px;">🏆 오늘 달성한 신기록 (PR)</div>
          <div style="font-size:14.3px;color:var(--ink);line-height:1.55;">${newPrList.join(' · ')}</div>
+       </div>`
+    : '';
+  /* v5.49 — 오늘 세션으로 5대 운동 최고 기록이 갱신되면 완료 화면에서 함께 알린다 */
+  const big5Html = (Array.isArray(big5Updated) && big5Updated.length)
+    ? `<div class="card" style="background:var(--teal-soft);border-color:var(--teal-border,var(--border-strong));padding:11px 13px;margin-bottom:12px;text-align:left;">
+         <div style="font-size:13.8px;font-weight:700;color:var(--teal-text);margin-bottom:4px;">📈 5대 운동 최고 기록 갱신</div>
+         <div style="font-size:14.3px;color:var(--ink);line-height:1.55;">${big5Updated.map(function (u) { return u.short + ' ' + u.w + 'kg × ' + u.r + '회 (1RM ' + u.e1 + 'kg)'; }).join(' · ')}</div>
        </div>`
     : '';
   openSheet(`
@@ -8146,6 +8153,7 @@ function openWorkoutCelebrationSheet(savedW, newPrList, weekCompleted) {
         <div class="card" style="padding:12px 6px;margin:0;"><div style="font-size:18.7px;font-weight:700;color:var(--teal-text);" class="num">~${cal.total}</div><div class="cap">소모 kcal</div></div>
       </div>
       ${prHtml}
+      ${big5Html}
       <div style="display:flex;flex-direction:column;gap:8px;">
         ${weekCompleted ? `<button type="button" class="btn-volt" onclick="closeSheet();switchTab('today');setTimeout(()=>openNextWeekOptimizerSheet(),220);">이번 주 완주! 다음 주 루틴 자동 세팅 →</button>` : ''}
         <button type="button" class="${weekCompleted ? 'btn-out' : 'btn-volt'}" onclick="closeSheet();uiState.reportSub='calendar';switchTab('report');">운동 분석 · 달력 보기</button>
@@ -9055,7 +9063,9 @@ const ANATOMY_FRONT_HEAT_PATHS = [
   ['어깨', 'M300.5,188.8 297.7,191.6 297.7,193.7 306.7,199.9 317.0,210.2 334.9,240.5 343.2,249.5 352.8,255.0 359.7,261.9 363.9,272.2 365.2,272.9 369.4,261.9 370.8,250.9 370.8,232.9 366.6,214.3 360.4,201.2 356.3,195.7 346.6,186.8 334.2,180.6 325.3,184.0 306.0,186.1Z'],
   ['가슴', 'M175.7,193.7 165.4,199.9 153.7,210.9 146.1,222.6 139.9,235.7 130.2,247.4 137.8,245.3 142.7,250.9 150.2,266.7 155.1,273.6 166.1,282.6 179.9,286.7 192.3,286.7 214.3,281.9 219.8,279.1 224.7,274.3 228.1,264.6 229.5,237.8 228.1,224.0 224.0,208.1 221.2,202.6 213.6,197.8 186.8,192.3Z'],
   ['가슴', 'M288.8,192.3 275.0,193.7 256.4,197.8 249.5,201.2 245.3,208.1 242.6,217.8 240.5,232.9 241.2,261.9 246.0,275.7 250.9,279.8 257.1,282.6 277.0,286.7 289.4,286.7 301.8,283.2 308.7,279.1 316.3,271.5 328.7,248.1 331.5,245.3 338.4,246.7 330.1,236.4 321.8,220.5 312.2,206.7 297.0,195.0 290.1,193.7Z'],
-  ['대퇴사두', 'M164.0,432.1 168.2,451.4 166.8,465.9 158.5,489.3 144.7,519.6 136.5,545.1 139.9,595.4 142.7,614.7 148.2,639.5 150.9,647.8 157.8,660.2 161.3,670.5 165.6,670.6 172.0,671.4 178.6,672.0 184.0,671.2 187.4,670.5 193.7,676.7 200.5,676.1 204.7,672.6 206.1,674.0 203.3,692.6 198.5,709.8 208.1,700.2 210.9,689.8 215.0,659.5 217.1,616.8 218.5,609.9 217.1,607.8 212.3,572.0 205.4,545.1 171.6,438.3Z'],
+  /* v5.49 — 화면 왼쪽 다리 대퇴사두 하단(무릎 위)이 뾰족하게 찢겨 보이던 path 를
+     오른쪽 다리 path 를 몸 중심(x=234.7) 기준으로 그대로 미러해 대칭·매끄럽게 맞췄다. */
+  ['대퇴사두', 'M164.1,432.8 172.4,439.0 172.4,442.4 205.5,545.8 212.3,573.4 217.2,607.8 218.5,609.9 216.5,622.3 215.1,660.2 211.0,689.1 208.2,700.2 198.6,709.8 201.0,686.4 191.4,683.0 181.4,680.2 172.4,677.6 167.0,675.2 164.0,672.0 165.0,668.2 162.7,670.5 161.4,670.5 159.3,663.0 151.7,649.2 148.3,638.8 140.0,597.5 136.5,543.0 146.2,515.5 158.6,489.3 166.9,465.9 168.2,450.7Z'],
   ['대퇴사두', 'M305.3,432.8 297.0,439.0 297.0,442.4 263.9,545.8 257.1,573.4 252.2,607.8 250.9,609.9 252.9,622.3 254.3,660.2 258.4,689.1 261.2,700.2 270.8,709.8 268.4,686.4 278.0,683.0 288.0,680.2 297.0,677.6 302.4,675.2 305.4,672.0 304.4,668.2 306.7,670.5 308.0,670.5 310.1,663.0 317.7,649.2 321.1,638.8 329.4,597.5 332.9,543.0 323.2,515.5 310.8,489.3 302.5,465.9 301.2,450.7Z']
 ];
 const ANATOMY_BACK_HEAT_PATHS = [
@@ -10705,6 +10715,8 @@ function suggestRoutineDraft() {
     return out.slice(0, want);
   };
   const names = pickDiverse(core.concat(extra), 4);
+  /* v5.49 — 같은 부위가 한 각도에만 몰리지 않게 한 종목을 다른 각도로 바꾼다 */
+  try { ensureAngleMixInNames(names); } catch (e) {}
   if (!names.length) names.push('덤벨 바이셉 컬');
 
   const exercises = names.map(n => {
@@ -11941,12 +11953,25 @@ function buildNextWeekOptimization() {
     }
   }
 
+  /* v5.49 — 한 주에 아예 없는 가슴·등 각도는 3세트로 채운다(편성은 유지) */
+  let angleAdds = [];
+  try { angleAdds = addMissingChestBackAngles(nextRoutines); } catch (e) { angleAdds = []; }
+  angleAdds.forEach(function (a) {
+    const nm = a.kind === 'chest' ? '가슴' : '등';
+    changes.push({
+      routine: a.routine, name: a.name, step: getExerciseStep(a.name),
+      before: a.routine + ' · ' + nm + ' ' + ANGLE_LABEL[a.kind][a.angle] + ' 없음',
+      after: (a.w > 0 ? a.w + 'kg×' : '') + a.r + '회 (3세트)',
+      tag: a.tag
+    });
+  });
+
   return {
     weekKey: start,
     completedCount: Object.values(getWeeklySplitStatus()).filter(Boolean).length,
     underMEV: underMEV, overMRV: overMRV, underDirect: underDirect, weekDirect: weekDirect,
     guideMap: guideMap, directFloor: directFloor, weeklySessions: weeklySessions,
-    readiness: rdy, ibStrat: ibStrat, postureAdded: postureAdded,
+    readiness: rdy, ibStrat: ibStrat, postureAdded: postureAdded, angleAdds: angleAdds,
     changes: changes, nextRoutines: nextRoutines
   };
 }
@@ -13247,8 +13272,8 @@ function applyWeeklyBalance() {
    · 설정에서 끌 수 있고, ×로 오늘 세션만 닫을 수 있으며, 탭하면 자세 요령·권장 무게·횟수와 완료 체크.
    ========================================================================= */
 const STRETCH_DEFS = [
-  { key: 'chest', short: '폼롤러 흉추', muscles: ['가슴'], name: '폼롤러 흉추 스트레칭', tool: '폼롤러', load: '맨몸', dose: '30초 × 2',
-    how: '폼롤러를 등(흉추) 아래에 두고 깍지 낀 채 가슴을 위로 열어 신전합니다.', fig: '<svg class="st-svg" viewBox="0 0 120 100" role="img" aria-label="폼롤러 흉추 스트레칭 동작 그림"><g class="fr1"><line x1="6.0" y1="93.0" x2="114.0" y2="93.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.0" stroke-linecap="round"/><line x1="60.0" y1="86.0" x2="60.0" y2="93.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.0" stroke-linecap="round"/><circle cx="60.0" cy="82.0" r="9.0" fill="none" stroke="var(--st-eq,#8d97a6)" stroke-width="2"/><line x1="96.0" y1="86.0" x2="84.0" y2="74.0" stroke="var(--st-body,#eef3f8)" stroke-width="13.0" stroke-linecap="round"/><line x1="84.0" y1="74.0" x2="64.0" y2="66.0" stroke="var(--st-body,#eef3f8)" stroke-width="13.0" stroke-linecap="round"/><line x1="64.0" y1="66.0" x2="52.0" y2="62.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="64.0" y1="68.0" x2="78.0" y2="56.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="78.0" y1="56.0" x2="90.0" y2="50.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="96.0" y1="86.0" x2="106.0" y2="78.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="106.0" y1="78.0" x2="112.0" y2="90.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><circle cx="46.0" cy="60.0" r="7.0" fill="var(--st-body,#eef3f8)"/><line x1="84.0" y1="74.0" x2="66.0" y2="68.0" stroke="var(--st-accent,#e5484d)" stroke-width="9.0" stroke-linecap="round"/></g><g class="fr2"><line x1="6.0" y1="93.0" x2="114.0" y2="93.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.0" stroke-linecap="round"/><line x1="60.0" y1="86.0" x2="60.0" y2="93.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.0" stroke-linecap="round"/><circle cx="60.0" cy="82.0" r="9.0" fill="none" stroke="var(--st-eq,#8d97a6)" stroke-width="2"/><line x1="96.0" y1="86.0" x2="86.0" y2="78.0" stroke="var(--st-body,#eef3f8)" stroke-width="13.0" stroke-linecap="round"/><line x1="86.0" y1="78.0" x2="66.0" y2="62.0" stroke="var(--st-body,#eef3f8)" stroke-width="13.0" stroke-linecap="round"/><line x1="66.0" y1="62.0" x2="56.0" y2="56.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="66.0" y1="64.0" x2="80.0" y2="50.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="80.0" y1="50.0" x2="92.0" y2="44.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="96.0" y1="86.0" x2="106.0" y2="78.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="106.0" y1="78.0" x2="112.0" y2="90.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><circle cx="50.0" cy="52.0" r="7.0" fill="var(--st-body,#eef3f8)"/><line x1="86.0" y1="78.0" x2="68.0" y2="62.0" stroke="var(--st-accent,#e5484d)" stroke-width="9.0" stroke-linecap="round"/></g></svg>' },
+  { key: 'chest', short: '폼롤러 흉추', muscles: ['가슴'], name: '폼롤러 흉추 스트레칭', tool: '폼롤러', load: '맨몸', dose: '10회 × 2',
+    how: '폼롤러를 등(흉추) 아래에 두고 깍지 낀 채 가슴을 위로 열었다 돌아오는 동작을 10회 천천히 반복합니다.', fig: '<svg class="st-svg" viewBox="0 0 120 100" role="img" aria-label="폼롤러 흉추 스트레칭 동작 그림"><g class="fr1"><line x1="6.0" y1="93.0" x2="114.0" y2="93.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.0" stroke-linecap="round"/><line x1="60.0" y1="86.0" x2="60.0" y2="93.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.0" stroke-linecap="round"/><circle cx="60.0" cy="82.0" r="9.0" fill="none" stroke="var(--st-eq,#8d97a6)" stroke-width="2"/><line x1="96.0" y1="86.0" x2="84.0" y2="74.0" stroke="var(--st-body,#eef3f8)" stroke-width="13.0" stroke-linecap="round"/><line x1="84.0" y1="74.0" x2="64.0" y2="66.0" stroke="var(--st-body,#eef3f8)" stroke-width="13.0" stroke-linecap="round"/><line x1="64.0" y1="66.0" x2="52.0" y2="62.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="64.0" y1="68.0" x2="78.0" y2="56.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="78.0" y1="56.0" x2="90.0" y2="50.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="96.0" y1="86.0" x2="106.0" y2="78.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="106.0" y1="78.0" x2="112.0" y2="90.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><circle cx="46.0" cy="60.0" r="7.0" fill="var(--st-body,#eef3f8)"/><line x1="84.0" y1="74.0" x2="66.0" y2="68.0" stroke="var(--st-accent,#e5484d)" stroke-width="9.0" stroke-linecap="round"/></g><g class="fr2"><line x1="6.0" y1="93.0" x2="114.0" y2="93.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.0" stroke-linecap="round"/><line x1="60.0" y1="86.0" x2="60.0" y2="93.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.0" stroke-linecap="round"/><circle cx="60.0" cy="82.0" r="9.0" fill="none" stroke="var(--st-eq,#8d97a6)" stroke-width="2"/><line x1="96.0" y1="86.0" x2="86.0" y2="78.0" stroke="var(--st-body,#eef3f8)" stroke-width="13.0" stroke-linecap="round"/><line x1="86.0" y1="78.0" x2="66.0" y2="62.0" stroke="var(--st-body,#eef3f8)" stroke-width="13.0" stroke-linecap="round"/><line x1="66.0" y1="62.0" x2="56.0" y2="56.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="66.0" y1="64.0" x2="80.0" y2="50.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="80.0" y1="50.0" x2="92.0" y2="44.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="96.0" y1="86.0" x2="106.0" y2="78.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="106.0" y1="78.0" x2="112.0" y2="90.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><circle cx="50.0" cy="52.0" r="7.0" fill="var(--st-body,#eef3f8)"/><line x1="86.0" y1="78.0" x2="68.0" y2="62.0" stroke="var(--st-accent,#e5484d)" stroke-width="9.0" stroke-linecap="round"/></g></svg>' },
   { key: 'back', short: '데드행', muscles: ['광배', '승모'], name: '데드행 매달리기', tool: '철봉 / 풀업 바', load: '맨몸', dose: '30초 × 2',
     how: '바를 잡고 온몸의 힘을 완전히 빼고 죽은 듯이 쭉 늘어집니다.', fig: '<svg class="st-svg" viewBox="0 0 120 100" role="img" aria-label="데드행 매달리기 동작 그림"><g class="fr1"><line x1="24.0" y1="14.0" x2="96.0" y2="14.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.4" stroke-linecap="round"/><line x1="24.0" y1="14.0" x2="24.0" y2="24.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.2" stroke-linecap="round"/><line x1="96.0" y1="14.0" x2="96.0" y2="24.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.2" stroke-linecap="round"/><line x1="40.0" y1="15.0" x2="50.0" y2="33.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="80.0" y1="15.0" x2="70.0" y2="33.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="60.0" y1="34.0" x2="60.0" y2="64.0" stroke="var(--st-body,#eef3f8)" stroke-width="13.0" stroke-linecap="round"/><line x1="60.0" y1="64.0" x2="56.0" y2="79.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="56.0" y1="79.0" x2="55.0" y2="92.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="60.0" y1="64.0" x2="64.0" y2="79.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="64.0" y1="79.0" x2="65.0" y2="92.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><circle cx="60.0" cy="27.0" r="7.0" fill="var(--st-body,#eef3f8)"/><line x1="55.5" y1="37.0" x2="55.5" y2="58.0" stroke="var(--st-accent,#e5484d)" stroke-width="4.5" stroke-linecap="round"/><line x1="64.5" y1="37.0" x2="64.5" y2="58.0" stroke="var(--st-accent,#e5484d)" stroke-width="4.5" stroke-linecap="round"/></g><g class="fr2"><line x1="24.0" y1="14.0" x2="96.0" y2="14.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.4" stroke-linecap="round"/><line x1="24.0" y1="14.0" x2="24.0" y2="24.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.2" stroke-linecap="round"/><line x1="96.0" y1="14.0" x2="96.0" y2="24.0" stroke="var(--st-eq,#8d97a6)" stroke-width="2.2" stroke-linecap="round"/><line x1="40.0" y1="15.0" x2="51.0" y2="37.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="80.0" y1="15.0" x2="69.0" y2="37.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="60.0" y1="38.0" x2="60.0" y2="68.0" stroke="var(--st-body,#eef3f8)" stroke-width="13.0" stroke-linecap="round"/><line x1="60.0" y1="68.0" x2="56.0" y2="82.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="56.0" y1="82.0" x2="55.0" y2="94.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="60.0" y1="68.0" x2="64.0" y2="82.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><line x1="64.0" y1="82.0" x2="65.0" y2="94.0" stroke="var(--st-body,#eef3f8)" stroke-width="8.0" stroke-linecap="round"/><circle cx="60.0" cy="30.0" r="7.0" fill="var(--st-body,#eef3f8)"/><line x1="55.5" y1="41.0" x2="55.5" y2="61.0" stroke="var(--st-accent,#e5484d)" stroke-width="4.5" stroke-linecap="round"/><line x1="64.5" y1="41.0" x2="64.5" y2="61.0" stroke="var(--st-accent,#e5484d)" stroke-width="4.5" stroke-linecap="round"/></g></svg>' },
   { key: 'shoulder', short: '케이블 로테이션', muscles: ['어깨'], name: '케이블 익스터널 로테이션', tool: '케이블 머신 (양쪽 · 크로스오버)', load: '최저 핀 (2.5~5kg)', dose: '양팔 동시 15회 × 2',
@@ -16943,13 +16968,15 @@ function saveFinishedSession() {
     routineId: activeSession.sourceRtId || null /* v5.27b — 루틴 재적용 뒤에도 Day ✓ 가 유지되게 */
   };
   state.workouts.push(savedWorkout);
+  /* v5.49 — 완료 세트에 5대 운동이 있으면 최고 기록(state.inbody.lifts)을 자동 갱신 */
+  const big5Updated = syncBig5LiftRecords(finalExs);
   saveState();
   uiState.selectedCalDate = savedWorkout.date;
   clearSession();
   closeSheet();
 
   const weekCompleted = Object.values(getWeeklySplitStatus()).filter(Boolean).length >= state.routines.length;
-  setTimeout(function() { openWorkoutCelebrationSheet(savedWorkout, newPrList, weekCompleted); }, 180);
+  setTimeout(function() { openWorkoutCelebrationSheet(savedWorkout, newPrList, weekCompleted, big5Updated); }, 180);
 }
 function discardSession() { clearSession(); closeSheet(); showToast('운동을 취소했습니다'); switchTab('today'); }
 function clearSession() { clearInterval(elapsedTimer); stopRest(); releaseWakeLock(); activeSession = null; elapsedSec = 0; sessionAccumSec = 0; sessionResumedAt = 0; isPaused = false; saveActiveSession(); document.getElementById('dock-live-dot').classList.remove('show'); updateStickyActionBar(); }
@@ -19191,7 +19218,389 @@ function applyWeeklyDays(n) {
   showToast(`주 ${n}회 · ${plan.splitTitle} 루틴으로 새로 짰습니다`);
 }
 
-function generateRecommendedPlan(draft) {
+
+/* =========================================================================
+   v5.49 — 가슴·등 '부위 각도' 메타 + 운동과학 근거 목표 비율
+   · 가슴: 중부(플랫 프레스·플라이) / 상부(인클라인·로우→하이 케이블) / 하부(디클라인·딥스·하이→로우)
+     근거 — 플랫 프레스·플라이는 흉골두(중부)를 중심으로 하부까지 고르게 자극하고, 인클라인 30~44°가
+     쇄골두(상부) 성장을 유의하게 보완한다(Chaves et al.; Rodríguez-Ridao et al.; Stronger By Science 정리).
+     하부(딥스·디클라인)는 보조 비율로 충분하다.
+     → 주간 가슴 볼륨 목표: 중부 45~50% : 상부 35~40% : 하부 15~20%
+   · 등: 수직·상부(랫 풀다운·풀업·하이 로우) / 중부(미드·와이드·T바·메도우즈·리니어 로우) /
+         하부(로우 로우·내로우 시티드 로우·원암 덤벨 로우·광배 고립)
+     근거 — 수직 당기기(어깨 내전)와 수평 당기기(견갑 후인 위주 상·중부 로우 vs 팔꿈치를 몸통에 붙인
+     신전 위주 하부 광배 로우)의 균형이 등 발달의 핵심이다(Stronger By Science; Israetel RP).
+     → 주간 등 볼륨 목표: 수직·상부 45% : 중부 30~35% : 하부 20~25%
+   · 가슴 2종목이면 플랫(중부)+인클라인(상부)를 우선하고, 3종목 이상·분할 회전에서는 하부 각도를 채운다.
+   ========================================================================= */
+const CHEST_ANGLE_TARGET = { mid: 0.475, upper: 0.375, lower: 0.15 };
+const BACK_ANGLE_TARGET = { vertical: 0.45, mid: 0.325, low: 0.225 };
+const ANGLE_LABEL = {
+  chest: { mid: '중부', upper: '상부', lower: '하부' },
+  back: { vertical: '수직·상부', mid: '중부', low: '하부' }
+};
+function angleTargetMap(kind) { return kind === 'chest' ? CHEST_ANGLE_TARGET : BACK_ANGLE_TARGET; }
+function anglePriorityList(kind) {
+  /* 목표 비중이 큰 각도부터 채운다 (가슴 mid 47.5 > upper 37.5 > lower 15 / 등 vertical 45 > mid 32.5 > low 22.5) */
+  const t = angleTargetMap(kind);
+  return Object.keys(t).sort(function (a, b) { return t[b] - t[a]; });
+}
+
+function getChestAngle(name) {
+  const n = String(name || '');
+  const prim = (getMuscleInfo(n).primary || []);
+  if (prim.indexOf('가슴') < 0) return null;
+  if (/디클라인|딥스|하이투로우|하이 투 로우|하이-투-로우|하이 케이블/.test(n)) return 'lower';
+  if (/인클라인|랜드마인|로우 케이블|로우케이블|케이블 로우 플라이/.test(n)) return 'upper';
+  return 'mid';
+}
+function getBackAngle(name) {
+  const n = String(name || '');
+  const prim = (getMuscleInfo(n).primary || []);
+  if (!(prim.indexOf('광배') >= 0 || prim.indexOf('승모') >= 0 || prim.indexOf('척추기립근') >= 0)) return null;
+  if (/슈러그/.test(n)) return null; /* 승모 슈러그는 각도 밸런스 계산에서 제외 */
+  if (/로우 로우|내로우|원암 덤벨 로우|^덤벨 로우$|크록 로우|언더그립|풀오버|풀어라운드|스트레이트 암/.test(n)) return 'low';
+  if (/풀업|풀 업|친업|풀다운|풀 다운|하이 로우|하이로우|롱풀/.test(n)) return 'vertical';
+  return 'mid';
+}
+function getRegionAngle(name, kind) { return kind === 'chest' ? getChestAngle(name) : getBackAngle(name); }
+
+/* 한 세션(또는 한 주)의 각도별 '본세트' 분포 */
+function angleProfileOf(exercises, kind) {
+  const target = angleTargetMap(kind);
+  const setsByAngle = {};
+  let total = 0;
+  (exercises || []).forEach(function (ex) {
+    if (!ex || !ex.name) return;
+    const a = getRegionAngle(ex.name, kind);
+    if (!a) return;
+    const cnt = (ex.sets || []).filter(function (s) { return !s.warm; }).length || 3;
+    setsByAngle[a] = (setsByAngle[a] || 0) + cnt;
+    total += cnt;
+  });
+  const shares = {};
+  Object.keys(target).forEach(function (k) { shares[k] = total ? (setsByAngle[k] || 0) / total : 0; });
+  return { kind: kind, total: total, sets: setsByAngle, shares: shares, target: target };
+}
+function weekAngleProfile(routines, kind) {
+  const all = [];
+  (routines || []).forEach(function (rt) { (rt.exercises || []).forEach(function (ex) { all.push(ex); }); });
+  return angleProfileOf(all, kind);
+}
+
+/* 부족한 각도를 채울 후보 종목
+   · 자동 추천 제외 목록·이미 쓰는 이름은 뺀다.
+   · 티어(S>A>B>C) → 바벨 프리웨이트 → 헬스장 보유 머신 → 케이블·덤벨 순으로 고른다.
+     (보조 장비가 필요한 '중량 · 어시스트' 변형은 뒤로) */
+function angleCandidateScore(n) {
+  const rank = { S: 4, A: 3, B: 2, C: 1 };
+  let sc = (rank[getExerciseTier(n)] || 2) * 10 + (EX_EFFECTIVENESS_SCORE[n] || 13);
+  const eq = getExerciseEquipType(n);
+  if (eq === 'barbell') sc += 14;
+  else if (GYM_EQ_EX.has(n)) sc += 10;
+  else if (eq === 'machine') sc += 6;
+  else if (eq === 'cable') sc += 4;
+  else if (eq === 'dumbbell') sc += 3;
+  if (/중량 |어시스트 /.test(n)) sc -= 8;
+  return sc;
+}
+function angleCandidates(kind, angle, usedNames) {
+  const used = usedNames || [];
+  const out = [];
+  Object.keys(EXERCISE_DB).forEach(function (n) {
+    if (HIDDEN_DUPLICATE_EX.has(n) || isRecDemoted(n)) return;
+    if (used.indexOf(n) >= 0) return;
+    if (getRegionAngle(n, kind) !== angle) return;
+    out.push(n);
+  });
+  out.sort(function (a, b) { return angleCandidateScore(b) - angleCandidateScore(a); });
+  return out;
+}
+function pickAngleCandidate(kind, angle, donorName, usedNames) {
+  const donorPrim = (getMuscleInfo(donorName).primary || []);
+  const donorCompound = donorPrim.length > 1;
+  const wantMus = kind === 'chest' ? ['가슴'] : ['광배', '승모', '척추기립근'];
+  const list = angleCandidates(kind, angle, usedNames).filter(function (n) {
+    const p = getMuscleInfo(n).primary || [];
+    if (!p.some(function (m) { return wantMus.indexOf(m) >= 0; })) return false;
+    if (donorCompound && p.length < 2) return false; /* 복합 종목 자리에는 복합 종목만 */
+    return true;
+  });
+  return list[0] || null;
+}
+/* 루틴 안 종목 하나를 다른 종목으로 교체 (세트 수·RIR 유지, 무게는 새 종목 기준으로 다시 계산) */
+function swapRoutineExercise(rt, exIdx, newName) {
+  const ex = rt && (rt.exercises || [])[exIdx];
+  if (!ex || !newName || newName === ex.name) return false;
+  if ((ex.sets || []).some(function (s) { return s.done; })) return false; /* 이미 완료한 종목은 보호 */
+  const workFirst = (ex.sets || []).filter(function (s) { return !s.warm; })[0] || {};
+  const reps = Number(workFirst.r) || 10;
+  const last = lastLoggedSetFor(newName);
+  const w = normalizeExerciseWeight(newName, last ? last.w : estimateSmartStarterWeight(newName, reps));
+  ex.name = newName;
+  ex.sets = (ex.sets || []).map(function (s) {
+    if (s.warm) return Object.assign({}, s, { w: normalizeExerciseWeight(newName, calcWarmupWeightKg(newName, w)) });
+    return Object.assign({}, s, { w: w });
+  });
+  return true;
+}
+
+/* 한 주 루틴의 가슴·등 각도 균형 보정
+   ① 아예 없는 각도(가슴 상부·하부 / 등 하부 등)를 넘치는 각도의 종목을 바꿔 채운다.
+   ② 한 각도가 목표보다 15%p 넘게 몰려 있으면 가장 적은 각도로 한 번 더 옮긴다.
+   · 이미 완료한 세트가 있는 종목, 그 각도의 마지막 남은 종목, 5대 운동은 건드리지 않는다.
+   · 한 번 채운 각도는 다시 비우지 않는다(진동 방지). */
+function balanceChestBackAngles(routines, opts) {
+  const swaps = [];
+  if (!Array.isArray(routines) || !routines.length) return swaps;
+  const perKind = Number((opts && opts.maxSwaps) || 3);
+  const rank = { S: 4, A: 3, B: 2, C: 1 };
+  ['chest', 'back'].forEach(function (kind) {
+    let budget = perKind;
+    const target = angleTargetMap(kind);
+    const priority = anglePriorityList(kind);
+    const filled = {};
+    let trims = 0;
+    let guard = 0;
+    while (budget > 0 && guard < 6) {
+      guard++;
+      const entries = [];
+      routines.forEach(function (rt) {
+        (rt.exercises || []).forEach(function (ex, ei) {
+          const a = getRegionAngle(ex && ex.name, kind);
+          if (a) entries.push({ rt: rt, ei: ei, ex: ex, angle: a });
+        });
+      });
+      if (entries.length < 2) break;
+      let total = 0;
+      const setsBy = {};
+      entries.forEach(function (o) {
+        const c = Math.max(1, (o.ex.sets || []).filter(function (x) { return !x.warm; }).length);
+        setsBy[o.angle] = (setsBy[o.angle] || 0) + c;
+        total += c;
+      });
+      const share = function (a) { return (setsBy[a] || 0) / (total || 1); };
+      /* ① 비어 있는 각도 채우기 */
+      let need = priority.filter(function (a) {
+        if (filled[a] || (setsBy[a] || 0)) return false;
+        /* 그 부위 종목이 2개뿐이면 비중 25% 이상인 각도만 채운다(작은 각도는 3종목 이상일 때) */
+        return target[a] >= 0.25 || entries.length >= 3;
+      })[0];
+      /* ② 한쪽에 너무 몰린 경우 가장 적은 각도로 옮기기 */
+      if (!need && trims < 2) {
+        /* 세트 수 기준으로 판단한다: 목표보다 '한 종목(약 3세트) 이상' 넘치고 모자랄 때만 옮긴다
+           (3종목씩 고르게 있는 작은 표본에서 비율만 보고 흔들지 않게) */
+        const excess = function (a) { return (setsBy[a] || 0) - target[a] * total; };
+        const over = priority.filter(function (a) { return excess(a) >= 3.5; })
+          .sort(function (a, b) { return excess(b) - excess(a); })[0];
+        const under = priority.filter(function (a) { return a !== over && excess(a) <= -3.5; })
+          .sort(function (a, b) { return excess(a) - excess(b); })[0];
+        if (over && under) { need = under; trims++; }
+      }
+      if (!need) break;
+      const donors = entries.slice().sort(function (a, b) {
+        const sa = share(a.angle) - target[a.angle];
+        const sb = share(b.angle) - target[b.angle];
+        if (Math.abs(sa - sb) > 0.02) return sb - sa;
+        /* 같은 각도 안에서는 고립 종목 → 낮은 티어 → 뒤쪽 종목 순으로 내보낸다 */
+        const pa = (getMuscleInfo(a.ex.name).primary || []).length;
+        const pb = (getMuscleInfo(b.ex.name).primary || []).length;
+        if (pa !== pb) return pa - pb;
+        const ra = rank[getExerciseTier(a.ex.name)] || 2;
+        const rb = rank[getExerciseTier(b.ex.name)] || 2;
+        if (ra !== rb) return ra - rb;
+        return b.ei - a.ei;
+      });
+      const used = [];
+      routines.forEach(function (rt) { (rt.exercises || []).forEach(function (ex) { used.push(ex.name); }); });
+      let done = false;
+      for (let i = 0; i < donors.length && !done; i++) {
+        const d = donors[i];
+        if (d.angle === need) continue;
+        if (big5LiftKeyFor(d.ex.name)) continue; /* 5대 운동은 각도 보정으로 건드리지 않는다 */
+        const remain = entries.filter(function (o) { return o.angle === d.angle && o !== d; }).length;
+        /* 그 각도의 마지막 종목은 원칙적으로 남긴다 — 단 그 각도가 목표보다 많으면 내보낼 수 있다 */
+        if (remain < 1 && share(d.angle) <= target[d.angle] + 0.02) continue;
+        const cand = pickAngleCandidate(kind, need, d.ex.name, used);
+        if (!cand) continue;
+        const fromName = d.ex.name;
+        if (swapRoutineExercise(d.rt, d.ei, cand)) {
+          swaps.push({ kind: kind, angle: need, from: fromName, to: cand, routine: d.rt.name });
+          filled[need] = 1;
+          budget--;
+          done = true;
+        }
+      }
+      if (!done) { filled[need] = 1; break; }
+    }
+  });
+  return swaps;
+}
+
+/* 새 루틴 초안: 같은 부위가 한 각도에만 몰리면 한 종목을 부족한 각도로 바꾼다 */
+function ensureAngleMixInNames(names) {
+  if (!Array.isArray(names) || names.length < 2) return names;
+  ['chest', 'back'].forEach(function (kind) {
+    const picks = names.map(function (n, i) { return { n: n, i: i, a: getRegionAngle(n, kind) }; })
+      .filter(function (o) { return !!o.a; });
+    if (picks.length < 2) return;
+    const have = picks.map(function (o) { return o.a; });
+    const need = anglePriorityList(kind).filter(function (a) { return have.indexOf(a) < 0; })[0];
+    if (!need) return;
+    const donor = picks.slice().sort(function (a, b) { return b.i - a.i; })[0];
+    const cand = pickAngleCandidate(kind, need, donor.n, names);
+    if (cand) names[donor.i] = cand;
+  });
+  return names;
+}
+
+/* 다음 주 자동 세팅: 한 주에 아예 없는 각도만 3세트로 보강 (사용자 편성은 유지) */
+function addMissingChestBackAngles(routines) {
+  const added = [];
+  if (!Array.isArray(routines) || !routines.length) return added;
+  ['chest', 'back'].forEach(function (kind) {
+    const prof = weekAngleProfile(routines, kind);
+    if (prof.total < 3) return;
+    const target = angleTargetMap(kind);
+    const miss = anglePriorityList(kind).filter(function (a) { return !(prof.sets[a] || 0) && target[a] >= 0.14; })[0];
+    if (!miss) return;
+    const wantMus = kind === 'chest' ? ['가슴'] : ['광배', '승모'];
+    const hosts = routines.filter(function (rt) {
+      const exs = rt.exercises || [];
+      if (exs.length >= 6) return false;
+      return exs.some(function (ex) {
+        const p = getMuscleInfo(ex.name).primary || [];
+        return p.some(function (m) { return wantMus.indexOf(m) >= 0; });
+      });
+    });
+    if (!hosts.length) return;
+    const host = hosts.slice().sort(function (a, b) { return (a.exercises || []).length - (b.exercises || []).length; })[0];
+    const used = [];
+    routines.forEach(function (rt) { (rt.exercises || []).forEach(function (ex) { used.push(ex.name); }); });
+    const cand = pickAngleCandidate(kind, miss, kind === 'chest' ? '바벨 벤치 프레스' : '랫 풀다운', used);
+    if (!cand) return;
+    const w = normalizeExerciseWeight(cand, estimateSmartStarterWeight(cand, 10));
+    host.exercises = host.exercises || [];
+    host.exercises.push({
+      name: cand,
+      sets: [{ w: w, r: 10, warm: false, rir: 2 }, { w: w, r: 10, warm: false, rir: 2 }, { w: w, r: 10, warm: false, rir: 1 }]
+    });
+    added.push({
+      routine: host.name, name: cand, kind: kind, angle: miss, w: w, r: 10,
+      tag: (kind === 'chest' ? '가슴 ' : '등 ') + ANGLE_LABEL[kind][miss] + ' 각도 보강'
+    });
+  });
+  return added;
+}
+
+/* =========================================================================
+   v5.49 — 5대 운동을 주간 루틴에 '가끔' 자연스럽게 섞기
+   · 바벨·스미스·랙을 쓰는 플랜(프리웨이트 가능 환경)에서만 동작한다.
+   · 회전 순서(데드리프트 → OHP → 바벨 로우)를 주차에 따라 하나씩, 주 1회(주 5일 이상이면 2회까지)만 넣는다.
+   · OHP·바벨 로우는 같은 동작 패턴의 머신·케이블 종목 자리를 바꿔 넣어 운동 시간이 늘지 않게 하고,
+     데드리프트는 무게·세트를 보수적으로(3세트 × 6회 · RIR 3) 잡아 하체·후면 날 뒤쪽에만 더한다.
+   · 이미 주간 루틴에 5대 운동이 있으면 그 종목은 건너뛴다(중복·과도한 편성 방지).
+   ========================================================================= */
+const BIG5_INJECT_DEFS = {
+  deadlift: { name: '컨벤셔널 데드리프트', reps: 6, sets: 3, rir: 3, dayRe: /하체|후면|전신/ },
+  ohp: { name: '바벨 오버헤드 프레스 (밀리터리)', reps: 8, sets: 3, rir: 2, dayRe: /어깨|상체|밀기|전신/ },
+  row: { name: '바벨 로우', reps: 8, sets: 3, rir: 2, dayRe: /등|후면|상체|당기기|전신/ }
+};
+function barbellFriendlyPlan(routines) {
+  const barRe = /바벨|스미스|랙|티바|이지바/;
+  return (routines || []).some(function (rt) {
+    return (rt.exercises || []).some(function (ex) { return barRe.test(String((ex && ex.name) || '')); });
+  });
+}
+function isoWeekIndex(iso) {
+  const d = iso ? parseDate(iso) : new Date();
+  const start = new Date(d.getFullYear(), 0, 1);
+  return Math.floor(((d - start) / 86400000 + start.getDay()) / 7);
+}
+function nextBig5RotationLift(iso) {
+  const order = ['deadlift', 'ohp', 'row'];
+  const w = isoWeekIndex(iso);
+  return order[((w % order.length) + order.length) % order.length];
+}
+function maybeInjectBig5Lift(routines, opts) {
+  const injected = [];
+  if (!Array.isArray(routines) || !routines.length) return injected;
+  if (opts && opts.big5 === false) return injected;
+  if (!barbellFriendlyPlan(routines)) return injected;
+  const present = {};
+  routines.forEach(function (rt) {
+    (rt.exercises || []).forEach(function (ex) { const k = big5LiftKeyFor(ex.name); if (k) present[k] = 1; });
+  });
+  const order = ['deadlift', 'ohp', 'row'];
+  const first = (opts && opts.lift && BIG5_INJECT_DEFS[opts.lift]) ? opts.lift : nextBig5RotationLift(opts && opts.date);
+  const plan = [first];
+  const weeklyDays = Number((opts && opts.weeklyDays) || routines.length) || 4;
+  if (weeklyDays >= 5) {
+    order.forEach(function (k) { if (k !== first && plan.length < 2) plan.push(k); });
+  }
+  plan.forEach(function (key) {
+    if (present[key]) return;
+    const def = BIG5_INJECT_DEFS[key];
+    if (!def || !EXERCISE_DB[def.name]) return;
+    /* 같은 부위를 이미 하는 날 중 가장 짧은 Day 에 '두 번째 종목'으로 더한다 */
+    const hosts = routines.filter(function (rt) {
+      const exs = rt.exercises || [];
+      if (exs.length >= 6) return false;
+      if (!def.dayRe.test(String(rt.name || ''))) return false;
+      if (exs.some(function (ex) { return ex && ex.name === def.name; })) return false;
+      if (key === 'deadlift') {
+        /* 이미 힙 힌지(루마니안 등)를 하는 날에는 데드리프트를 겹쳐 넣지 않는다 */
+        if (exs.some(function (ex) {
+          const k = big5LiftKeyFor(ex.name);
+          return k === 'deadlift' || getExercisePattern(ex.name) === 'leg_hinge';
+        })) return false;
+      }
+      return true;
+    });
+    if (!hosts.length) {
+      /* 세션이 이미 6종목이면, 같은 부위·같은 패턴의 머신·케이블 종목 자리를 5대 운동으로 바꾼다 */
+      const swapPat = key === 'row' ? ['back_lat_row', 'back_upper_row'] : (key === 'ohp' ? ['shoulder_press'] : []);
+      if (swapPat.length) {
+        let hit = null;
+        routines.forEach(function (rt) {
+          if (hit) return;
+          (rt.exercises || []).forEach(function (ex, ei) {
+            if (hit) return;
+            if (!def.dayRe.test(String(rt.name || ''))) return;
+            if (swapPat.indexOf(getExercisePattern(ex.name)) < 0) return;
+            if (big5LiftKeyFor(ex.name)) return;
+            hit = { rt: rt, ei: ei, from: ex.name };
+          });
+        });
+        if (hit) {
+          const reps2 = def.reps, w2 = normalizeExerciseWeight(def.name, estimateSmartStarterWeight(def.name, reps2));
+          const ex2 = hit.rt.exercises[hit.ei];
+          ex2.name = def.name;
+          ex2.sets = (ex2.sets || []).map(function (x, i, arr) {
+            return Object.assign({}, x, { w: w2, r: reps2, rir: x.warm ? 4 : (i === arr.length - 1 ? def.rir + 1 : def.rir) });
+          });
+          injected.push({ key: key, name: def.name, routine: hit.rt.name, mode: 'swap', replaced: hit.from, w: w2, r: reps2, sets: (ex2.sets || []).length });
+          present[key] = 1;
+        }
+      }
+      return;
+    }
+    const host = hosts.slice().sort(function (a, b) { return (a.exercises || []).length - (b.exercises || []).length; })[0];
+    const reps = def.reps, cnt = def.sets;
+    const w = normalizeExerciseWeight(def.name, estimateSmartStarterWeight(def.name, reps));
+    const sets = [];
+    for (let i = 0; i < cnt; i++) sets.push({ w: w, r: reps, warm: false, rir: i === cnt - 1 ? def.rir + 1 : def.rir });
+    const exObj = { name: def.name, sets: sets };
+    const pos = Math.min(1, (host.exercises || []).length);
+    host.exercises.splice(pos, 0, exObj);
+    injected.push({ key: key, name: def.name, routine: host.name, mode: 'add', w: w, r: reps, sets: cnt, pos: pos });
+    present[key] = 1;
+  });
+  return injected;
+}
+
+/* v5.49 — 원본 플랜 생성기(이름 유지: 위 함수들에서 호출). 껍데기 generateRecommendedPlan 이 뒤에서 각도·5대 운동을 보정한다. */
+function generateRecommendedPlanRaw(draft) {
   const days = Number(draft.weeklyDays) || 4;
   const goal = draft.goal || 'hypertrophy';
   const isFemale = draft.gender === 'F';
@@ -19757,7 +20166,7 @@ function generateRecommendedPlan(draft) {
     }
   } else {
     /* days === 7 — 6일 분할 + 회복·약점 보완 1일 */
-    const base7 = generateRecommendedPlan(Object.assign({}, draft, { weeklyDays: 6 }));
+    const base7 = generateRecommendedPlanRaw(Object.assign({}, draft, { weeklyDays: 6 }));
     splitTitle = base7.splitTitle + ' + 회복 1일';
     splitReason = base7.splitReason + ' 마지막 날은 가벼운 후면·코어 보강과 유산소로 회복과 약점을 챙깁니다.';
     routines = base7.routines.slice();
@@ -19776,6 +20185,44 @@ function generateRecommendedPlan(draft) {
   try { eqBalanceOwnedRoutines(routines, 3); } catch (e) {}
 
   return { splitTitle, splitReason, routines, repCfg, cal };
+}
+
+/* =========================================================================
+   v5.49 — 루틴 자동 생성 마무리 보정
+   ① 가슴·등 각도(상·중·하) 목표 비율에 맞춰 넘치는 각도 종목을 부족한 각도로 바꾼다.
+   ② 5대 운동(데드리프트·OHP·바벨 로우)을 주차 회전으로 주 1~2회 자연스럽게 섞는다.
+   ③ 각도 보정이 v3.8 기구 균형(플랜 생성 시 3종 기준)을 되돌리지 않도록 순서를 지킨다.
+   ========================================================================= */
+function generateRecommendedPlan(draft) {
+  const plan = generateRecommendedPlanRaw(draft);
+  try {
+    if (plan && Array.isArray(plan.routines) && plan.routines.length) {
+      plan.angleSwaps = balanceChestBackAngles(plan.routines, { maxSwaps: 3 });
+      plan.angleAdds = addMissingChestBackAngles(plan.routines);
+      plan.big5 = maybeInjectBig5Lift(plan.routines, {
+        weeklyDays: Number(draft.weeklyDays) || plan.routines.length
+      });
+      const notes = [];
+      const angleBits = (plan.angleSwaps || []).concat(plan.angleAdds || []);
+      if (angleBits.length) {
+        const seenAngle = {};
+        const bitLabels = [];
+        angleBits.forEach(function (x) {
+          const lbl = (x.kind === 'chest' ? '가슴 ' : '등 ') + ANGLE_LABEL[x.kind][x.angle];
+          if (seenAngle[lbl]) return;
+          seenAngle[lbl] = 1;
+          bitLabels.push(lbl);
+        });
+        notes.push('가슴·등은 상·중·하 각도 비율(가슴 45:35:15 · 등 45:32:22)에 맞춰 ' +
+          bitLabels.join(' · ') + ' 각도를 보강했습니다.');
+      }
+      if (plan.big5 && plan.big5.length) {
+        notes.push('5대 운동(' + plan.big5.map(function (b) { return b.name; }).join(' · ') + ')도 주 1회 들어갑니다.');
+      }
+      if (notes.length) plan.splitReason = String(plan.splitReason || '') + ' ' + notes.join(' ');
+    }
+  } catch (e) {}
+  return plan;
 }
 
 function openOnboardingTutorial(step = 0) {
@@ -21298,6 +21745,67 @@ function epley1RM(w, r) {
   return Math.round(ww * (1 + reps / 30) * 10) / 10;
 }
 
+/* =========================================================================
+   v5.49 — 5대 운동 최고 기록 자동 연동
+   · 운동을 저장할 때 완료한 본세트 중 5대 운동(바벨 벤치 프레스·바벨 스쿼트·컨벤셔널 데드리프트·
+     바벨 오버헤드 프레스(밀리터리)·바벨 로우)이 있으면, '5대 운동 최고 기록' 시트와 같은
+     Epley 1RM 식으로 비교해 기존 기록이 없거나 더 높을 때만 state.inbody.lifts[key] 를 갱신한다.
+   · 시트는 그 값을 그대로 읽으므로 열자마자 새 기록과 중급/초급/고급 등급이 함께 갱신되어 보인다.
+   · 웜업 세트·미완료 세트는 제외하고, 한 종목에서 여러 세트를 했으면 1RM 이 가장 높은 세트만 남긴다.
+   · 스미스·덤벨·인클라인 등 다른 변형 종목은 5대 기록으로 올리지 않는다(정규명 일치만 인정).
+   ========================================================================= */
+function normalizeLiftName(name) {
+  return String(name || '').replace(/\s+/g, '').replace(/[()\[\]]/g, '').toLowerCase();
+}
+const BIG5_LIFT_NAME_INDEX = (function () {
+  const map = {};
+  LIFT_KEYS_V50.forEach(function (l) { map[normalizeLiftName(l.name)] = l.key; });
+  /* 표기 흔들림(공백·괄호·'밀리터리' 생략)만 흡수한다 */
+  map[normalizeLiftName('바벨 오버헤드 프레스')] = 'ohp';
+  map[normalizeLiftName('오버헤드 프레스 (밀리터리)')] = 'ohp';
+  map[normalizeLiftName('밀리터리 프레스')] = 'ohp';
+  map[normalizeLiftName('바벨 데드리프트')] = 'deadlift';
+  return map;
+})();
+function big5LiftKeyFor(name) {
+  const raw = String(name || '');
+  if (!raw) return null;
+  const canon = getCanonicalExName(raw);
+  return BIG5_LIFT_NAME_INDEX[normalizeLiftName(canon)] || BIG5_LIFT_NAME_INDEX[normalizeLiftName(raw)] || null;
+}
+function syncBig5LiftRecords(finalExs) {
+  const updated = [];
+  if (!Array.isArray(finalExs) || !finalExs.length) return updated;
+  state.inbody = state.inbody || {};
+  const recs = (state.inbody.lifts && typeof state.inbody.lifts === 'object' && !Array.isArray(state.inbody.lifts))
+    ? state.inbody.lifts : (state.inbody.lifts = {});
+  const seen = {};
+  finalExs.forEach(function (ex) {
+    if (!ex || !ex.name) return;
+    const key = big5LiftKeyFor(ex.name);
+    if (!key || seen[key]) return;
+    if (isAssistedPullup(ex.name)) return;
+    const work = (ex.sets || []).filter(function (s) {
+      return !s.warm && s.done !== false && Number(s.w) > 0 && Number(s.r) > 0;
+    });
+    if (!work.length) return;
+    let best = null, bestE1 = 0;
+    work.forEach(function (s) {
+      const e1 = epley1RM(s.w, s.r);
+      if (e1 > bestE1) { bestE1 = e1; best = { w: Number(s.w), r: Number(s.r) }; }
+    });
+    if (!best) return;
+    seen[key] = 1;
+    const prev = (recs[key] && Number(recs[key].w) > 0 && Number(recs[key].r) > 0) ? recs[key] : null;
+    const prevE1 = prev ? epley1RM(prev.w, prev.r) : 0;
+    if (prev && bestE1 <= prevE1 + 0.05) return;
+    const meta = LIFT_KEYS_V50.filter(function (l) { return l.key === key; })[0] || { name: ex.name, short: ex.name };
+    recs[key] = { w: best.w, r: best.r, s: (prev && Number(prev.s)) || 4 };
+    updated.push({ key: key, name: meta.name, short: meta.short, w: best.w, r: best.r, e1: bestE1, prevE1: prevE1 });
+  });
+  return updated;
+}
+
 /* ===== v5.29 — 홈 Day 칩: 짧은 탭 = 홈에서 Day 선택, 롱프레스(350ms) = 손가락 따라오는 드래그 순서 변경 ===== */
 let cycleDrag = null;
 let cyclePress = null;
@@ -21643,7 +22151,7 @@ function renderLiftRecordSheet() {
       <div id="lift-rec-preview" class="cap num" style="text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:10px 0 12px;line-height:1.45;"></div>
       <button class="btn-volt" style="width:100%;margin-bottom:8px;" onclick="saveLiftRecordsFromSheet()">저장 · 루틴 무게 반영</button>
       <button class="btn-out" style="width:100%;margin-bottom:8px;" onclick="skipLiftRecordsFromSheet()">기록 모름 · 신체 정보로 자동</button>
-      <button class="btn-out" style="width:100%;" onclick="closeSheet()">닫기</button>
+      <button class="btn-out" style="width:100%;margin-bottom:6px;" onclick="closeSheet()">닫기</button>
     </div>`);
   updateLiftRecPreview();
 }
@@ -21829,7 +22337,7 @@ function widgetExerciseLine(names) {
 function buildWidgetSummary() {
   const cap = widgetWeekCapsule();
   const payload = {
-    v: 548,
+    v: 549,
     date: todayISO(),
     stamp: Date.now(),
     dark: !(state && state.prefs && state.prefs.theme === 'light'),

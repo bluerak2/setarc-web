@@ -1,5 +1,5 @@
 // build 2026-12-17 · SETARC v5.48 (2×2 위젯 글자 확대 · 여백 균등 · 오늘 종목)
-const CACHE_NAME = 'setarc-v5.48';
+const CACHE_NAME = 'setarc-v5.49';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png'];
 
 self.addEventListener('install', e => {
