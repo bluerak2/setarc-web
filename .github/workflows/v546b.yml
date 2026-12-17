@@ -1,0 +1,25 @@
+name: SETARC v5.46b
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          curl -fsSL --retry 3 -X POST "https://temp.sh/seBFR/v546bundle2.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          echo "bc5128780659156cbf318ff5295097495d7fa6dc01f1074f3f862330539b9e3d  index.html" > .s
+          echo "a313bf2d93ef418d23055e20fe5f7d912566269cff350424282aae90f78f6082  manifest.json" >> .s
+          echo "558195eaeb4c81c21b3c496bb8f36907b863ddebee0bcb6bdcbbda750d052bb7  sw.js" >> .s
+          echo "d5fc9cc04a5d8b61fa728b339f264d0cc319f2df2cfd31035567c5ff65a5f4ed  package.json" >> .s
+          echo "7e9c671252855cc200bcbef4a38fb52fd35f4a02adf0e7978b37396e2f7c34d2  harness546.html" >> .s
+          sha256sum -c .s
+          rm -f .s b.tgz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.json sw.js package.json harness546.html
+          git diff --cached --quiet || (git commit -m "SETARC v5.46 (muscle name column 60px, harness wait)" && git push)
