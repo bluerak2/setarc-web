@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.47</title>
+  <title>SETARC v5.48</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -5312,7 +5312,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.47 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.48 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5394,7 +5394,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.47';
+const APP_VERSION = '5.48';
 const APP_BUILD_DATE = '2026.12.17';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -21804,10 +21804,32 @@ function widgetNutritionLine() {
   } catch (e) { return ''; }
 }
 
+/* v5.48 — 위젯 제목은 20sp·두 줄이라 '(사두·둔근·시티드컬)' 같은 부연 괄호가 붙으면 답답해진다.
+   괄호 설명만 떼고 '하체 A' 처럼 핵심 이름만 넘긴다. 괄호뿐이던 이름은 원문을 그대로 쓴다. */
+function widgetShortTitle(raw) {
+  const src = String(raw == null ? '' : raw);
+  let t = src.replace(/\s*[\(\[]\s*[^\)\]]*\s*[\)\]]/g, ' ');
+  t = t.replace(/\s*[·・,;:/|-]\s*$/, '');
+  t = t.replace(/\s+/g, ' ').trim();
+  if (!t) t = src.replace(/\s+/g, ' ').trim();
+  return t;
+}
+
+/* v5.48 — 오늘 할 종목을 위젯 한 줄로: 앞 3개 + 남으면 '외 N'
+   예) '바벨 벤치 프레스 · 펙 플라이 · 랫 풀다운 외 3' */
+function widgetExerciseLine(names) {
+  const list = (names || []).map(function (x) { return widgetShortTitle(x); })
+    .filter(function (x) { return !!x; });
+  if (!list.length) return '';
+  const head = list.slice(0, 3).join(' · ');
+  const rest = list.length - 3;
+  return rest > 0 ? head + ' 외 ' + rest : head;
+}
+
 function buildWidgetSummary() {
   const cap = widgetWeekCapsule();
   const payload = {
-    v: 547,
+    v: 548,
     date: todayISO(),
     stamp: Date.now(),
     dark: !(state && state.prefs && state.prefs.theme === 'light'),
@@ -21816,6 +21838,7 @@ function buildWidgetSummary() {
     head: '오늘 추천',
     day: '',
     name: '',
+    exList: '',
     meta: '',
     foot: '',
     rt: '',
@@ -21840,7 +21863,9 @@ function buildWidgetSummary() {
       const mins = Math.floor(getCurrentElapsedSec() / 60);
       payload.state = 'live';
       payload.head = '운동 중';
-      payload.name = String(activeSession.title || '운동');
+      payload.name = widgetShortTitle(activeSession.title || '운동');
+      /* v5.48 — 진행 중에도 무엇을 하는지 종목 목록을 함께 보여 준다 */
+      payload.exList = widgetExerciseLine((activeSession.exercises || []).map(function (e) { return e && e.name; }));
       payload.meta = mins < 1 ? '방금 시작' : '경과 ' + mins + '분';
       payload.foot = '탭해서 이어하기';
       payload.rt = activeSession.routineId || '';
@@ -21857,12 +21882,19 @@ function buildWidgetSummary() {
       const durMin = Math.max(0, Math.round(Number(last.durationMin) || 0));
       payload.state = 'done';
       payload.head = '오늘 완료 ✓';
-      payload.name = String(last.title || '오늘 운동');
+      payload.name = widgetShortTitle(last.title || '오늘 운동');
+      /* v5.48 — 완료 카드에도 어느 Day 였는지 붙인다(위젯 제목 = 'Day N · 하체 A').
+         종목 목록은 오늘 이미 끝냈으므로 비워 두고, 위젯은 그 줄을 숨긴다. */
+      const lastRtIdx = routines.findIndex(function (r) {
+        const rid = last.sourceRtId || last.routineId;
+        return !!(r && rid && String(r.id) === String(rid));
+      });
+      if (lastRtIdx >= 0) payload.day = 'Day ' + (lastRtIdx + 1);
       payload.meta = info.effSets + '세트' + (durMin ? ' · 총 ' + durMin + '분' : '');
       const recDone = pickRecommendedRoutine();
       const recDoneIdx = recDone ? routines.findIndex(function (r) { return r && r.id === recDone.id; }) : -1;
       if (recDone && recDoneIdx >= 0) {
-        payload.foot = '다음 · Day ' + (recDoneIdx + 1) + ' ' + (recDone.short || recDone.name);
+        payload.foot = '다음 · Day ' + (recDoneIdx + 1) + ' ' + widgetShortTitle(recDone.short || recDone.name);
         payload.rt = recDone.id;
       } else {
         payload.foot = '탭해서 열기';
@@ -21880,7 +21912,8 @@ function buildWidgetSummary() {
       return s2 + ((e.sets || []).filter(function (x) { return !x.warm; }).length);
     }, 0);
     payload.day = idx >= 0 ? 'Day ' + (idx + 1) : '';
-    payload.name = rec.short || rec.name;
+    payload.name = widgetShortTitle(rec.short || rec.name);
+    payload.exList = widgetExerciseLine(exs.map(function (e) { return e && e.name; }));
     payload.meta = exs.length + '종목 · ' + sets + '세트 · 약 ' + estimateRoutineMinutes(exs) + '분';
     payload.foot = widgetNutritionLine();
     payload.rt = rec.id;
