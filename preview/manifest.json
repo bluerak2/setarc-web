@@ -1,0 +1,50 @@
+{
+  "id": "./",
+  "name": "SETARC",
+  "short_name": "SETARC",
+  "version": "5.49",
+  "description": "다크 모드 기본 · 근육 회복 히트맵 정밀 path · 가슴·등 상/중/하 각도 균형 루틴 · 5대 운동 최고 기록 자동 연동 · 운동 전 스트레칭(폼롤러 흉추 10회) · 전 종목 2프레임 일러스트 · 2×2 홈 위젯 (SETARC v5.49)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen"
+  ],
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#101318",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192-v14.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192-v14.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512-v14.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-v14.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
