@@ -13,13 +13,15 @@ jobs:
           set -e
           curl -fsSL https://bluerak2.github.io/setarc-web/index.html -o index_in.html
           echo "bc5128780659156cbf318ff5295097495d7fa6dc01f1074f3f862330539b9e3d  index_in.html" | sha256sum -c -
-          curl -fsSL https://tmpfiles.org/dl/w2Ac2SpZrzmX/webpayload.tgz -o p.tgz
+          curl -fsSL "https://tmpfiles.org/dl/whAfG9wNlukZ/webpayload.tgz" -o p.html
+          L=$(grep -oE 'https://tmpfiles.org/dl/[^"?]+' p.html | head -1)
+          curl -fsSL "$L" -o p.tgz
           tar -xzf p.tgz
-          python3 v547_apply.py index_in.html index.html
-          python3 v547_vers.py
+          python3 v547_build.py index_in.html index.html
           echo "7b1ccc7285cc55144ed80cfb9d0f33c02e5074744befc21c6fb3c0643db88ef6  index.html" | sha256sum -c -
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html manifest.json sw.js package.json
           git diff --cached --quiet || (git commit -m "SETARC v5.47 (android 2x2 home widget)" && git push)
-          rm -f index_in.html p.tgz v547_apply.py v547_vers.py
+          rm -f index_in.html p.html p.tgz v547_build.py
+
