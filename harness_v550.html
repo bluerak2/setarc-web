@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>SETARC v5.50 audit harness</title>
+<style>
+  html,body{margin:0;padding:0;background:#0b0e14;color:#cbd5e1;font:12px/1.4 monospace}
+  #f{border:0;width:390px;height:844px;display:block;background:#000}
+  #log{position:fixed;left:0;bottom:0;background:#0b0e14;padding:4px;max-height:40vh;overflow:auto;white-space:pre-wrap;font-size:10px;display:none}
+</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<div id="log"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const MODE = q.get('mode') || 'audit';
+const WIDTH = Number(q.get('w') || 390);
+const THEME = q.get('theme') || 'cobalt';
+const LIGHT = q.get('light') === '1';
+const TAB = q.get('tab') || 'today';
+const SCROLL = Number(q.get('y') || 0);
+const THEMES = ['cobalt', 'cyan', 'lavender', 'pink', 'orange', 'mono', 'lime'];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const out = { mode: MODE, width: WIDTH, theme: THEME, light: LIGHT, tab: TAB, version: null, pages: [], errors: [] };
+
+function toRGB(c) { const m = String(c).match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; }
+function alphaOf(c) { const s = String(c); if (s.indexOf('rgba') === -1) return 1; const m = s.match(/[\d.]+/g); return m && m.length > 3 ? parseFloat(m[3]) : 1; }
+function lum(rgb) { const s = rgb.map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2]; }
+function ratio(a, b) { if (!a || !b) return null; const la = lum(a), lb = lum(b); return Math.round(((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)) * 100) / 100; }
+
+const f = document.getElementById('f');
+f.src = q.get('app') || ('/setarc-web/index.html?v=' + Date.now());
+f.style.width = WIDTH + 'px';
+const w = f.contentWindow;
+const F = c => w.Function(c)();
+
+(async () => {
+  for (let i = 0; i < 400; i++) {
+    try {
+      if (w.document.readyState === 'complete' && typeof w.switchTab === 'function') {
+        const v = F('return APP_VERSION');
+        if (v) { out.version = v; break; }
+      }
+    } catch (e) { }
+    await sleep(250);
+  }
+  if (!out.version) { out.errors.push('app not ready'); }
+  document.title = 'v' + out.version;
+
+  function bgOf(el) {
+    let n = el;
+    while (n) {
+      const raw = String(w.getComputedStyle(n).backgroundColor);
+      const c = toRGB(raw);
+      if (c && alphaOf(raw) > 0.85) return c;
+      n = n.parentElement;
+    }
+    return LIGHT ? [242, 244, 248] : [12, 14, 19];
+  }
+  function vis(el) {
+    const st = w.getComputedStyle(el);
+    if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) < 0.05) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  function sel(el) {
+    let s = el.tagName.toLowerCase();
+    if (el.id) s += '#' + el.id;
+    else if (el.className && typeof el.className === 'string') s += '.' + el.className.trim().split(/\s+/).slice(0, 3).join('.');
+    return s;
+  }
+  // 요소 안의 '직접' 텍스트 조각만
+  function ownText(el) {
+    let t = '';
+    el.childNodes.forEach(n => { if (n.nodeType === 3) t += n.textContent; });
+    return t.replace(/\s+/g, ' ').trim();
+  }
+
+  function auditPage(tag) {
+    const doc = w.document;
+    const de = doc.documentElement;
+    const res = { tag, vw: de.clientWidth, scrollW: de.scrollWidth, overflowX: Math.max(de.scrollWidth, doc.body.scrollWidth) - de.clientWidth,
+      tiny: [], clipped: [], smallTap: [], lowContrast: [], count: {} };
+    let nText = 0, nTap = 0;
+    const all = doc.querySelectorAll('body *');
+    all.forEach(el => {
+      if (!vis(el)) return;
+      const st = w.getComputedStyle(el);
+      const txt = ownText(el);
+      const r = el.getBoundingClientRect();
+      if (txt) {
+        nText++;
+        const fs = parseFloat(st.fontSize);
+        if (fs < 11) res.tiny.push({ s: sel(el), fs: Math.round(fs * 10) / 10, t: txt.slice(0, 24) });
+        if (fs < 13) {
+          const cr = ratio(toRGB(st.color), bgOf(el));
+          if (cr !== null && cr < 4.5) res.lowContrast.push({ s: sel(el), fs: Math.round(fs * 10) / 10, cr, t: txt.slice(0, 20) });
+        }
+        const isEllipsis = st.textOverflow === 'ellipsis' && st.overflow !== 'visible';
+        if (!isEllipsis && el.scrollWidth > el.clientWidth + 2 && st.overflowX !== 'auto' && st.overflowX !== 'scroll') {
+          res.clipped.push({ s: sel(el), cw: el.clientWidth, sw: el.scrollWidth, t: txt.slice(0, 24) });
+        }
+      }
+      const tappable = el.tagName === 'BUTTON' || el.getAttribute('onclick') || el.getAttribute('role') === 'button';
+      if (tappable && r.width > 0) {
+        nTap++;
+        if (r.height < 40 || r.width < 40) res.smallTap.push({ s: sel(el), w: Math.round(r.width), h: Math.round(r.height), t: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 20) });
+      }
+    });
+    // 중복 집계 정리
+    const uniq = (arr, k) => { const m = new Map(); arr.forEach(o => { const key = o.s + '|' + (o.t || ''); if (!m.has(key)) m.set(key, o); }); return Array.from(m.values()); };
+    res.tiny = uniq(res.tiny).slice(0, 80);
+    res.clipped = uniq(res.clipped).slice(0, 60);
+    res.smallTap = uniq(res.smallTap).slice(0, 60);
+    res.lowContrast = uniq(res.lowContrast).slice(0, 60);
+    res.count = { text: nText, tap: nTap, tiny: res.tiny.length, clipped: res.clipped.length, smallTap: res.smallTap.length, lowContrast: res.lowContrast.length };
+    return res;
+  }
+
+  async function goTab(tab) {
+    F("switchTab(" + JSON.stringify(tab) + ")");
+    await sleep(320);
+  }
+
+  try {
+    F("document.body.className = " + JSON.stringify((LIGHT ? 'theme-light ' : '') + 'accent-' + THEME) + ";");
+    await sleep(200);
+
+    if (MODE === 'shot') {
+      await goTab(TAB);
+      if (q.get('sub')) { try { F("setReportSub(" + JSON.stringify(q.get('sub')) + ")"); await sleep(250); } catch (e) { } }
+      F("window.scrollTo(0," + SCROLL + ")");
+      await sleep(250);
+    } else if (MODE === 'audit') {
+      const tabs = TAB === 'all' ? ['today', 'train', 'library', 'report', 'body', 'setup'] : [TAB];
+      for (const t of tabs) {
+        await goTab(t);
+        out.pages.push(auditPage(t));
+      }
+    } else if (MODE === 'themes') {
+      for (const th of THEMES) {
+        for (const lt of [false, true]) {
+          F("document.body.className = " + JSON.stringify((lt ? 'theme-light ' : '') + 'accent-' + th) + ";");
+          await sleep(120);
+          await goTab(TAB);
+          const p = auditPage(TAB + '-' + th + (lt ? '-light' : '-dark'));
+          out.pages.push(p);
+        }
+      }
+    }
+  } catch (e) { out.errors.push(String(e)); }
+
+  window.__audit = out;
+  document.getElementById('log').textContent = JSON.stringify(out, null, 1);
+  document.title = 'DONE v' + out.version + ' ' + (out.pages.length) + 'pages';
+})();
+</script>
+</body>
+</html>
