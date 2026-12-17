@@ -10,16 +10,18 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set -e
-          curl -sSL --retry 3 "https://pomf2.lain.la/f/xaf8ct5n.tar.gz" -o b.tgz
-          tar xzf b.tgz
-          echo "b5c840301bc26e1278611109ae5d9f98f9e576c225782b1ab26a8eac42769406  index.html" > .s
-          echo "fc46496dca8ad388e544d3a12083a64e9fc9c03099d4f505b7b1a48286446e81  manifest.json" >> .s
-          echo "98cc0c96a3d1ca95fd8d22de17b634f723f6c44c76f72566b67ed33db1c2d8a3  sw.js" >> .s
-          echo "f769d96e6badceba60acb830d72373d12fcf50977e1a98d41f540f6d3241133d  package.json" >> .s
-          echo "a25f5d3c5314f487360634a35b6245fa09b773f9a340cc9f94dd82d572ca0051  harness544.html" >> .s
-          sha256sum -c .s
-          rm .s
+          curl -fsSL "https://bluerak2.github.io/setarc-web/index.html?v=543final" -o index.html
+          echo "8290712b93426d252d4053737329489f1a261957b4b7bd45875afe62eb7bfc58  index.html" | sha256sum -c -
+          python3 v544_apply.py
+          echo "473126b10e1b9a8daa9a483ff94d87afc60fdc2a33cfb1d0b48b4ae6baf9f452  index.html" | sha256sum -c -
+          sed -i 's/"version": "5.43"/"version": "5.44"/; s/증량 넛지·완료 홈 카드·터치 피드백 (SETARC v5.43)/종목 전용 화면 통일 (SETARC v5.44)/' manifest.json
+          sed -i "s/setarc-v5.43/setarc-v5.44/" sw.js
+          sed -i 's/"version": "5.43.0"/"version": "5.44.0"/; s/"versionCode": 543/"versionCode": 544/' package.json
+          echo "fc46496dca8ad388e544d3a12083a64e9fc9c03099d4f505b7b1a48286446e81  manifest.json" | sha256sum -c -
+          echo "98cc0c96a3d1ca95fd8d22de17b634f723f6c44c76f72566b67ed33db1c2d8a3  sw.js" | sha256sum -c -
+          echo "f769d96e6badceba60acb830d72373d12fcf50977e1a98d41f540f6d3241133d  package.json" | sha256sum -c -
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html manifest.json sw.js package.json harness544.html
-          git diff --cached --quiet || (git commit -m "SETARC v5.44 (exercise detail-only screen, equipment guide scroll)" && git push)
+          git rm -q -f harness543.html || true
+          git add index.html manifest.json sw.js package.json
+          git diff --cached --quiet || (git commit -m "SETARC v5.44 (detail-only exercise screen, rest bar restore, equipment guide scroll)" && git push)
