@@ -1,0 +1,25 @@
+name: SETARC v5.48 web
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply v5.48 web build
+        run: |
+          set -e
+          curl -fsSL https://bluerak2.github.io/setarc-web/index.html -o index_in.html
+          echo "7b1ccc7285cc55144ed80cfb9d0f33c02e5074744befc21c6fb3c0643db88ef6  index_in.html" | sha256sum -c -
+          echo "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" | base64 -d > /tmp/p.tgz
+          tar -xzf /tmp/p.tgz
+          python3 v548_apply.py index_in.html index.html
+          python3 v548_vers.py
+          echo "d4cad40773c11b957915c51ebd379ff0a741f9f0eeaf6c5cdbb609a94579cfba  index.html" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.json sw.js package.json
+          git diff --cached --quiet || (git commit -m "SETARC v5.48 (2x2 widget: bigger type, even spacing, today exercises)" && git push)
+          rm -f index_in.html /tmp/p.tgz v548_apply.py v548_vers.py
