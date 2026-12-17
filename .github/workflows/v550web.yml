@@ -1,0 +1,22 @@
+name: SETARC v5.50 web
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply v5.50
+        run: |
+          set -e
+          curl -fsSL https://bluerak2.github.io/setarc-web/index.html -o index_in.html
+          echo "9c8ac4cb520a36145fcb7b6cfdf24952c73edbac2cdebca2023fa975d82b7701  index_in.html" | sha256sum -c -
+          python3 v550_apply_patch.py index_in.html v550_index.patch index.html
+          echo "5918577915c8bd68f7f55ec69c55c0a7576f84e676fe677030c309285c9a7398  index.html" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || (git commit -m "SETARC v5.50 (design pass + strategy shortcut)" && git push)
+          rm -f index_in.html
