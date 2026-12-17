@@ -128,8 +128,14 @@ const F = c => w.Function(c)();
     await sleep(200);
 
     if (MODE === 'shot') {
+      // 진행 중 세션·토스트를 걷어내고 화면만 남긴다 (측정용, 데이터는 그대로)
+      try { F("try { activeSession = null; } catch (e) {}"); } catch (e) { }
+      try { F("try { uiState.homeSelectedRtId = null; } catch (e) {}"); } catch (e) { }
+      try { F("var t = document.querySelector('.toast, .toast-wrap, #toast'); if (t) t.style.display = 'none';"); } catch (e) { }
       await goTab(TAB);
       if (q.get('sub')) { try { F("setReportSub(" + JSON.stringify(q.get('sub')) + ")"); await sleep(250); } catch (e) { } }
+      try { F("if (typeof renderToday === 'function' && " + JSON.stringify(TAB) + " === 'today') renderToday();"); } catch (e) { }
+      await sleep(200);
       F("window.scrollTo(0," + SCROLL + ")");
       await sleep(250);
     } else if (MODE === 'audit') {
