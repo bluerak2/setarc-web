@@ -1,5 +1,5 @@
-// build 2026-12-17 · SETARC v5.46 (Day 칩 미리보기 · 제목 규칙 · 부위별 세트 컴팩트 · 전완 보강)
-const CACHE_NAME = 'setarc-v5.46';
+// build 2026-12-17 · SETARC v5.47 (안드로이드 홈 화면 2×2 위젯)
+const CACHE_NAME = 'setarc-v5.47';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png'];
 
 self.addEventListener('install', e => {

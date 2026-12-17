@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.46</title>
+  <title>SETARC v5.47</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4490,7 +4490,7 @@
     .home-done-heat .anatomy-card-col { padding: 4px 2px 3px; border-radius: var(--r-sm); }
     .home-done-heat .anatomy-view-lbl { font-size: 9.6px; letter-spacing: 0.04em; margin-bottom: 1px; }
     .home-done-heat .anatomy-fig { width: auto; height: 100px; max-width: 100%; }
-    .home-done-acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 9px; }
+    .home-done-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
     .home-done-btn {
       min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
       background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--ink);
@@ -4524,9 +4524,12 @@
     #mev-bars-wrap .m-row { margin-bottom: 4px; }
     #mev-bars-wrap .m-row:last-child { margin-bottom: 0; }
     .m-row-1l { display: flex; align-items: center; gap: 7px; min-height: 21px; }
+    /* v5.47 — '척추기립근'(5글자)이 60px 고정 폭에서 '척추기...'로 잘렸다.
+       최소 72px 를 보장하고, 글자가 더 길거나 시스템 글꼴이 커지면 열도 그 폭에 맞춰 넓어진다
+       (막대는 flex 로 줄어들 뿐 수치·기호 열과 겹치지 않는다). */
     .m-row-1l .m-name {
-      flex: 0 0 auto; width: 60px; font-size: 13.2px; font-weight: 600; color: var(--ink);
-      letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      flex: 0 0 auto; width: auto; min-width: 72px; font-size: 13.2px; font-weight: 600; color: var(--ink);
+      letter-spacing: -0.03em; white-space: nowrap; overflow: visible; text-overflow: clip;
     }
     .m-row-1l .m-track { flex: 1 1 auto; min-width: 0; height: 8px; }
     .m-row-1l .m-val {
@@ -4568,7 +4571,48 @@
     #page-today .home-pace-bars .mini-b-col.is-today .mini-b-track { padding: 0 !important; }
     #page-today .home-pace-bars .mini-b { min-height: 6px !important; }
     #page-today .home-pace-bars .mini-b-lbl { font-size: clamp(10px, 2.7vw, 11.4px) !important; letter-spacing: -0.2px; }
-</style>
+    /* ===== v5.47 — < 최근 7일 > 알약 버튼: 화살표·글자 정확히 가운데, 글자는 절대 삐져나오지 않게 =====
+       기존: 가운데 버튼이 width:52px 고정 + 12.1px 글자라 '최근 7일' 이 테두리 밖으로 밀려나고
+       화살표(‹ ›)는 line-height 때문에 위로 떠 보였다. 폭은 글자에 맞춰 늘리고(auto),
+       세 버튼 모두 line-height:1 · padding:0 · inline-flex 중앙 정렬로 통일한다. */
+    .vol-nav { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .vol-nav .icon-sq {
+      display: inline-flex; align-items: center; justify-content: center;
+      line-height: 1; padding: 0; box-sizing: border-box; text-align: center;
+    }
+    .vol-nav .vol-nav-arrow { width: 30px; height: 30px; font-size: 17px; font-weight: 700; line-height: 1; padding: 0; }
+    .vol-nav .vol-nav-lbl {
+      width: auto; min-width: 64px; height: 30px; padding: 0 11px;
+      font-size: 12.1px; font-weight: 600; letter-spacing: -0.01em;
+      line-height: 1; white-space: nowrap; overflow: visible; text-overflow: clip;
+    }
+    /* 같은 모양의 이동 알약(달력 ‹ ›, 주간 이동)도 아이콘·글자가 가운데 오도록 */
+    .icon-sq { display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding: 0; }
+    .icon-sq .ico-xs, .icon-sq svg { display: block; }
+
+    /* ===== v5.47 — 부위 선택 칩: 14개를 3줄로 컴팩트하게 (부위명·퍼센트 모두 온전히 보이게) =====
+       회복 히트맵 아래 칩이 38px·13.8px 로 커져 4줄을 차지하던 것을
+       두 줄짜리 32px 칩 + 5열 그리드로 바꿔 360/390px 에서 3줄(높이 약 100px)로 줄였다.
+       이름은 nowrap + overflow visible 로 절대 잘리지 않고, 폭이 모자라면 글자만 조금 작아진다. */
+    #anatomy-muscle-chips {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px; margin-top: 8px; justify-content: stretch;
+    }
+    #anatomy-muscle-chips .am-chip {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      min-height: 0; height: 32px; padding: 2px 2px; border-radius: 9px;
+      font-size: 11.4px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.12;
+      white-space: nowrap; overflow: visible; text-overflow: clip;
+    }
+    #anatomy-muscle-chips .am-chip .am-t { font-size: 11.4px; font-weight: 700; letter-spacing: -0.03em; }
+    #anatomy-muscle-chips .am-chip .am-line2 { display: inline-flex; align-items: center; gap: 3px; font-size: 9.8px; font-weight: 600; opacity: 0.9; }
+    #anatomy-muscle-chips .am-chip .am-p { font-size: 9.8px; font-weight: 700; letter-spacing: -0.02em; }
+    #anatomy-muscle-chips .am-chip .am-dot { width: 5px; height: 5px; border-width: 0; }
+    @media (max-width: 359px) {
+      #anatomy-muscle-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #anatomy-muscle-chips .am-chip, #anatomy-muscle-chips .am-chip .am-t { font-size: 11px; }
+    }
+  </style>
 </head>
 <body class="accent-cobalt">
 
@@ -4843,9 +4887,9 @@
             <div class="cap" id="vol-week-range">최근 7일 · 음영 = 적정</div>
           </div>
           <div class="vol-nav">
-            <button class="icon-sq" style="width:30px;height:30px;" onclick="shiftVolWeek(-1)">‹</button>
-            <button class="icon-sq" style="width:52px;height:30px;font-size:12.1px;font-weight:600;" onclick="shiftVolWeek(0)">최근 7일</button>
-            <button class="icon-sq" style="width:30px;height:30px;" onclick="shiftVolWeek(1)">›</button>
+            <button class="icon-sq vol-nav-arrow" onclick="shiftVolWeek(-1)" aria-label="이전 7일">‹</button>
+            <button class="icon-sq vol-nav-lbl" onclick="shiftVolWeek(0)" aria-label="최근 7일로 돌아가기">최근 7일</button>
+            <button class="icon-sq vol-nav-arrow" onclick="shiftVolWeek(1)" aria-label="다음 7일">›</button>
           </div>
         </div>
         <div class="vol-basis-row"><span class="badge b-teal b-txt" id="vol-basis-badge">프로필 맞춤 기준</span></div>
@@ -5268,7 +5312,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.46 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.47 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5350,7 +5394,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.46';
+const APP_VERSION = '5.47';
 const APP_BUILD_DATE = '2026.12.17';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -8958,8 +9002,10 @@ function renderAnatomyChips(fatigueMap) {
     const rPct = 100 - fPct;
     const dotCol = muscleHeatFill(fPct);
     const activeCls = selectedAnatomyMuscle === m ? 'active' : '';
-    const pctTxt = fPct > 0 ? ` <span class="num" style="opacity:0.78;font-size:11.6px;">${rPct}%</span>` : '';
-    return `<button class="am-chip ${activeCls}" data-muscle="${m}" onclick="inspectAnatomyMuscle('${m}')"><span class="am-dot" style="background:${dotCol};"></span><span>${m}${pctTxt}</span></button>`;
+    /* v5.47 — 칩을 두 줄(부위명 / 점·회복률)로 접어 14개를 3줄에 담는다. 이름·퍼센트 모두 말줄임 없음. */
+    const line2 = `<span class="am-line2"><span class="am-dot" style="background:${dotCol};"></span>`
+      + (fPct > 0 ? `<span class="num am-p">${rPct}%</span>` : '') + `</span>`;
+    return `<button class="am-chip ${activeCls}" data-muscle="${m}" aria-label="${m} 회복 ${rPct}%" onclick="inspectAnatomyMuscle('${m}')"><span class="am-t">${m}</span>${line2}</button>`;
   }).join('');
 }
 
@@ -9759,7 +9805,11 @@ function loadState() {
   };
   saveState();
 }
-function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  /* v5.47 — 저장이 끝나면 홈 화면 위젯 요약도 따라 갱신한다(웹에서는 no-op). */
+  try { scheduleWidgetSync(); } catch (e) {}
+}
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
@@ -15388,14 +15438,8 @@ function renderHomeDoneCard() {
       heat = '<div class="home-done-heat">' + renderAnatomySvgHtml(calcMuscleRecoveryMap(), { static: true }) + '</div>';
     } catch (e) { heat = ''; }
     const titleTxt = String(last.title || '오늘 운동').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    /* v5.46 — ① 완료 카드에서는 '무엇을 보러 가는지'가 보이도록 선택한 Day 를 버튼에 적는다 */
-    let doneOpenLabel = '루틴 보기';
-    try {
-      const _rec = pickRecommendedRoutine();
-      const _sel = homeSelectedRoutine(_rec);
-      const _idx = (state.routines || []).findIndex(function (r) { return r && _sel && r.id === _sel.id; });
-      if (_idx >= 0) doneOpenLabel = 'Day ' + (_idx + 1) + ' 보기';
-    } catch (e) { doneOpenLabel = '루틴 보기'; }
+    /* v5.47 — 상단 Day 칩을 누르면 그 Day 운동이 바로 열리므로, 완료 카드 가운데의
+       'Day N 보기' 버튼은 없앴다. 카드 버튼은 [오늘 기록] [+ 자유 운동] 두 개만 둔다. */
     wrap.innerHTML = '<div class="home-done-head"><span class="badge b-teal">오늘 완료</span>'
       + '<span class="home-done-title">' + titleTxt + '</span></div>'
       + '<div class="home-done-vol"><span class="home-done-num">' + info.vol.toLocaleString() + '</span><span class="home-done-unit">kg 볼륨</span></div>'
@@ -15403,7 +15447,6 @@ function renderHomeDoneCard() {
       + heat
       + '<div class="home-done-acts">'
       + '<button type="button" class="home-done-btn" onclick="switchTab(\'report\');setReportSub(\'calendar\')">오늘 기록</button>'
-      + '<button type="button" class="home-done-btn" onclick="previewHomeSelectedRoutine()">' + doneOpenLabel + '</button>'
       + '<button type="button" class="home-done-btn" onclick="startFreeWorkoutFromBar()">+ 자유 운동</button>'
       + '</div>';
     wrap.style.display = '';
@@ -15430,8 +15473,23 @@ function trainTitleInfo() {
   const rec = (typeof pickRecommendedRoutine === 'function') ? pickRecommendedRoutine() : null;
   const doneToday = (typeof homeTodayWorkouts === 'function') && homeTodayWorkouts().length > 0;
   const isRec = !!(rec && rtId && rec.id === rtId);
-  if (isRec && !doneToday) return base;
-  if (isRec && doneToday) return { text: (dayTxt ? dayTxt + ' · ' : '') + '오늘 완료', sub: '다시 하면 오늘 기록이 한 번 더 쌓입니다' };
+  /* v5.47 — '오늘 완료'는 오늘 실제로 끝낸 Day 에만 붙는다.
+     운동을 마치면 pickRecommendedRoutine() 이 다음 순서(Day 4)로 넘어가는데, 그걸 '오늘 완료'로 쓰면
+     오늘 한 Day 3 이 '미리보기', 아직 안 한 Day 4 가 '오늘 완료'로 뒤집혀 보였다.
+     루틴 id(sourceRtId·routineId)로 먼저 맞추고, id 가 없는 옛 기록만 제목으로 보조 판정한다. */
+  const curRt = idx >= 0 ? list[idx] : null;
+  const doneThisRt = !!(curRt && (typeof homeTodayWorkouts === 'function') && homeTodayWorkouts().some(function (w) {
+    if (!w) return false;
+    const wid = w.sourceRtId || w.routineId;
+    if (wid && String(wid) === String(curRt.id)) return true;
+    if (!wid && w.title) {
+      if (w.title === curRt.name) return true;
+      if (typeof workoutTitleKey === 'function' && curRt.short && workoutTitleKey(w.title) === curRt.short) return true;
+    }
+    return false;
+  }));
+  if (!doneToday && isRec) return base;
+  if (doneThisRt) return { text: (dayTxt ? dayTxt + ' · ' : '') + '오늘 완료', sub: '다시 하면 오늘 기록이 한 번 더 쌓입니다' };
   return { text: (dayTxt || '루틴') + ' · 미리보기', sub: '시작하면 오늘 기록으로 저장됩니다' };
 }
 function syncTrainTitle() {
@@ -21677,6 +21735,223 @@ function skipLiftRecordsFromSheet() {
   saveLiftRecordsFromSheet();
 }
 
+/* =========================================================================
+   v5.47 — 안드로이드 홈 화면 2×2 위젯 브리지
+   · 앱(APK)에는 SetarcWidget 플러그인이 있고, 웹·아이폰 브라우저에는 없다.
+     플러그인이 없으면 아래 함수는 전부 아무 것도 하지 않는다(no-op).
+   · 위젯에 넣을 문구·숫자는 여기서 조립해 네이티브(SharedPreferences)로 넘기고,
+     SetarcWidgetProvider 가 그대로 RemoteViews 에 그린다. 앱과 위젯의 표기가 어긋나지 않는다.
+   ========================================================================= */
+const WIDGET_SYNC_DEBOUNCE_MS = 600;
+const WIDGET_SYNC_PERIOD_MS = 600000; /* 앱을 오래 켜 두어도 날짜·주간 캡슐이 따라가도록 10분 */
+let widgetSyncTimer = null;
+let widgetSyncPeriod = null;
+let widgetLaunchBound = false;
+
+function getNativeWidgetPlugin() {
+  try {
+    const C = window.Capacitor;
+    if (C && typeof C.isNativePlatform === 'function' && C.isNativePlatform() && C.Plugins) {
+      return C.Plugins.SetarcWidget || null;
+    }
+  } catch (e) {}
+  return null;
+}
+
+/* 위젯 색은 현재 테마 변수를 그대로 따라간다(7색 강조색 · 다크/라이트) */
+function widgetThemeColors() {
+  const dark = !(state && state.prefs && state.prefs.theme === 'light');
+  const read = function (name, fallback) {
+    try {
+      const v = getComputedStyle(document.body).getPropertyValue(name);
+      return (v && v.trim()) ? v.trim() : fallback;
+    } catch (e) { return fallback; }
+  };
+  return {
+    ink: read('--ink', dark ? '#edf0f6' : '#121722'),
+    inkDim: read('--ink-2', dark ? '#9ba4b5' : '#4b5565'),
+    accent: read('--volt-text', dark ? '#7daeff' : '#2563eb')
+  };
+}
+
+/* 주 시작 요일 설정을 따른 7일 캡슐 — 그날 운동 기록이 하나라도 있으면 1 */
+function widgetWeekCapsule() {
+  const wb = getWeekBounds(0);
+  const labels = weekDowLabels();
+  const today = todayISO();
+  const week = [], weekLabels = [];
+  let todayIdx = -1;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(wb.mon); d.setDate(wb.mon.getDate() + i);
+    const iso = formatDate(d);
+    weekLabels.push(labels[i]);
+    week.push((state.workouts || []).some(function (w) { return w && w.date === iso; }) ? 1 : 0);
+    if (iso === today) todayIdx = i;
+  }
+  const weekCount = (state.workouts || []).filter(function (w) {
+    return w && w.date >= wb.start && w.date <= wb.end;
+  }).length;
+  return { week: week, weekLabels: weekLabels, todayIdx: todayIdx, weekCount: weekCount };
+}
+
+function widgetNutritionLine() {
+  try {
+    const log = getTodayNutrition();
+    const water = Number(log.waterMl) || 0;
+    const prot = (log.proteinItems || []).reduce(function (s2, x) { return s2 + (Number(x.grams) || 0); }, 0);
+    const wStr = water >= 1000 ? (Math.round(water / 100) / 10) + 'L' : water + 'ml';
+    return '수분 ' + wStr + ' · 단백질 ' + prot + 'g';
+  } catch (e) { return ''; }
+}
+
+function buildWidgetSummary() {
+  const cap = widgetWeekCapsule();
+  const payload = {
+    v: 547,
+    date: todayISO(),
+    stamp: Date.now(),
+    dark: !(state && state.prefs && state.prefs.theme === 'light'),
+    colors: widgetThemeColors(),
+    state: 'pending',
+    head: '오늘 추천',
+    day: '',
+    name: '',
+    meta: '',
+    foot: '',
+    rt: '',
+    week: cap.week,
+    weekLabels: cap.weekLabels,
+    todayIdx: cap.todayIdx,
+    weekCount: cap.weekCount,
+    weekGoal: Math.max(1, (state.routines || []).length)
+  };
+  try {
+    const routines = state.routines || [];
+    if (!routines.length) {
+      payload.head = 'SETARC';
+      payload.name = '루틴을 먼저 정해 주세요';
+      payload.meta = '홈에서 Day 루틴을 정하면 여기에 표시됩니다';
+      payload.foot = '탭해서 열기';
+      return payload;
+    }
+
+    /* ① 운동 진행 중 — 무엇을 하고 있는지 + 이어하기 */
+    if (activeSession && activeSession.started) {
+      const mins = Math.floor(getCurrentElapsedSec() / 60);
+      payload.state = 'live';
+      payload.head = '운동 중';
+      payload.name = String(activeSession.title || '운동');
+      payload.meta = mins < 1 ? '방금 시작' : '경과 ' + mins + '분';
+      payload.foot = '탭해서 이어하기';
+      payload.rt = activeSession.routineId || '';
+      return payload;
+    }
+
+    /* ② 오늘 이미 완료 — 오늘 한 것 + 다음에 할 Day */
+    const todayList = homeTodayWorkouts();
+    if (todayList.length) {
+      const last = todayList.slice().sort(function (a, b) {
+        return getWorkoutEndTimestamp(a) - getWorkoutEndTimestamp(b);
+      })[0];
+      const info = calcWorkoutVolume(last);
+      const durMin = Math.max(0, Math.round(Number(last.durationMin) || 0));
+      payload.state = 'done';
+      payload.head = '오늘 완료 ✓';
+      payload.name = String(last.title || '오늘 운동');
+      payload.meta = info.effSets + '세트' + (durMin ? ' · 총 ' + durMin + '분' : '');
+      const recDone = pickRecommendedRoutine();
+      const recDoneIdx = recDone ? routines.findIndex(function (r) { return r && r.id === recDone.id; }) : -1;
+      if (recDone && recDoneIdx >= 0) {
+        payload.foot = '다음 · Day ' + (recDoneIdx + 1) + ' ' + (recDone.short || recDone.name);
+        payload.rt = recDone.id;
+      } else {
+        payload.foot = '탭해서 열기';
+      }
+      return payload;
+    }
+
+    /* ③ 오늘 추천 Day — 종목·세트·예상 시간 */
+    const rec = pickRecommendedRoutine();
+    if (!rec) { payload.name = '오늘 운동'; return payload; }
+    const idx = routines.findIndex(function (r) { return r && r.id === rec.id; });
+    const rsAdd = getRoundShoulderAdditionForRoutine(rec);
+    const exs = (rec.exercises || []).concat(rsAdd ? [{ name: rsAdd.name, sets: rsAdd.sets }] : []);
+    const sets = exs.reduce(function (s2, e) {
+      return s2 + ((e.sets || []).filter(function (x) { return !x.warm; }).length);
+    }, 0);
+    payload.day = idx >= 0 ? 'Day ' + (idx + 1) : '';
+    payload.name = rec.short || rec.name;
+    payload.meta = exs.length + '종목 · ' + sets + '세트 · 약 ' + estimateRoutineMinutes(exs) + '분';
+    payload.foot = widgetNutritionLine();
+    payload.rt = rec.id;
+    return payload;
+  } catch (e) {
+    payload.head = 'SETARC';
+    return payload;
+  }
+}
+
+function pushWidgetSummary() {
+  const plugin = getNativeWidgetPlugin();
+  if (!plugin || typeof plugin.update !== 'function') return; /* 웹/아이폰: no-op */
+  try {
+    const res = plugin.update(buildWidgetSummary());
+    if (res && typeof res.catch === 'function') res.catch(function () {});
+  } catch (e) {}
+}
+
+function scheduleWidgetSync(delay) {
+  if (!getNativeWidgetPlugin()) return; /* 웹/아이폰: no-op */
+  if (widgetSyncTimer) clearTimeout(widgetSyncTimer);
+  widgetSyncTimer = setTimeout(function () {
+    widgetSyncTimer = null;
+    pushWidgetSummary();
+  }, typeof delay === 'number' ? delay : WIDGET_SYNC_DEBOUNCE_MS);
+}
+
+/* 위젯을 눌러 앱이 열리면 오늘 추천 Day 미리보기(운동 탭)로 바로 보낸다 */
+function handleWidgetLaunch(a) {
+  try {
+    if (!a || !a.action) return;
+    if (a.action === 'open_train') {
+      const rtId = String(a.routine || '');
+      setTimeout(function () {
+        try {
+          const exists = rtId && (state.routines || []).some(function (r) { return r && r.id === rtId; });
+          if (exists && typeof previewRoutine === 'function') previewRoutine(rtId);
+          else switchTab('train');
+        } catch (e) {}
+      }, 320);
+    }
+  } catch (e) {}
+}
+
+function initWidgetBridge() {
+  const plugin = getNativeWidgetPlugin();
+  if (!plugin) return; /* 웹/아이폰: 위젯 없음 */
+  try {
+    if (!widgetLaunchBound && typeof plugin.addListener === 'function') {
+      widgetLaunchBound = true;
+      plugin.addListener('widgetLaunch', function (data) { handleWidgetLaunch(data); });
+    }
+  } catch (e) {}
+  try {
+    const res = plugin.getLaunchAction();
+    if (res && typeof res.then === 'function') res.then(function (d) { handleWidgetLaunch(d); }).catch(function () {});
+    else handleWidgetLaunch(res);
+  } catch (e) {}
+  if (!widgetSyncPeriod) {
+    widgetSyncPeriod = setInterval(function () { pushWidgetSummary(); }, WIDGET_SYNC_PERIOD_MS);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pushWidgetSummary();
+    else scheduleWidgetSync(400);
+  });
+  window.addEventListener('pagehide', function () { pushWidgetSummary(); });
+  scheduleWidgetSync(1200);
+  pushWidgetSummary();
+}
+
 initSheetDragGesture();
 loadState();
 initNativeRestBridge();
@@ -21751,6 +22026,9 @@ if (_restored && activeSession && activeSession.started) {
   document.addEventListener('touchend', function () { clearKbOpenIfNoField(); }, { passive: true });
   document.addEventListener('click', function () { clearKbOpenIfNoField(); }, { passive: true });
 })();
+
+/* v5.47 — 안드로이드 홈 화면 위젯 연결(웹/아이폰은 no-op) */
+try { initWidgetBridge(); } catch (e) {}
 
 </script>
 </body>
