@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.45</title>
+  <title>SETARC v5.46</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -590,7 +590,9 @@
     .ex-detail-back:active { opacity: 0.55; }
     .ex-detail-idx { flex-shrink: 0; font-size: 13.8px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
     #page-train.ex-detail-mode #train-sub-seg,
-    #page-train.ex-detail-mode #train-page-title { display: none !important; }
+    #page-train.ex-detail-mode #train-page-title,
+    #page-train.ex-detail-mode #train-page-sub { display: none !important; }
+    #page-train.routine-list-mode #train-page-sub { display: none !important; }
     #page-train.ex-detail-mode #live-hud-box { display: none !important; }
     /* v5.27b — 글씨 확대 후 360px 에서도 종목명이 잘리지 않게 행 간격·메뉴 폭을 조금 줄임 */
     .ex-row { gap: 8px; }
@@ -4510,6 +4512,31 @@
       }
     }
 
+    /* ===== v5.46 — ③ 분석 '최근 7일 부위별 세트': 머리 2줄 + 13부위 1줄 컴팩트 행 ===== */
+    .vol-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .vol-head-l { min-width: 0; flex: 1 1 auto; }
+    .vol-nav { display: flex; gap: 4px; flex: 0 0 auto; }
+    .vol-basis-row { margin: 0 0 8px; min-width: 0; }
+    .vol-basis-row .badge {
+      display: inline-block; max-width: 100%; font-size: 11.6px; padding: 3px 8px; line-height: 1.25;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
+    }
+    #mev-bars-wrap .m-row { margin-bottom: 4px; }
+    #mev-bars-wrap .m-row:last-child { margin-bottom: 0; }
+    .m-row-1l { display: flex; align-items: center; gap: 7px; min-height: 21px; }
+    .m-row-1l .m-name {
+      flex: 0 0 auto; width: 54px; font-size: 13.2px; font-weight: 600; color: var(--ink);
+      letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .m-row-1l .m-track { flex: 1 1 auto; min-width: 0; height: 8px; }
+    .m-row-1l .m-val {
+      flex: 0 0 auto; font-size: 11.9px; font-weight: 600; color: var(--ink-3);
+      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+    }
+    .m-row-1l .m-val b { color: var(--ink); font-weight: 800; }
+    .m-row-1l .m-st { flex: 0 0 auto; width: 17px; text-align: right; font-size: 11.2px; font-weight: 800; letter-spacing: -0.02em; }
+    .vol-legend { margin-top: 8px; font-size: 11.4px; color: var(--ink-3); letter-spacing: -0.1px; }
+
     /* ===== v5.44 — ⑤ 종목 행 = 전용 화면 진입 버튼 (이름·요약 영역 전체가 터치 영역) ===== */
     .ex-row-main.ex-row-toggle { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: var(--r-sm); }
     .ex-row-toggle:active .ex-row-name { opacity: 0.72; }
@@ -4695,6 +4722,7 @@
   <!-- ==================== 2. TRAIN (ROUTINES & LIVE STUDIO) TAB ==================== -->
   <main id="page-train" class="page">
     <h1 class="h1" id="train-page-title" style="margin:0 0 10px 2px;">오늘 운동</h1>
+    <div class="cap" id="train-page-sub" style="display:none;margin:-6px 0 9px 2px;color:var(--ink-3);font-size:12.1px;font-weight:600;letter-spacing:-0.1px;"></div>
     <div id="train-library-view" style="display:none;">
       <input class="allex-search lib-search" id="lib-q" type="search" inputmode="search" placeholder="종목 · 부위 검색" oninput="libOnSearch(this.value)" />
       <div class="allex-chips" id="lib-chips"></div>
@@ -4809,19 +4837,20 @@
       </div>
       <div id="cal-day-detail"></div>
       <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-          <div>
+        <div class="vol-head">
+          <div class="vol-head-l">
             <div class="h2" id="vol-week-title">최근 7일 부위별 세트</div>
             <div class="cap" id="vol-week-range">최근 7일 · 음영 = 적정</div>
-            <div style="margin-top:7px;"><span class="badge b-teal b-txt" id="vol-basis-badge" style="font-size:11.6px;white-space:normal;text-align:left;line-height:1.35;">프로필 맞춤 기준</span></div>
           </div>
-          <div style="display:flex;gap:4px;">
+          <div class="vol-nav">
             <button class="icon-sq" style="width:30px;height:30px;" onclick="shiftVolWeek(-1)">‹</button>
             <button class="icon-sq" style="width:52px;height:30px;font-size:12.1px;font-weight:600;" onclick="shiftVolWeek(0)">최근 7일</button>
             <button class="icon-sq" style="width:30px;height:30px;" onclick="shiftVolWeek(1)">›</button>
           </div>
         </div>
+        <div class="vol-basis-row"><span class="badge b-teal b-txt" id="vol-basis-badge">프로필 맞춤 기준</span></div>
         <div id="mev-bars-wrap"></div>
+        <div class="cap vol-legend" id="mev-legend"></div>
         <button class="btn-volt" style="margin-top:12px;" onclick="openNextWeekOptimizerSheet()">다음 주 루틴 자동 세팅</button>
       </div>
 
@@ -5239,7 +5268,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.45 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.46 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5321,7 +5350,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.45';
+const APP_VERSION = '5.46';
 const APP_BUILD_DATE = '2026.12.17';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -6324,8 +6353,9 @@ const MUSCLE_GUIDE = {
    - 운동 목적 effective : fatloss ×0.80 / cut 0.85 / strength 0.85 / hypertrophy 1.0
    - 우선 보강 부위      : mav 상한·mrv +2세트
    ================= SETARC v3.2 VOLUME GUIDE START ================= */
-const V32_DIRECT_MUSCLES = ['삼두', '이두', '어깨'];
-const V32_DIRECT_DETAIL = { '삼두': '장두·고립 보강', '이두': '고립 보강', '어깨': '측면·후면 보강' };
+/* v5.46 — ⑤ 전완도 '직접 세트' 하한 점검에 포함 (이두·해머의 간접 자극만으로는 부족할 때 +1세트 보정) */
+const V32_DIRECT_MUSCLES = ['삼두', '이두', '어깨', '전완'];
+const V32_DIRECT_DETAIL = { '삼두': '장두·고립 보강', '이두': '고립 보강', '어깨': '측면·후면 보강', '전완': '굴곡·신전 보강' };
 const V32_DIRECT_DEFAULT_EX = { '삼두': '케이블 로프 트라이셉 익스텐션', '이두': '베이지안 케이블 컬', '어깨': '원암 케이블 레터럴 레이즈' };
 const V32_MAX_SETS_PER_EX = 4;
 const V32_GUIDE = { beginnerScale: 0.72, intermediateScale: 1.0, advancedScale: 1.12, age40Scale: 0.85, goalScale: { fatloss: 0.80, cut: 0.85, strength: 0.85, hypertrophy: 1.0 }, focusBonus: 2 };
@@ -6412,7 +6442,7 @@ function getMuscleGuideForUser(muscle) {
   return map[muscle] || MUSCLE_GUIDE[muscle] || null;
 }
 
-function getVolumeBasisLabel() {
+function getVolumeBasisLabel(compact) {
   const prof = getVolumeProfile();
   const parts = [V32_GOAL_LABEL[prof.goal] || '근비대'];
   if (prof.experience === 'beginner') parts.push('입문');
@@ -6420,7 +6450,8 @@ function getVolumeBasisLabel() {
   else if (prof.experience === 'advanced') parts.push('상급');
   if (prof.age40) parts.push('40세+');
   if ((prof.focusMuscles || []).length) parts.push(`${prof.focusShort || '우선 부위'} 보강`);
-  return `프로필 · ${parts.join(' · ')} 맞춤 기준`;
+  /* v5.46 — ③ 카드 머리에서는 360px 한 줄에 들어가도록 접두·접미어를 덜어 낸다 */
+  return compact ? parts.join(' · ') : `프로필 · ${parts.join(' · ')} 맞춤 기준`;
 }
 
 /* 직접(주동) 세트만 집계 — 간접 0.5 가중을 뺀 값. 삼두·이두·어깨 과대평가 방지용 */
@@ -13381,6 +13412,7 @@ function resetTrainNav() {
   if (tsL) tsL.classList.remove('active');
 }
 function renderTrainTab() {
+  syncTrainTitle();
   /* v5.6 — switchTab을 거치지 않는 직접 호출(이어하기·미리보기 종료·언어전환·백업복원 등)에서는
      '전체 종목' 뷰를 닫고 오늘 운동 뷰로 돌아간다 */
   if (uiState.trainSub !== 'today' && !window.__v54ToLib) resetTrainNav();  /* v5.33 — library 외 값까지 포함 */
@@ -15346,14 +15378,24 @@ function renderHomeDoneCard() {
     const cardioMin = (last.cardio && Number(last.cardio.min) > 0) ? Number(last.cardio.min) : 0;
     const parts = [];
     if (exCnt) parts.push(exCnt + '종목 · ' + info.effSets + '세트');
-    if (cardioMin) parts.push('유산소 ' + cardioMin + '분');
-    if (durMin) parts.push(durMin + '분');
     if (list.length > 1) parts.push('오늘 ' + list.length + '회');
+    /* v5.46 — ④ durMin 은 '운동 시작 ~ 완료' 전체 경과 시간(유산소 포함)이다.
+       '유산소 15분 · 60분' 처럼 나란히 두면 무엇이 전체인지 헷갈리므로 총 시간임을 명시한다. */
+    if (durMin) parts.push('총 ' + durMin + '분' + (cardioMin ? ' (유산소 ' + cardioMin + '분 포함)' : ''));
+    else if (cardioMin) parts.push('유산소 ' + cardioMin + '분');
     let heat = '';
     try {
       heat = '<div class="home-done-heat">' + renderAnatomySvgHtml(calcMuscleRecoveryMap(), { static: true }) + '</div>';
     } catch (e) { heat = ''; }
     const titleTxt = String(last.title || '오늘 운동').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    /* v5.46 — ① 완료 카드에서는 '무엇을 보러 가는지'가 보이도록 선택한 Day 를 버튼에 적는다 */
+    let doneOpenLabel = '루틴 보기';
+    try {
+      const _rec = pickRecommendedRoutine();
+      const _sel = homeSelectedRoutine(_rec);
+      const _idx = (state.routines || []).findIndex(function (r) { return r && _sel && r.id === _sel.id; });
+      if (_idx >= 0) doneOpenLabel = 'Day ' + (_idx + 1) + ' 보기';
+    } catch (e) { doneOpenLabel = '루틴 보기'; }
     wrap.innerHTML = '<div class="home-done-head"><span class="badge b-teal">오늘 완료</span>'
       + '<span class="home-done-title">' + titleTxt + '</span></div>'
       + '<div class="home-done-vol"><span class="home-done-num">' + info.vol.toLocaleString() + '</span><span class="home-done-unit">kg 볼륨</span></div>'
@@ -15361,13 +15403,46 @@ function renderHomeDoneCard() {
       + heat
       + '<div class="home-done-acts">'
       + '<button type="button" class="home-done-btn" onclick="switchTab(\'report\');setReportSub(\'calendar\')">오늘 기록</button>'
-      + '<button type="button" class="home-done-btn" onclick="previewHomeSelectedRoutine()">루틴 보기</button>'
+      + '<button type="button" class="home-done-btn" onclick="previewHomeSelectedRoutine()">' + doneOpenLabel + '</button>'
       + '<button type="button" class="home-done-btn" onclick="startFreeWorkoutFromBar()">+ 자유 운동</button>'
       + '</div>';
     wrap.style.display = '';
     if (live) live.style.display = 'none';
     if (cockpit) cockpit.classList.add('is-done-today');
   } catch (e) { showLive(); }
+}
+
+/* ===== v5.46 — ② 운동 탭 큰 제목: '오늘 운동' vs '다른 Day 미리보기' =====
+   · 오늘 추천 Day 를 그대로 보고 있고 아직 오늘 운동을 마치지 않았으면 '오늘 운동'
+   · 오늘 운동을 마친 뒤(또는 다른 Day 를 보는 중)에는 'Day N · 미리보기' / 'Day N · 오늘 완료'
+   · 자유 운동·유산소 단독은 각각 '자유 운동' / '유산소 운동'
+   긴 루틴 이름은 제목에 넣지 않고 아래 HUD 카드가 그대로 보여 준다(360px 한 줄 유지). */
+function trainTitleInfo() {
+  const base = { text: '오늘 운동', sub: '' };
+  if (!activeSession) return base;
+  if (activeSession.started) return base;
+  if (activeSession.isFreeWorkout) return { text: '자유 운동', sub: '시작하면 오늘 기록으로 저장됩니다' };
+  if (activeSession.isCardioOnly) return { text: '유산소 운동', sub: '시작하면 오늘 기록으로 저장됩니다' };
+  const list = state.routines || [];
+  const rtId = activeSession.sourceRtId;
+  const idx = rtId ? list.findIndex(function (r) { return r && r.id === rtId; }) : -1;
+  const dayTxt = idx >= 0 ? ('Day ' + (idx + 1)) : '';
+  const rec = (typeof pickRecommendedRoutine === 'function') ? pickRecommendedRoutine() : null;
+  const doneToday = (typeof homeTodayWorkouts === 'function') && homeTodayWorkouts().length > 0;
+  const isRec = !!(rec && rtId && rec.id === rtId);
+  if (isRec && !doneToday) return base;
+  if (isRec && doneToday) return { text: (dayTxt ? dayTxt + ' · ' : '') + '오늘 완료', sub: '다시 하면 오늘 기록이 한 번 더 쌓입니다' };
+  return { text: (dayTxt || '루틴') + ' · 미리보기', sub: '시작하면 오늘 기록으로 저장됩니다' };
+}
+function syncTrainTitle() {
+  const info = trainTitleInfo();
+  const el = document.getElementById('train-page-title');
+  if (el && el.textContent !== info.text) el.textContent = info.text;
+  const sub = document.getElementById('train-page-sub');
+  if (sub) {
+    if (info.sub) { if (sub.textContent !== info.sub) sub.textContent = info.sub; sub.style.display = ''; }
+    else { sub.textContent = ''; sub.style.display = 'none'; }
+  }
 }
 
 /* v5.44 — ⑤ 종목 행 탭 핸들러
@@ -15387,6 +15462,7 @@ function exRowTap(ei) {
 
 function renderSessionStudio() {
   if (!activeSession) return;
+  syncTrainTitle();
   /* v5.17 — 오늘 운동 카드 롱프레스 드래그 위임 리스너(한 번만) */
   ensureSessionExDragBinding();
   saveActiveSession();
@@ -17958,26 +18034,31 @@ function renderVolumeView() {
   document.getElementById('vol-week-title').textContent = uiState.volWeekOffset === 0 ? '최근 7일 부위별 세트' : `${start.slice(5)} ~ ${end.slice(5)} 세트`;
   document.getElementById('vol-week-range').textContent = `${start.slice(5)} ~ ${end.slice(5)} · 음영 = 적정`;
   const basisEl = document.getElementById('vol-basis-badge');
-  if (basisEl) basisEl.textContent = getVolumeBasisLabel();
+  if (basisEl) { basisEl.textContent = getVolumeBasisLabel(true); basisEl.title = getVolumeBasisLabel(); }
 
   /* v3.3 — 화면 단순화: 상단 간접/직접 안내 캡션 제거 (내부 계산·보강 로직은 그대로) */
   /* v5.12 — '주간 부위별 세트' 목록에서만 내전근·종아리 제외
      (히트맵 구획·MUSCLE_GUIDE 피로 계산·부위 칩은 그대로 유지) */
+  /* v5.46 — ③ 13부위를 '부위 | 막대 | 수치 | 상태' 1줄 컴팩트 행으로 (라벨 줄 제거 → 세로 길이 절반)
+     · 색만으로 상태를 구분하지 않도록 수치(현재/적정 범위) + 기호(✓ ▲ +N –)를 함께 둔다. */
   document.getElementById('mev-bars-wrap').innerHTML = Object.entries(guideMap).filter(([m]) => !V512_WEEKLY_SETS_HIDDEN.includes(m)).map(([m, g]) => {
     const v = mSets[m] || 0, scale = g.mrv + 3;
     const pct = Math.min(100, (v / scale) * 100), mavL = (g.mav[0] / scale) * 100, mavW = ((g.mav[1] - g.mav[0]) / scale) * 100;
-    const st = v >= g.mrv ? '초과 주의' : v >= g.mev ? '적정' : v > 0 ? `+${Math.ceil(g.mev - v)} 필요` : '미수행';
+    const need = Math.ceil(g.mev - v);
+    const st = v >= g.mrv ? '초과 주의' : v >= g.mev ? '적정' : v > 0 ? `+${need} 필요` : '미수행';
     const col = v >= g.mrv ? 'var(--red)' : v >= g.mev ? 'var(--teal)' : '#64748b';
+    const sym = v >= g.mrv ? '▲' : v >= g.mev ? '✓' : v > 0 ? `+${need}` : '–';
+    const symCol = v >= g.mrv ? 'var(--red)' : v >= g.mev ? 'var(--teal-text)' : 'var(--ink-3)';
     /* v3.3 — 화면에서는 부위별 총합/적정만 표시 (직접 세트·고립 하한 표기는 내부 보강 로직에서만 사용) */
-    return `
-      <div class="m-row">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;">
-          <span style="font-size:14.9px;font-weight:600;">${m} <span class="cap" style="color:${col};">· ${st}</span></span>
-          <span class="cap num">${v} / 적정 ${g.mav[0]}~${g.mav[1]}</span>
-        </div>
-        <div class="m-track"><div class="m-mav-zone" style="left:${mavL}%;width:${mavW}%;"></div><div class="m-fill" style="width:${pct}%;background:${col};"></div></div>
-      </div>`;
+    return `<div class="m-row"><div class="m-row-1l" aria-label="${m} ${st} · ${v}세트 · 적정 ${g.mav[0]}~${g.mav[1]}" title="${m} · ${st} · ${v}세트 (적정 ${g.mav[0]}~${g.mav[1]})">`
+      + `<span class="m-name">${m}</span>`
+      + `<div class="m-track"><div class="m-mav-zone" style="left:${mavL}%;width:${mavW}%;"></div><div class="m-fill" style="width:${pct}%;background:${col};"></div></div>`
+      + `<span class="m-val num"><b>${v}</b>/${g.mav[0]}~${g.mav[1]}</span>`
+      + `<span class="m-st" style="color:${symCol};">${sym}</span>`
+      + `</div></div>`;
   }).join('');
+  const vLegend = document.getElementById('mev-legend');
+  if (vLegend) vLegend.innerHTML = '<b style="color:var(--teal-text);">✓</b> 적정 · <b style="color:var(--red);">▲</b> 초과 · <b>+N</b> 부족 세트 · <b>–</b> 미수행';
 
   const wData = [];
   for (let o = -3; o <= 0; o++) {
@@ -19074,7 +19155,7 @@ function generateRecommendedPlan(draft) {
   // Experienced users who entered benchmark lifts get their benchmark compound directly placed in primary slots!
   let usedBenchSwap = false, usedLatSwap = false, usedSquatSwap = false;
 
-  const mkEx = (name, baseW, isCompound = false, hasWarm = false) => {
+  const mkEx = (name, baseW, isCompound = false, hasWarm = false, extra = null) => {
     let finalName = name;
     let finalBase = baseW;
     if (cal && !cal.fallbackExp && isCompound) {
@@ -19098,7 +19179,9 @@ function generateRecommendedPlan(draft) {
 
     const info = getMuscleInfo(finalName);
     const step = info.step || 2.5;
-    const reps = finalBase === 0 ? 12 : (isCompound ? repCfg.comp : repCfg.iso);
+    /* v5.46 — ⑤ 전완 피니셔는 15~20회·2세트처럼 처방을 따로 준다 */
+    let reps = finalBase === 0 ? 12 : (isCompound ? repCfg.comp : repCfg.iso);
+    if (extra && extra.reps) reps = extra.reps;
     const w = normalizeExerciseWeight(finalName, calcRecommendedStarterLoad(finalBase, step, draft, finalName, isCompound, reps, cal));
 
     let cnt = isCompound ? (isSenior ? Math.min(3, repCfg.setsComp) : repCfg.setsComp) : repCfg.setsIso;
@@ -19113,6 +19196,7 @@ function generateRecommendedPlan(draft) {
       }
     }
 
+    if (extra && extra.sets) cnt = extra.sets;
     const sets = [];
     if (hasWarm && w > 0) {
       const ww = calcWarmupWeightKg(finalName, w);
@@ -19302,10 +19386,10 @@ function generateRecommendedPlan(draft) {
     ];
   } else if (days === 4) {
     splitTitle = armFocus
-      ? '상·하체 2분할 (팔·어깨 우선 배치형 ULUL)'
+      ? '상·하체 2분할 (팔·어깨·전완 우선 배치형 ULUL)'
       : '상·하체 2분할 (수축+신장 페어링 ULUL)';
     splitReason = armFocus
-      ? `상·하체 2분할에서 피로가 적은 팔(이두·삼두)을 하체 세션 초반 생생할 때 배치해 팔 발달과 주 2회 빈도를 동시에 잡았습니다.`
+      ? `상·하체 2분할에서 피로가 적은 팔(이두·삼두)을 하체 세션 초반 생생할 때 배치해 팔 발달과 주 2회 빈도를 동시에 잡았습니다. 전완은 주 2회 직접 자극(굴곡 리스트 컬 2세트 · 상완요골 리버스 컬 3세트 · 신전 리버스 리스트 컬 2세트)으로 골고루 넣되, 하체 그립이 끝난 세션 맨 끝에만 둬서 본 운동 중량을 깎지 않습니다.`
       : `주 4회 기준 워라밸·회복·근비대 효율이 가장 높은 상·하체 2분할입니다. 가슴(프레스+30° 플라이), 등(원암 풀다운+티바/켈소), 하체(핵스쿼트+불가리안+시티드컬 / RDL+라잉컬)로 신장·수축을 페어링했습니다.`;
     routines = isFemale ? [
       {
@@ -19361,14 +19445,15 @@ function generateRecommendedPlan(draft) {
         ]
       },
       {
-        id: 'rt-lower-a', name: '하체 A + 팔 선배치', short: '팔·하체 A', dayTag: '화',
+        id: 'rt-lower-a', name: '하체 A + 팔·전완 선배치', short: '팔·하체 A', dayTag: '화',
         exercises: [
           mkEx('베이지안 케이블 컬', 10, false, false),
           mkEx('원암 케이블 오버헤드 익스텐션', 10, false, false),
           mkEx('머신 시티드 레그 컬', 45, false, true),
           mkEx(isSenior ? '레그 프레스' : '핵 스쿼트', isSenior ? 80 : 70, true, true),
           mkEx('덤벨 런지', 10, true, false),
-          mkEx('머신 레그 익스텐션', 55, false, false)
+          /* v5.46 — ⑤ 하체 그립이 다 끝난 맨 끝에 전완 굴곡(리스트 컬) 2세트 */
+          mkEx('바벨 리스트 컬', 10, false, false, { sets: 2, reps: 18 })
         ]
       },
       {
@@ -19383,14 +19468,16 @@ function generateRecommendedPlan(draft) {
         ]
       },
       {
-        id: 'rt-lower-b', name: '하체 B + 팔 선배치', short: '팔·하체 B', dayTag: '금',
+        id: 'rt-lower-b', name: '하체 B + 팔·전완 선배치', short: '팔·하체 B', dayTag: '금',
         exercises: [
-          mkEx('프리처 컬 머신', 25, false, false),
+          /* v5.46 — ⑤ 이두 슬롯을 상완요골근(리버스 바벨 컬)으로: 하체 A(리스트 컬)와 종류가 겹치지 않게 */
+          mkEx('리버스 바벨 컬', 15, false, false, { reps: 15 }),
           mkEx('케이블 트라이셉 푸쉬다운', 22.5, false, false),
           mkEx('바벨 루마니안 데드리프트', 50, true, true),
-          mkEx('라잉 레그 컬', 40, false, false),
           mkEx('스미스 스쿼트', 50, true, true),
-          mkEx(isSenior ? '머신 크런치' : '행잉 레그 레이즈', isSenior ? 25 : 0, false, false)
+          mkEx(isSenior ? '머신 크런치' : '행잉 레그 레이즈', isSenior ? 25 : 0, false, false),
+          /* v5.46 — ⑤ 맨 끝에 전완 신전(리버스 리스트 컬) 2세트 (굴곡보다 1세트 적게) */
+          mkEx('리버스 바벨 리스트 컬', 7.5, false, false, { sets: 2, reps: 18 })
         ]
       }
     ] : [
@@ -19476,7 +19563,12 @@ function generateRecommendedPlan(draft) {
       mkEx('페이스 풀', 17.5, false, false),
       mkEx('베이지안 케이블 컬', 10, false, false),
       mkEx('케이블 로프 트라이셉 익스텐션', 17.5, false, false),
-      mkEx('사이드 플랭크', 0, false, false)
+      /* v5.46 — ⑤ 팔·어깨 우선이면 보강일 끝에 전완을 골고루(상완요골·굴곡·신전) */
+      ...(armFocus ? [
+        mkEx('리버스 바벨 컬', 15, false, false, { reps: 15 }),
+        mkEx('바벨 리스트 컬', 10, false, false, { sets: 2, reps: 18 }),
+        mkEx('리버스 바벨 리스트 컬', 7.5, false, false, { sets: 2, reps: 18 })
+      ] : [mkEx('사이드 플랭크', 0, false, false)])
     ];
     const names5 = [
       ['rt-hyb-upper-a', '상체 A (가슴·광배·어깨)', '상체 A'],
@@ -19522,8 +19614,13 @@ function generateRecommendedPlan(draft) {
         mkEx('덤벨 숄더 프레스', 12, true, true),
         mkEx('덤벨 레터럴 레이즈', 7, false, false),
         mkEx('페이스 풀', 17.5, false, false),
-        mkEx('프리처 컬 머신', 22.5, false, false),
-        mkEx('케이블 트라이셉 푸쉬다운', 20, false, false)
+        armFocus ? mkEx('리버스 바벨 컬', 15, false, false, { reps: 15 }) : mkEx('프리처 컬 머신', 22.5, false, false),
+        mkEx('케이블 트라이셉 푸쉬다운', 20, false, false),
+        /* v5.46 — ⑤ 팔·어깨 우선이면 마지막 팔 세션 맨 끝에 전완 굴곡·신전 */
+        ...(armFocus ? [
+          mkEx('바벨 리스트 컬', 10, false, false, { sets: 2, reps: 18 }),
+          mkEx('리버스 바벨 리스트 컬', 7.5, false, false, { sets: 2, reps: 18 })
+        ] : [])
       ];
       const legsB = [
         mkEx('바벨 루마니안 데드리프트', 45, true, true),
@@ -19574,8 +19671,13 @@ function generateRecommendedPlan(draft) {
         mkEx('랫 풀다운', 45, true, true),
         mkEx('하이 로우 머신', 40, true, false),
         mkEx('페이스 풀', 17.5, false, false),
-        mkEx('프리처 컬 머신', 22.5, false, false),
-        mkEx('켈소 슈러그', 30, false, false)
+        armFocus ? mkEx('리버스 바벨 컬', 15, false, false, { reps: 15 }) : mkEx('프리처 컬 머신', 22.5, false, false),
+        mkEx('켈소 슈러그', 30, false, false),
+        /* v5.46 — ⑤ 팔·어깨 우선이면 당기기 마지막 세션 맨 끝에 전완 굴곡·신전 */
+        ...(armFocus ? [
+          mkEx('바벨 리스트 컬', 10, false, false, { sets: 2, reps: 18 }),
+          mkEx('리버스 바벨 리스트 컬', 7.5, false, false, { sets: 2, reps: 18 })
+        ] : [])
       ];
       const legsB = [
         mkEx('바벨 루마니안 데드리프트', 45, true, true),
@@ -21158,6 +21260,16 @@ function selectHomeDay(rtId) {
   if (!rt) return;
   uiState.homeSelectedRtId = rtId;
   renderHomeSelection();
+  /* v5.46 — ① 오늘 운동을 마치면 홈 상단 카드가 '오늘 완료' 요약으로 고정되어
+     칩을 눌러도 홈에서 바뀌는 것이 없어 '탭이 안 먹는' 것처럼 보였다.
+     이 상태에서만 칩 탭 = 그 Day 루틴 미리보기를 바로 연다(짧은 탭일 때만).
+     · 350ms 롱프레스 순서 변경과는 충돌하지 않는다: 드래그 뒤 클릭은 cycleClickGuardUntil 이 막는다.
+     · 운동 진행 중에는 탭해도 화면을 바꾸지 않는다(기록 보호). */
+  try {
+    const startedNow = !!(activeSession && activeSession.started);
+    const doneToday = (typeof homeTodayWorkouts === 'function') && homeTodayWorkouts().length > 0;
+    if (doneToday && !startedNow && typeof previewRoutine === 'function') previewRoutine(rtId);
+  } catch (e) {}
 }
 
 function previewHomeSelectedRoutine() {

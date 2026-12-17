@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>SETARC v5.46 harness</title>
+<style>html,body{margin:0;padding:0;background:#0b0e14}iframe{border:0;width:390px;height:844px;display:block}</style>
+</head>
+<body>
+<iframe id="f" src="/setarc-web/index.html?v=546"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'done';
+const WIDTH = Number(q.get('w') || 390);
+const THEMES = ['cobalt', 'cyan', 'lavender', 'pink', 'orange', 'mono', 'lime'];
+const TODAY = (() => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
+const PREV = (() => { const d = new Date(Date.now() - 3 * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
+
+function toRGB(c) {
+  const m = String(c).match(/[\d.]+/g);
+  if (!m) return null;
+  return m.slice(0, 3).map(Number);
+}
+function alphaOf(c) {
+  const s = String(c);
+  if (s.indexOf('rgba') === -1) return 1;
+  const m = s.match(/[\d.]+/g);
+  return m && m.length > 3 ? parseFloat(m[3]) : 1;
+}
+function lum(rgb) {
+  const s = rgb.map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  return 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2];
+}
+function ratio(a, b) {
+  if (!a || !b) return null;
+  const la = lum(a), lb = lum(b);
+  return Math.round(((Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)) * 100) / 100;
+}
+function bgOf(el, w) {
+  let n = el;
+  while (n) {
+    const raw = String(w.getComputedStyle(n).backgroundColor);
+    const c = toRGB(raw);
+    if (c && alphaOf(raw) > 0.9) return c;
+    n = n.parentElement;
+  }
+  return [255, 255, 255];
+}
+
+(async () => {
+  const f = document.getElementById('f');
+  f.style.width = WIDTH + 'px';
+  const w = f.contentWindow;
+  const F = c => w.Function(c)();
+  for (let i = 0; i < 120; i++) {
+    try { if (typeof w.switchTab === 'function' && typeof w.selectHomeDay === 'function' && w.Function('return APP_VERSION')() === '5.46') break; } catch (e) { }
+    await new Promise(r => setTimeout(r, 300));
+  }
+  const out = { mode: mode, version: null, width: WIDTH, results: [], errors: [] };
+  try { out.version = F('return APP_VERSION'); } catch (e) { }
+
+  const seed = () => {
+    F("state.prefs.stepOverrides = {}; state.prefs.machineStep = 2.5; state.prefs.focusArea = 'arms';");
+    F("state.inbody = " + JSON.stringify({ gender: 'M', age: 29, height: 175, weight: 75.0, smm: 32.0, bfp: 24.7, targetWeight: 70, weeklyDays: 4 }) + ";");
+    F("state.workouts = " + JSON.stringify([
+      { id: 'w-prev', date: PREV, completedAt: Date.now() - 3 * 86400000, title: '상체 A', durationMin: 51,
+        exercises: [
+          { name: '케이블 트라이셉 푸쉬다운', sets: [{ w: 22.5, r: 12, rir: 2 }, { w: 22.5, r: 12, rir: 2 }, { w: 22.5, r: 12, rir: 1 }] },
+          { name: '숄더 프레스 머신', sets: [{ w: 30, r: 9, rir: 2 }, { w: 30, r: 9, rir: 2 }, { w: 30, r: 8, rir: 1 }] }
+        ] },
+      { id: 'w-today', date: TODAY, completedAt: Date.now() - 5400000, title: '하체 A (사두·둔근·시티드컬)', durationMin: 60, cardio: { min: 15, name: '경사 걷기' },
+        exercises: [
+          { name: '핵 스쿼트', sets: [{ w: 80, r: 10, rir: 2 }, { w: 80, r: 10, rir: 2 }, { w: 80, r: 8, rir: 1 }] },
+          { name: '머신 시티드 레그 컬', sets: [{ w: 45, r: 12, rir: 2 }, { w: 45, r: 12, rir: 2 }] },
+          { name: '덤벨 런지', sets: [{ w: 10, r: 12, rir: 2 }, { w: 10, r: 12, rir: 2 }] },
+          { name: '레그 프레스', sets: [{ w: 90, r: 10, rir: 2 }, { w: 90, r: 10, rir: 2 }] },
+          { name: '라잉 레그 컬', sets: [{ w: 35, r: 12, rir: 2 }, { w: 35, r: 12, rir: 2 }] }
+        ] }
+    ]) + ";");
+  };
+
+  const rect = el => el ? el.getBoundingClientRect() : null;
+  function measure(tag) {
+    const doc = w.document, de = doc.documentElement, body = doc.body;
+    const doneWrap = doc.getElementById('cockpit-done-wrap');
+    const sub = doc.querySelector('#cockpit-done-wrap .home-done-sub');
+    const btns = doc.querySelectorAll('#cockpit-done-wrap .home-done-btn');
+    const h1 = doc.getElementById('train-page-title');
+    const h1sub = doc.getElementById('train-page-sub');
+    const card = doc.querySelector('#page-report #mev-bars-wrap') ? doc.querySelector('#page-report #mev-bars-wrap').closest('.card') : null;
+    const wrap = doc.getElementById('mev-bars-wrap');
+    const rows = doc.querySelectorAll('#mev-bars-wrap .m-row-1l');
+    const badge = doc.getElementById('vol-basis-badge');
+    const val = doc.querySelector('#mev-bars-wrap .m-val');
+    const st = doc.querySelector('#mev-bars-wrap .m-st');
+    const track = doc.querySelector('#mev-bars-wrap .m-track');
+    const legend = doc.getElementById('mev-legend');
+    let rowHeights = [], overflowRows = 0;
+    rows.forEach(r => { const b = r.getBoundingClientRect(); rowHeights.push(Math.round(b.height * 10) / 10); });
+    rows.forEach(r => { if (r.scrollWidth > r.clientWidth + 1) overflowRows++; });
+    let nameClipped = 0;
+    doc.querySelectorAll('#mev-bars-wrap .m-name').forEach(n => { if (n.scrollWidth > n.clientWidth + 1) nameClipped++; });
+    const r = {
+      tag: tag,
+      vw: de.clientWidth,
+      overflowX: Math.max(de.scrollWidth, body.scrollWidth) - de.clientWidth,
+      done: doneWrap && doneWrap.style.display !== 'none' ? {
+        w: Math.round(rect(doneWrap).width),
+        scrollW: doneWrap.scrollWidth,
+        sub: sub ? sub.textContent : '',
+        subW: sub ? Math.round(rect(sub).width) : 0,
+        subScrollW: sub ? sub.scrollWidth : 0,
+        subH: sub ? Math.round(rect(sub).height) : 0,
+        subLines: sub ? Math.round(rect(sub).height / (parseFloat(w.getComputedStyle(sub).lineHeight) || 17)) : 0,
+        btns: Array.from(btns).map(b => b.textContent.trim()),
+        btnOverflow: Array.from(btns).filter(b => b.scrollWidth > b.clientWidth + 1).length,
+        h: Math.round(rect(doneWrap).height)
+      } : null,
+      title: h1 ? { text: h1.textContent, w: Math.round(rect(h1).width), scrollW: h1.scrollWidth, h: Math.round(rect(h1).height) } : null,
+      titleSub: h1sub && h1sub.style.display !== 'none' ? { text: h1sub.textContent, w: Math.round(rect(h1sub).width), scrollW: h1sub.scrollWidth } : null,
+      volume: wrap ? {
+        rows: rows.length,
+        rowH: rowHeights.slice(0, 3),
+        rowHMax: Math.max.apply(null, rowHeights),
+        wrapH: Math.round(rect(wrap).height),
+        cardH: card ? Math.round(rect(card).height) : 0,
+        cardScrollW: card ? card.scrollWidth : 0,
+        cardW: card ? Math.round(rect(card).width) : 0,
+        overflowRows: overflowRows,
+        nameClipped: nameClipped,
+        trackW: track ? Math.round(rect(track).width) : 0,
+        valText: val ? val.textContent.trim() : '',
+        stText: st ? st.textContent.trim() : '',
+        badge: badge ? { text: badge.textContent, w: Math.round(rect(badge).width), h: Math.round(rect(badge).height), clipped: badge.scrollWidth > badge.clientWidth + 1, lines: Math.round(rect(badge).height / 17) } : null,
+        legend: legend ? { text: legend.textContent.trim(), w: Math.round(rect(legend).width), scrollW: legend.scrollWidth } : null,
+        valContrast: val ? ratio(toRGB(w.getComputedStyle(val).color), bgOf(val.parentElement, w)) : null,
+        nameContrast: doc.querySelector('#mev-bars-wrap .m-name') ? ratio(toRGB(w.getComputedStyle(doc.querySelector('#mev-bars-wrap .m-name')).color), bgOf(doc.querySelector('#mev-bars-wrap .m-name').parentElement, w)) : null,
+        legendContrast: legend ? ratio(toRGB(w.getComputedStyle(legend).color), bgOf(legend.parentElement, w)) : null
+      } : null
+    };
+    return r;
+  }
+
+  const goDone = () => { F("activeSession = null; uiState.homeSelectedRtId = null; switchTab('today'); renderToday();"); };
+  const goVolume = () => { F("switchTab('report'); setReportSub('calendar'); uiState.volWeekOffset = 0; renderVolumeView();"); };
+  const goPreview = () => {
+    /* 오늘 완료 상태에서 Day 4(상체 A) 칩을 실제로 탭한 것과 같은 경로 */
+    const ids = F("state.routines.map(function(r){return r.id;}).join(',')").split(',');
+    const recId = F("pickRecommendedRoutine().id");
+    const other = ids.filter(i => i !== recId)[0];
+    F("selectHomeDay(" + JSON.stringify(other) + ");");
+    return { other: other, idx: ids.indexOf(other) + 1, recId: recId };
+  };
+
+  try {
+    seed();
+    F("if (typeof activeSession !== 'undefined') activeSession = null;");
+    try { F("var st = document.createElement('style'); st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{width:0;height:0}'; document.head.appendChild(st);"); } catch (e) { out.errors.push('scrollbar: ' + e); }
+
+    if (mode === 'loop') {
+      for (const vw of [360, 390]) {
+        f.style.width = vw + 'px';
+        await new Promise(r => setTimeout(r, 160));
+        for (const light of [false, true]) {
+          for (const accent of THEMES) {
+            try {
+              F("document.body.className = " + JSON.stringify((light ? 'theme-light ' : '') + 'accent-' + accent) + ";");
+              seed();
+              goDone();
+              await new Promise(r => setTimeout(r, 60));
+              out.results.push(measure(vw + '-done-' + (light ? 'light-' : 'dark-') + accent));
+              goVolume();
+              await new Promise(r => setTimeout(r, 90));
+              out.results.push(measure(vw + '-vol-' + (light ? 'light-' : 'dark-') + accent));
+            } catch (e) { out.errors.push('loop ' + vw + ' ' + accent + ' ' + light + ': ' + e); }
+          }
+        }
+      }
+    } else if (mode === 'done') {
+      F("document.body.className = 'accent-cobalt';");
+      goDone();
+      await new Promise(r => setTimeout(r, 250));
+      try { F("window.scrollTo(0, 0);"); } catch (e) { }
+      out.results.push(measure('done-' + WIDTH));
+    } else if (mode === 'donelight') {
+      F("document.body.className = 'theme-light accent-cobalt';");
+      goDone();
+      await new Promise(r => setTimeout(r, 250));
+      out.results.push(measure('donelight-' + WIDTH));
+    } else if (mode === 'preview') {
+      F("document.body.className = 'accent-cobalt';");
+      goDone();
+      await new Promise(r => setTimeout(r, 150));
+      const info = goPreview();
+      out.previewInfo = info;
+      await new Promise(r => setTimeout(r, 300));
+      try { F("window.scrollTo(0, 0);"); } catch (e) { }
+      out.results.push(measure('preview-' + WIDTH));
+    } else if (mode === 'previewlight') {
+      F("document.body.className = 'theme-light accent-cobalt';");
+      goDone();
+      await new Promise(r => setTimeout(r, 150));
+      out.previewInfo = goPreview();
+      await new Promise(r => setTimeout(r, 300));
+      out.results.push(measure('previewlight-' + WIDTH));
+    } else if (mode === 'volume') {
+      F("document.body.className = 'accent-cobalt';");
+      goVolume();
+      await new Promise(r => setTimeout(r, 350));
+      try { const c = w.document.querySelector('#page-report #mev-bars-wrap'); if (c) c.scrollIntoView({ block: 'start' }); } catch (e) { }
+      await new Promise(r => setTimeout(r, 250));
+      out.results.push(measure('volume-' + WIDTH));
+    } else if (mode === 'volumelight') {
+      F("document.body.className = 'theme-light accent-cobalt';");
+      goVolume();
+      await new Promise(r => setTimeout(r, 350));
+      try { const c = w.document.querySelector('#page-report #mev-bars-wrap'); if (c) c.scrollIntoView({ block: 'start' }); } catch (e) { }
+      await new Promise(r => setTimeout(r, 250));
+      out.results.push(measure('volumelight-' + WIDTH));
+    }
+
+    try { F("stopRest();"); } catch (e) { }
+    try { F("var r = document.getElementById('float-rest'); if (r) r.style.display = 'none';"); } catch (e) { }
+    try { F("var t = document.getElementById('toast'); if (t) t.style.display = 'none';"); } catch (e) { }
+    try { F("var a = document.getElementById('session-action-bar'); if (a) a.style.display = 'none';"); } catch (e) { }
+
+    window.__CHECK__ = out;
+    document.title = 'ready ' + mode + ' ' + out.results.length;
+  } catch (e) {
+    window.__CHECK__ = out;
+    out.errors.push('FATAL ' + e + ' | ' + (e && e.stack ? e.stack.split('\n')[1] : ''));
+    document.title = 'ERR ' + e;
+  }
+})();
+</script>
+</body>
+</html>

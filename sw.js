@@ -1,6 +1,6 @@
-// build 2026-12-16 · SETARC v5.41 (자동 모드 목표 체중 연동 감량 유지 절충안)
-const CACHE_NAME = 'setarc-v5.45';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png', './badge-96.png'];
+// build 2026-12-17 · SETARC v5.46 (Day 칩 미리보기 · 제목 규칙 · 부위별 세트 컴팩트 · 전완 보강)
+const CACHE_NAME = 'setarc-v5.46';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
