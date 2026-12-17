@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.49</title>
+  <title>SETARC v5.50</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -173,6 +173,27 @@
     button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; padding: 0; }
     button, .tap-card { transition: transform 160ms var(--ease), background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease), opacity 180ms var(--ease); }
     button:active { transform: scale(0.97); }
+    /* v5.50 — 키보드·리모컨 포커스는 보이게, 마우스·터치는 그대로 */
+    :focus:not(:focus-visible) { outline: none; }
+    :focus-visible { outline: 2px solid var(--volt-text); outline-offset: 2px; border-radius: 6px; }
+    button:focus-visible, [role="button"]:focus-visible, a:focus-visible { outline: 2px solid var(--volt-text); outline-offset: 2px; }
+
+    /* v5.50 — 운동 전략 발견성: 설정·프로필에서 한 번에 열기 */
+    .strat-shortcut {
+      display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+      margin-top: 10px; padding: 10px 12px; min-height: 52px;
+      border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .strat-shortcut:active { background: var(--surface-3); }
+    .strat-sc-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .strat-sc-title { font-size: 14.3px; font-weight: 600; color: var(--ink); }
+    .strat-sc-sub { font-size: 12.1px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .strat-sc-chev { flex-shrink: 0; color: var(--ink-3); font-size: 17.1px; line-height: 1; }
+    .strat-flash { border-color: var(--volt-border) !important; animation: stratFlash 2.2s var(--ease) 1; }
+    @keyframes stratFlash {
+      0%, 55% { box-shadow: 0 0 0 2px var(--volt-border); }
+      100% { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0); }
+    }
 
     body {
       max-width: 480px; margin: 0 auto; min-height: 100vh;
@@ -245,7 +266,7 @@
     body.day-dragging { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .cycle-rail.dense { gap: 4px; margin-left: -6px; margin-right: -6px; }
     .cycle-rail.dense .cycle-pill { padding: 5px 0; font-size: 10.5px; letter-spacing: -0.5px; border-radius: 8px; }
-    .cycle-rail.dense .cycle-pill > b { font-size: 9.9px !important; letter-spacing: 0 !important; }
+    .cycle-rail.dense .cycle-pill > b { font-size: 11px !important; letter-spacing: 0 !important; }
     .cycle-rail .cycle-pill { white-space: nowrap; overflow: hidden; text-overflow: clip; }
     .cycle-pill {
       padding: 6px 4px; border-radius: 10px; text-align: center;
@@ -2689,7 +2710,7 @@
       transition: height 420ms var(--ease), background 240ms var(--ease);
     }
     .mini-b.hit {
-      background: linear-gradient(180deg, var(--volt-text) 0%, var(--volt) 100%);
+      background: var(--volt);
       opacity: 1;
     }
     .mini-b.today { outline: none; }
@@ -3475,6 +3496,16 @@
     }
 
 
+    /* v5.50 — 모션 최소화 설정을 앱 전체에 적용 (개별 규칙 3곳 → 전역) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
     /* SETARC v1.4 Unified 2026 Tier Badges (S / A / B / C) */
     .tier-pill {
       display: inline-flex; align-items: center; justify-content: center;
@@ -4237,7 +4268,7 @@
     #page-today .cockpit { padding: 11px 13px !important; margin-bottom: 8px !important; border-radius: 16px !important; }
     #page-today .cycle-rail { margin-bottom: 9px !important; gap: 5px !important; }
     #page-today .cycle-pill { padding: 5px 2px !important; font-size: 11.6px !important; }
-    #page-today .cycle-pill > b { font-size: 9.9px !important; }
+    #page-today .cycle-pill > b { font-size: 11px !important; }
     #page-today .cockpit-mid { margin-bottom: 9px !important; }
     #page-today #cockpit-title { font-size: 21.5px !important; }
     #page-today #cockpit-meta { margin-top: 3px !important; font-size: 12.6px !important; }
@@ -4390,7 +4421,7 @@
       transition: background 120ms var(--ease), border-color 120ms var(--ease);
     }
     .ib-metric.on { background: var(--volt-soft); border-color: var(--volt-border); box-shadow: inset 0 0 0 1px var(--volt-border); }
-    .ib-metric-lbl { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.4px; font-weight: 600; color: var(--ink-3); letter-spacing: -0.01em; }
+    .ib-metric-lbl { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 600; color: var(--ink-3); letter-spacing: -0.01em; }
     .ib-metric.on .ib-metric-lbl { color: var(--volt-text); }
     .ib-metric-val { display: block; font-size: 17.2px; font-weight: 800; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .ib-metric.on .ib-metric-val { color: var(--volt-text); }
@@ -4605,8 +4636,8 @@
       white-space: nowrap; overflow: visible; text-overflow: clip;
     }
     #anatomy-muscle-chips .am-chip .am-t { font-size: 11.4px; font-weight: 700; letter-spacing: -0.03em; }
-    #anatomy-muscle-chips .am-chip .am-line2 { display: inline-flex; align-items: center; gap: 3px; font-size: 9.8px; font-weight: 600; opacity: 0.9; }
-    #anatomy-muscle-chips .am-chip .am-p { font-size: 9.8px; font-weight: 700; letter-spacing: -0.02em; }
+    #anatomy-muscle-chips .am-chip .am-line2 { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; opacity: 0.9; }
+    #anatomy-muscle-chips .am-chip .am-p { font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em; }
     #anatomy-muscle-chips .am-chip .am-dot { width: 5px; height: 5px; border-width: 0; }
     @media (max-width: 359px) {
       #anatomy-muscle-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -4892,7 +4923,7 @@
             <button class="icon-sq vol-nav-arrow" onclick="shiftVolWeek(1)" aria-label="다음 7일">›</button>
           </div>
         </div>
-        <div class="vol-basis-row"><span class="badge b-teal b-txt" id="vol-basis-badge">프로필 맞춤 기준</span></div>
+        <div class="vol-basis-row"><span class="badge b-teal b-txt" id="vol-basis-badge" role="button" tabindex="0" title="운동 전략 열기" style="cursor:pointer;" onclick="openTrainingStrategy()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTrainingStrategy();}">프로필 맞춤 기준</span></div>
         <div id="mev-bars-wrap"></div>
         <div class="cap vol-legend" id="mev-legend"></div>
         <button class="btn-volt" style="margin-top:12px;" onclick="openNextWeekOptimizerSheet()">다음 주 루틴 자동 세팅</button>
@@ -5046,7 +5077,7 @@
     </div>
 
     <!-- 3. 운동 전략 (단일 설정 위치) -->
-    <div class="card">
+    <div class="card" id="ib-strat-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
         <div class="h2">운동 전략</div>
         <span class="badge b-volt" id="ib-strat-badge">균형</span>
@@ -5132,6 +5163,14 @@
         <div class="cap" style="flex:1;color:var(--ink-2);line-height:1.5;">최고 기록으로 초기 무게를 맞춥니다.</div>
         <button type="button" class="badge b-muted b-txt" style="padding:6px 10px;font-size:12.1px;" onclick="openLiftRecordSheet()">5대 운동 기록 ›</button>
       </div>
+      <button type="button" class="strat-shortcut" id="set-strategy-row" onclick="openTrainingStrategy()" aria-label="운동 전략 설정 열기">
+        <span class="strat-sc-main">
+          <span class="strat-sc-title">운동 전략</span>
+          <span class="strat-sc-sub" id="set-strategy-val">체성분 자동 · 균형 · Zone 2</span>
+        </span>
+        <span class="badge b-volt" id="set-strategy-badge">순항</span>
+        <span class="strat-sc-chev" aria-hidden="true">›</span>
+      </button>
       <div class="cap" style="display:none;" aria-hidden="true">40세 이상이면 ① 근육 72~96시간 회복 ② 4~6주마다 힘줄·관절 디로딩 ③ 주 1일 완전 휴식 ④ 혈관·대사·수면 팁이 추천 루틴에 자동 반영됩니다.</div>
     </div>
 
@@ -5155,7 +5194,7 @@
       <div id="set-autorest-panel" style="margin-bottom:12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;" class="z2-note">
           <div id="set-rest-summary" style="min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.9px;"></div>
-          <button type="button" class="badge b-muted" style="padding:4px 7px;flex-shrink:0;font-size:11.5px;white-space:nowrap;" onclick="switchTab('body')">전략 변경 ›</button>
+          <button type="button" class="badge b-muted" style="padding:4px 7px;flex-shrink:0;font-size:11.5px;white-space:nowrap;" onclick="openTrainingStrategy()">전략 변경 ›</button>
         </div>
       </div>
       <div id="set-fixed-rest-wrap" style="margin-bottom:12px;">
@@ -5312,7 +5351,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.49 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.50 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5394,7 +5433,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.49';
+const APP_VERSION = '5.50';
 const APP_BUILD_DATE = '2026.12.17';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -10077,6 +10116,7 @@ function renderBodyTab() {
   const ecgSafe = state.prefs.ecgZone2Safe !== false;
   document.querySelectorAll('#ib-ecg-seg .seg-b').forEach(b => b.classList.toggle('active', (b.dataset.ecg === '1') === ecgSafe));
   const strat = analyzeInbodyStrategy();
+  try { updateStrategyShortcut(); } catch (e) {}
   const sb = document.getElementById('ib-strat-badge');
   if (sb) { sb.textContent = strat.modeLabel; sb.className = 'badge ' + (strat.mode === 'protect' ? 'b-warn' : strat.mode === 'boost' ? 'b-teal' : 'b-volt'); }
   const ss = document.getElementById('ib-strat-summary');
@@ -17889,9 +17929,10 @@ function renderCalendarView() {
       const cur = new Date(mon); cur.setDate(mon.getDate() + i);
       const iso = formatDate(cur);
       const sc = scoreMap[iso] || 0, kc = kcalMap[iso] || 0;
-      const tag = shortDayWorkoutTag(dayListMap[iso]);
+      const tagFull = shortDayWorkoutTag(dayListMap[iso]);
+      const tag = tagFull ? tagFull.split("·")[0] : "";
       const lvl = sc >= 82 ? 'v4' : sc >= 64 ? 'v3' : sc >= 42 ? 'v2' : sc > 0 ? 'v1' : '';
-      html += `<button class="cal-day week-mode ${lvl} ${sc>0?'has-w':''} ${iso===uiState.selectedCalDate?'selected':''} ${iso===today?'today':''}" onclick="selectCalDate('${iso}')"><span class="cal-day-num">${cur.getDate()}</span>${tag ? `<span class="cal-tag">${tag}</span>` : ''}${kc > 0 ? `<span class="cal-kcal">${kc}kcal</span>` : ''}</button>`;
+      html += `<button class="cal-day week-mode ${lvl} ${sc>0?'has-w':''} ${iso===uiState.selectedCalDate?'selected':''} ${iso===today?'today':''}" onclick="selectCalDate('${iso}')" title="${tagFull ? tagFull + (kc > 0 ? ' · ' + kc + 'kcal' : '') : ''}"><span class="cal-day-num">${cur.getDate()}</span>${tag ? `<span class="cal-tag">${tag}</span>` : ''}${kc > 0 ? `<span class="cal-kcal">${kc}kcal</span>` : ''}</button>`;
     }
   } else {
     const first = new Date(uiState.calYear, uiState.calMonth, 1), lastD = new Date(uiState.calYear, uiState.calMonth + 1, 0).getDate();
@@ -17899,9 +17940,10 @@ function renderCalendarView() {
     for (let i = 0; i < offset; i++) html += `<div class="cal-day empty" role="button" onclick="clearCalSelection()"></div>`;
     for (let d = 1; d <= lastD; d++) {
       const iso = `${ym}-${String(d).padStart(2,'0')}`, sc = scoreMap[iso] || 0, kc = kcalMap[iso] || 0;
-      const tag = shortDayWorkoutTag(dayListMap[iso]);
+      const tagFull = shortDayWorkoutTag(dayListMap[iso]);
+      const tag = tagFull ? tagFull.split("·")[0] : "";
       const lvl = sc >= 82 ? 'v4' : sc >= 64 ? 'v3' : sc >= 42 ? 'v2' : sc > 0 ? 'v1' : '';
-      html += `<button class="cal-day ${lvl} ${sc>0?'has-w':''} ${iso===uiState.selectedCalDate?'selected':''} ${iso===today?'today':''}" onclick="selectCalDate('${iso}')"><span class="cal-day-num">${d}</span>${tag ? `<span class="cal-tag">${tag}</span>` : ''}${kc > 0 ? `<span class="cal-kcal">${kc}kcal</span>` : ''}</button>`;
+      html += `<button class="cal-day ${lvl} ${sc>0?'has-w':''} ${iso===uiState.selectedCalDate?'selected':''} ${iso===today?'today':''}" onclick="selectCalDate('${iso}')" title="${tagFull ? tagFull + (kc > 0 ? ' · ' + kc + 'kcal' : '') : ''}"><span class="cal-day-num">${d}</span>${tag ? `<span class="cal-tag">${tag}</span>` : ''}${kc > 0 ? `<span class="cal-kcal">${kc}kcal</span>` : ''}</button>`;
     }
   }
   document.getElementById('cal-grid').innerHTML = html;
@@ -18436,6 +18478,40 @@ function setAutoRestMode(on) {
   if (activeSession) renderSessionStudio();
   showToast(on ? '맞춤 자동 휴식 ON (종목·체성분·목적·RIR 연동)' : `고정 휴식 모드 (${formatRestKor(state.prefs.defaultRest || 90)})`);
 }
+/* v5.50 — 운동 전략 발견성: 설정에서 한 번에 열기 */
+const STRATEGY_GOAL_SHORT = { auto: '체성분 자동', fatloss: '감량 집중', cut: '감량·근보존', hypertrophy: '근비대', strength: '근력·증량' };
+const STRATEGY_FOCUS_SHORT = { balanced: '균형', upper: '상체', arms: '팔·어깨', lower: '하체' };
+function getTrainingStrategyShortcut() {
+  const pref = (state.prefs && state.prefs.trainingGoal) || 'auto';
+  const goal = STRATEGY_GOAL_SHORT[pref] || '체성분 자동';
+  const focus = STRATEGY_FOCUS_SHORT[(state.prefs && state.prefs.focusArea) || 'balanced'] || '균형';
+  const cardio = (state.prefs && state.prefs.ecgZone2Safe === false) ? '고강도 포함' : 'Zone 2';
+  let mode = '';
+  try { mode = analyzeInbodyStrategy().modeLabel || ''; } catch (e) {}
+  return { text: goal + ' · ' + focus + ' · ' + cardio, mode: mode };
+}
+function updateStrategyShortcut() {
+  const el = document.getElementById('set-strategy-val');
+  if (!el) return;
+  const bd = document.getElementById('set-strategy-badge');
+  const s = getTrainingStrategyShortcut();
+  el.textContent = s.text;
+  if (bd) { bd.textContent = s.mode || '자동'; bd.style.display = s.mode ? '' : 'none'; }
+}
+function openTrainingStrategy() {
+  switchTab('body');
+  setTimeout(function () {
+    const card = document.getElementById('ib-strat-card');
+    if (!card) return;
+    try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { card.scrollIntoView(); }
+    card.classList.remove('strat-flash');
+    void card.offsetWidth;
+    card.classList.add('strat-flash');
+    setTimeout(function () { card.classList.remove('strat-flash'); }, 2300);
+    showToast('운동 전략 설정');
+  }, 260);
+}
+
 function setTrainingGoal(goal) {
   const valid = ['auto', 'fatloss', 'cut', 'hypertrophy', 'strength'];
   state.prefs.trainingGoal = valid.includes(goal) ? goal : 'auto';
@@ -18585,6 +18661,7 @@ function syncSetupUI() {
   const vTxt = document.getElementById('setup-ver-text');
   if (vTxt) vTxt.textContent = `v${vLabel} (완전 무료)`;
   const vDt = document.getElementById('setup-build-date'); if (vDt) vDt.textContent = APP_BUILD_DATE;
+  try { updateStrategyShortcut(); } catch (e) {}
   document.querySelectorAll('#set-theme-seg .seg-b').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
   const wkStart = getWeekStart();
   document.querySelectorAll('#set-weekstart-seg .seg-b').forEach(b => b.classList.toggle('active', b.dataset.weekstart === wkStart));
@@ -22337,7 +22414,7 @@ function widgetExerciseLine(names) {
 function buildWidgetSummary() {
   const cap = widgetWeekCapsule();
   const payload = {
-    v: 549,
+    v: 550,
     date: todayISO(),
     stamp: Date.now(),
     dark: !(state && state.prefs && state.prefs.theme === 'light'),
