@@ -51,8 +51,9 @@ function bgOf(el, w) {
   f.style.width = WIDTH + 'px';
   const w = f.contentWindow;
   const F = c => w.Function(c)();
-  for (let i = 0; i < 120; i++) {
-    try { if (typeof w.switchTab === 'function' && typeof w.selectHomeDay === 'function' && w.Function('return APP_VERSION')() === '5.46') break; } catch (e) { }
+  for (let i = 0; i < 400; i++) {
+    try { if (w.document.readyState === 'complete' && typeof w.switchTab === 'function' && typeof w.selectHomeDay === 'function' && w.Function('return APP_VERSION')() === '5.46') break; } catch (e) { }
+    if (i === 399) out.errors.push('app not ready within 120s');
     await new Promise(r => setTimeout(r, 300));
   }
   const out = { mode: mode, version: null, width: WIDTH, results: [], errors: [] };
@@ -97,8 +98,8 @@ function bgOf(el, w) {
     let rowHeights = [], overflowRows = 0;
     rows.forEach(r => { const b = r.getBoundingClientRect(); rowHeights.push(Math.round(b.height * 10) / 10); });
     rows.forEach(r => { if (r.scrollWidth > r.clientWidth + 1) overflowRows++; });
-    let nameClipped = 0;
-    doc.querySelectorAll('#mev-bars-wrap .m-name').forEach(n => { if (n.scrollWidth > n.clientWidth + 1) nameClipped++; });
+    let nameClipped = 0, clippedNames = [];
+    doc.querySelectorAll('#mev-bars-wrap .m-name').forEach(n => { if (n.scrollWidth > n.clientWidth + 1) { nameClipped++; clippedNames.push(n.textContent + ':' + n.clientWidth + '/' + n.scrollWidth); } });
     const r = {
       tag: tag,
       vw: de.clientWidth,
@@ -127,6 +128,7 @@ function bgOf(el, w) {
         cardW: card ? Math.round(rect(card).width) : 0,
         overflowRows: overflowRows,
         nameClipped: nameClipped,
+        clippedNames: clippedNames,
         trackW: track ? Math.round(rect(track).width) : 0,
         valText: val ? val.textContent.trim() : '',
         stText: st ? st.textContent.trim() : '',
