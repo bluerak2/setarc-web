@@ -1,0 +1,24 @@
+name: SETARC v5.49 web
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply v5.49 web build
+        run: |
+          set -e
+          curl -fsSL https://bluerak2.github.io/setarc-web/index.html -o index_in.html
+          test "$(sha256sum index_in.html | cut -d' ' -f1)" = "d4cad40773c11b957915c51ebd379ff0a741f9f0eeaf6c5cdbb609a94579cfba"
+          tar -xzf v5-49-web-payload.tgz
+          python3 v549_apply_patch.py index_in.html v549_index.patch index.html
+          test "$(sha256sum index.html | cut -d' ' -f1)" = "9c8ac4cb520a36145fcb7b6cfdf24952c73edbac2cdebca2023fa975d82b7701"
+          rm -f index_in.html v5-49-web-payload.tgz v549_apply_patch.py v549_index.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "SETARC v5.49 (chest/back angle balance, big5 auto-record, sheet bottom inset)" && git push)
+
