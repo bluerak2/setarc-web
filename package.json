@@ -1,7 +1,7 @@
 {
   "name": "setarc-android",
-  "version": "5.44.0",
-  "versionCode": 544,
+  "version": "5.45.0",
+  "versionCode": 545,
   "private": true,
   "description": "SETARC v5.43 (progressive overload nudge, post-workout home card, tactile feedback)",
   "scripts": {

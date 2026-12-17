@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.44</title>
+  <title>SETARC v5.45</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4518,6 +4518,29 @@
     @media (prefers-reduced-motion: reduce) {
       .ex-row-toggle:active .ex-row-name { opacity: 1; }
     }
+
+    /* ===== v5.45 — ⑥ 홈 '이번 주' 7일 캡슐: 더 크고 세로로 길게 =====
+       · 트랙(빈 캡슐) 폭 12px → 최대 17px, 컨테이너 높이 44~52px → 64~78px
+       · 오늘 링(border 1.5px)이 위·옆으로 잘리지 않도록 안쪽 패딩 4px 유지
+       · 좌측 '이번 주 / N세트' 텍스트와 겹치지 않게 폭은 카드의 54%까지만 */
+    #page-today .home-pace-bars {
+      width: clamp(122px, 34vw, 172px) !important;
+      max-width: min(54%, 172px) !important;
+      height: clamp(64px, 17vw, 78px) !important;
+      gap: clamp(3px, 1vw, 6px) !important;
+      padding: 4px 4px 0 !important;
+      box-sizing: border-box !important;
+      align-items: flex-end !important;
+      overflow: hidden !important;
+    }
+    #page-today .home-pace-bars .mini-b-col { gap: 5px !important; }
+    #page-today .home-pace-bars .mini-b-track {
+      width: 100% !important; max-width: 17px !important; min-width: 8px !important;
+      padding: 1px !important;
+    }
+    #page-today .home-pace-bars .mini-b-col.is-today .mini-b-track { padding: 0 !important; }
+    #page-today .home-pace-bars .mini-b { min-height: 6px !important; }
+    #page-today .home-pace-bars .mini-b-lbl { font-size: clamp(10px, 2.7vw, 11.4px) !important; letter-spacing: -0.2px; }
 </style>
 </head>
 <body class="accent-cobalt">
@@ -5216,7 +5239,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.44 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.45 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5298,7 +5321,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.44';
+const APP_VERSION = '5.45';
 const APP_BUILD_DATE = '2026.12.17';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
