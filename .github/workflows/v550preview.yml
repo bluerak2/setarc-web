@@ -15,7 +15,7 @@ jobs:
           curl -fsSL https://bluerak2.github.io/setarc-web/index.html -o index_in.html
           echo "9c8ac4cb520a36145fcb7b6cfdf24952c73edbac2cdebca2023fa975d82b7701  index_in.html" | sha256sum -c -
           python3 v550_apply_patch.py index_in.html v550_index.patch preview/index.html
-          echo "870ace2992954489459e286458f4c9ff483ccc5cc4aef27750eff761633925cd  preview/index.html" | sha256sum -c -
+          echo "5918577915c8bd68f7f55ec69c55c0a7576f84e676fe677030c309285c9a7398  preview/index.html" | sha256sum -c -
           cp manifest.json preview/manifest.json
           cp sw.js preview/sw.js
           git config user.name "github-actions[bot]"
@@ -23,3 +23,4 @@ jobs:
           git add preview
           git diff --cached --quiet || (git commit -m "SETARC v5.50 preview (temp)" && git push)
           rm -f index_in.html
+
