@@ -1,0 +1,25 @@
+name: SETARC v5.44
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          curl -sSL --retry 3 "https://pomf2.lain.la/f/xaf8ct5n.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          echo "b5c840301bc26e1278611109ae5d9f98f9e576c225782b1ab26a8eac42769406  index.html" > .s
+          echo "fc46496dca8ad388e544d3a12083a64e9fc9c03099d4f505b7b1a48286446e81  manifest.json" >> .s
+          echo "98cc0c96a3d1ca95fd8d22de17b634f723f6c44c76f72566b67ed33db1c2d8a3  sw.js" >> .s
+          echo "f769d96e6badceba60acb830d72373d12fcf50977e1a98d41f540f6d3241133d  package.json" >> .s
+          echo "a25f5d3c5314f487360634a35b6245fa09b773f9a340cc9f94dd82d572ca0051  harness544.html" >> .s
+          sha256sum -c .s
+          rm .s
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html manifest.json sw.js package.json harness544.html
+          git diff --cached --quiet || (git commit -m "SETARC v5.44 (exercise detail-only screen, equipment guide scroll)" && git push)
