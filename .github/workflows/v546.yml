@@ -10,15 +10,17 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set -e
-          curl -fsSL "https://bluerak2.github.io/setarc-web/index.html?v=545b" -o index.html
-          echo "a036e7ff6bbb1f6c09bad29e6bfbd01d42fe805ec5ea3173ae081473068530bf  index.html" | sha256sum -c -
-          python3 v546_apply.py index.html index.html
-          python3 v546_vers.py
-          echo "4d136e5c8c501fc6bf5062d01df91ac2b28833a88320f948ac8ad3c3b8fce12c  index.html" | sha256sum -c -
-          echo "a313bf2d93ef418d23055e20fe5f7d912566269cff350424282aae90f78f6082  manifest.json" | sha256sum -c -
-          echo "558195eaeb4c81c21b3c496bb8f36907b863ddebee0bcb6bdcbbda750d052bb7  sw.js" | sha256sum -c -
-          echo "d5fc9cc04a5d8b61fa728b339f264d0cc319f2df2cfd31035567c5ff65a5f4ed  package.json" | sha256sum -c -
+          curl -fsSL --retry 3 -X POST "https://temp.sh/pkFej/v546bundle.tar.gz" -o b.tgz
+          tar xzf b.tgz
+          echo "4d136e5c8c501fc6bf5062d01df91ac2b28833a88320f948ac8ad3c3b8fce12c  index.html" > .s
+          echo "a313bf2d93ef418d23055e20fe5f7d912566269cff350424282aae90f78f6082  manifest.json" >> .s
+          echo "558195eaeb4c81c21b3c496bb8f36907b863ddebee0bcb6bdcbbda750d052bb7  sw.js" >> .s
+          echo "d5fc9cc04a5d8b61fa728b339f264d0cc319f2df2cfd31035567c5ff65a5f4ed  package.json" >> .s
+          echo "03da1da8ac77ff96f6f83546e50f35eaa8e1b8f8765e4953ef11e0635c6716d0  harness546.html" >> .s
+          sha256sum -c .s
+          rm -f .s b.tgz
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html manifest.json sw.js package.json
+          git add index.html manifest.json sw.js package.json harness546.html
           git diff --cached --quiet || (git commit -m "SETARC v5.46 (day chip preview, train title rule, compact muscle sets, forearm work)" && git push)
+
