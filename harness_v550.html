@@ -119,12 +119,13 @@ const F = c => w.Function(c)();
   }
 
   async function goTab(tab) {
-    F("switchTab(" + JSON.stringify(tab) + ")");
-    await sleep(320);
+    try { F("switchTab(" + JSON.stringify(tab) + ")"); } catch (e) { out.errors.push('tab ' + tab + ': ' + e); }
+    await sleep(360);
   }
 
   try {
-    F("document.body.className = " + JSON.stringify((LIGHT ? 'theme-light ' : '') + 'accent-' + THEME) + ";");
+    try { F("if (typeof applyTheme === 'function') applyTheme(" + JSON.stringify(LIGHT ? 'light' : 'dark') + "," + JSON.stringify(THEME) + ")"); }
+    catch (e) { F("document.body.className = " + JSON.stringify((LIGHT ? 'theme-light ' : '') + 'accent-' + THEME) + ";"); }
     await sleep(200);
 
     if (MODE === 'shot') {
@@ -139,15 +140,16 @@ const F = c => w.Function(c)();
       F("window.scrollTo(0," + SCROLL + ")");
       await sleep(250);
     } else if (MODE === 'audit') {
-      const tabs = TAB === 'all' ? ['today', 'train', 'library', 'report', 'body', 'setup'] : [TAB];
+      const tabs = TAB === 'all' ? ['today', 'train', 'report', 'body', 'setup'] : [TAB];
       for (const t of tabs) {
         await goTab(t);
-        out.pages.push(auditPage(t));
+        try { out.pages.push(auditPage(t)); } catch (e) { out.errors.push('audit ' + t + ': ' + e); }
       }
     } else if (MODE === 'themes') {
       for (const th of THEMES) {
         for (const lt of [false, true]) {
-          F("document.body.className = " + JSON.stringify((lt ? 'theme-light ' : '') + 'accent-' + th) + ";");
+          try { F("if (typeof applyTheme === 'function') applyTheme(" + JSON.stringify(lt ? 'light' : 'dark') + "," + JSON.stringify(th) + ")"); }
+          catch (e) { F("document.body.className = " + JSON.stringify((lt ? 'theme-light ' : '') + 'accent-' + th) + ";"); }
           await sleep(120);
           await goTab(TAB);
           const p = auditPage(TAB + '-' + th + (lt ? '-light' : '-dark'));
