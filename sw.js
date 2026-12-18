@@ -1,5 +1,5 @@
-// build 2026-12-18 · SETARC v5.51 (휴식 알림 제목 중복 제거)
-const CACHE_NAME = 'setarc-v5.51';
+// build 2026-12-18 · SETARC v5.52 (유산소 강도·칼로리 개인화)
+const CACHE_NAME = 'setarc-v5.52';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png'];
 
 self.addEventListener('install', e => {
