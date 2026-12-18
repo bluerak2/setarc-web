@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.51</title>
+  <title>SETARC v5.52</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -5351,7 +5351,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.51 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.52 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5433,7 +5433,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.51';
+const APP_VERSION = '5.52';
 const APP_BUILD_DATE = '2026.12.18';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -5588,7 +5588,7 @@ const CARDIO_DB = {
   },
   '스텝밀 (천국의 계단)': {
     cat: '머신 · 사이클', met: 8.5, defMin: 15, defM1: 5, defM2: 45,
-    lbl1: '속도 레벨', step1: '1', lbl2: '층수(층)', step2: '5',
+    lbl1: '속도 레벨', step1: '1', lbl2: '총 층수(층)', step2: '5',
     tag: '짧고 강한 체지방·둔근 자극'
   },
   '일립티컬 (크로스 트레이너)': {
@@ -5609,7 +5609,120 @@ function getCardioMeta(name) {
   return CARDIO_DB['트레드밀 (런닝머신) 경사 걷기'];
 }
 
-function estimateCardioKcal(name, min, speed = null, incline = null, weightOverride = null) {
+/* =========================================================================
+   SETARC v5.52 — 유산소 강도·칼로리 개인화
+   ① 웨이트 후 마무리 유산소는 1단계 낮춘 강도로 추천 (유산소 단독은 그대로)
+   ② 사용자가 머신에서 확인한 실제 칼로리를 직접 입력 → 그대로 저장·표시
+   ③ 같은 기구에 3회 이상 직접 입력하면 비율(입력/자동추정)의 중앙값을 개인 보정 계수로
+      localStorage('setarc_cardio_cal_v1') 에 저장, 이후 자동 추정에 곱한다 (0.5~1.8배 제한)
+   ========================================================================= */
+const CARDIO_CAL_LSKEY = 'setarc_cardio_cal_v1';
+const CARDIO_CAL_MIN_SAMPLES = 3;
+const CARDIO_CAL_MIN_F = 0.5;
+const CARDIO_CAL_MAX_F = 1.8;
+
+/* 개인 보정 단위 — 같은 기구끼리 묶는다 (트레드밀 경사/조깅은 같은 머신) */
+function cardioMachineKey(name) {
+  const n = String(name || '');
+  if (n.indexOf('스텝밀') >= 0) return '스텝밀';
+  if (n.indexOf('트레드밀') >= 0) return '트레드밀';
+  if (n.indexOf('사이클') >= 0) return '사이클';
+  if (n.indexOf('일립티컬') >= 0) return '일립티컬';
+  if (n.indexOf('로잉') >= 0) return '로잉';
+  const m = CARDIO_DB[n];
+  return (m && m.cat) ? m.cat : '기타';
+}
+
+function getCardioCalStore() {
+  try {
+    const raw = localStorage.getItem(CARDIO_CAL_LSKEY);
+    const d = raw ? JSON.parse(raw) : {};
+    return (d && typeof d === 'object') ? d : {};
+  } catch (e) { return {}; }
+}
+function saveCardioCalStore(store) {
+  try { localStorage.setItem(CARDIO_CAL_LSKEY, JSON.stringify(store || {})); } catch (e) {}
+}
+function getCardioCalFactor(name) {
+  const rec = getCardioCalStore()[cardioMachineKey(name)];
+  const f = rec ? Number(rec.f) : NaN;
+  if (!isFinite(f) || f <= 0) return 1;
+  return Math.min(CARDIO_CAL_MAX_F, Math.max(CARDIO_CAL_MIN_F, f));
+}
+function medianOfNumbers(arr) {
+  const a = (arr || []).map(Number).filter(v => isFinite(v)).sort((x, y) => x - y);
+  if (!a.length) return 1;
+  const mid = Math.floor(a.length / 2);
+  return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
+}
+/* 직접 입력한 칼로리 표본을 쌓고, 3회 이상이면 보정 계수를 다시 계산한다 */
+function recordCardioCalSample(name, manualKcal, baseKcal) {
+  const m = Number(manualKcal) || 0;
+  const b = Number(baseKcal) || 0;
+  if (m <= 0 || b <= 0) return null;
+  const ratio = Math.min(CARDIO_CAL_MAX_F, Math.max(CARDIO_CAL_MIN_F, m / b));
+  const store = getCardioCalStore();
+  const key = cardioMachineKey(name);
+  const prev = store[key] || {};
+  const hist = Array.isArray(prev.ratios) ? prev.ratios.slice(-8) : [];
+  hist.push(Math.round(ratio * 1000) / 1000);
+  const rec = { ratios: hist.slice(-9), n: hist.length, f: Number(prev.f) || 1 };
+  if (rec.ratios.length >= CARDIO_CAL_MIN_SAMPLES) {
+    rec.f = Math.round(medianOfNumbers(rec.ratios) * 1000) / 1000;
+  }
+  store[key] = rec;
+  saveCardioCalStore(store);
+  return rec;
+}
+function getCardioCalInfo(name) {
+  const key = cardioMachineKey(name);
+  const rec = getCardioCalStore()[key] || null;
+  return {
+    key,
+    factor: getCardioCalFactor(name),
+    samples: rec && Array.isArray(rec.ratios) ? rec.ratios.length : 0,
+    applied: !!(rec && Array.isArray(rec.ratios) && rec.ratios.length >= CARDIO_CAL_MIN_SAMPLES)
+  };
+}
+
+/* ① 웨이트 후 마무리 유산소 추천 강도 1단계 하향 */
+function adjustCardioPostWeightIntensity(name, m1, m2) {
+  const meta = getCardioMeta(name);
+  const lbl = String((meta && meta.lbl1) || '');
+  let a1 = Number(m1) || 0;
+  let a2 = Number(m2) || 0;
+  if (lbl.indexOf('속도 레벨') >= 0) {
+    /* 스텝밀 — 레벨 -1, 최소 Lv2 */
+    a1 = Math.max(2, Math.round(a1) - 1);
+  } else if (lbl.indexOf('속도') >= 0) {
+    /* 트레드밀·야외 — 속도 -0.5km/h, 최소 3.0 */
+    a1 = Math.max(3, Math.round((a1 - 0.5) * 10) / 10);
+  } else if (lbl.indexOf('레벨') >= 0 || lbl.indexOf('댐퍼') >= 0) {
+    /* 사이클·일립티컬·로잉 — 저항/댐퍼 -1, 최소 1 */
+    a1 = Math.max(1, Math.round(a1) - 1);
+  } else {
+    a1 = Math.max(1, Math.round(a1) - 1);
+  }
+  return { m1: a1, m2: a2 };
+}
+
+/* ② 유산소 칼로리 직접 입력 */
+function setCardioKcalManual(v) {
+  if (!activeSession) return;
+  const n = Math.round(Number(v) || 0);
+  activeSession.cardioKcalManual = n > 0 ? n : 0;
+  saveActiveSession();
+}
+function clearCardioKcalManual() {
+  if (!activeSession) return;
+  activeSession.cardioKcalManual = 0;
+  saveActiveSession();
+  renderSessionStudio();
+  updateStickyActionBar();
+  showToast('칼로리를 자동 추정값으로 되돌렸습니다');
+}
+
+function estimateCardioKcal(name, min, speed = null, incline = null, weightOverride = null, ignorePersonalFactor = false) {
   const m = Number(min) || 0;
   if (m <= 0) return 0;
   const w = Number(weightOverride || state.inbody?.weight) || 70.0;
@@ -5622,7 +5735,16 @@ function estimateCardioKcal(name, min, speed = null, incline = null, weightOverr
     const vo2 = sp < 6.4 ? (0.1 * v + 1.8 * v * g + 3.5) : (0.2 * v + 0.9 * v * g + 3.5);
     met = Math.max(2.8, Math.min(13.5, vo2 / 3.5));
   }
-  return Math.round(met * w * (m / 60));
+  /* v5.52 — 스텝밀은 직접 입력한 '총 층수'를 강도로 반영 (기준 분당 3층 · 0.7~1.35배) */
+  const fl = Number(incline) || 0;
+  if (name && String(name).indexOf('스텝밀') >= 0 && fl > 0) {
+    const perMin = fl / Math.max(1, m);
+    met = met * Math.max(0.7, Math.min(1.35, perMin / 3));
+  }
+  const baseKcal = met * w * (m / 60);
+  /* v5.52 — 같은 기구에 직접 입력한 기록이 3회 이상 쌓이면 개인 보정 계수를 곱한다 */
+  const personal = ignorePersonalFactor ? 1 : getCardioCalFactor(name);
+  return Math.round(baseKcal * personal);
 }
 
 function calcWorkoutCalories(w) {
@@ -6367,6 +6489,7 @@ function getCardioRecommendations(routineTitle = '', isCardioOnly = false) {
           : `체지방률 ${bfp}%(린매스 구간) 기준으로 ${postWalkMin}분 회복 유산소를 제안합니다.`)
       : `신체 프로필(BMI ${strat.bmi})과 목표에 맞춰 웨이트 후 ${postWalkMin}분(단독 ${soloWalkMin}분)을 제안합니다.`),
     '간섭 효과 최소화: 웨이트 전 유산소는 중추신경계 피로를 유발하므로 반드시 웨이트 후 수행하거나 가능하면 별도 날(24시간 분리)을 권장합니다.',
+    isCardioOnly ? '' : `마무리 유산소는 웨이트로 지친 상태를 감안해 추천 강도를 1단계 낮췄습니다(스텝밀 Lv -1 · 트레드밀 -0.5km/h · 사이클·일립티컬 저항 -1).`,
     strat.mode === 'protect' ? `최근 ${strat.hasInbody ? '체성분·체중' : '체중'} 추이에서 근손실 방어가 필요해 유산소 시간을 5분 단축했습니다.` : '',
     ecgSafe ? `심폐 지구력이 올라가면 세트 간 회복 속도도 빨라집니다(Zone 2 중심).` : `컨디션에 맞춰 속도와 경사를 점진적으로 올려보세요.`,
     tired ? `컨디션 저하 모드가 켜져 있어 시간과 충격을 줄인 옵션을 우선 배치했습니다.` : `시간 대비 효율 1순위 스텝밀(천국의 계단)과 트레드밀 경사 걷기를 우선 추천합니다.`
@@ -6395,6 +6518,13 @@ function getCardioRecommendations(routineTitle = '', isCardioOnly = false) {
       { label: `트레드밀 Zone2 조깅 ${postJogMin}분`, name: '트레드밀 (런닝머신) 조깅', min: postJogMin, m1: 7.2, m2: 1.5 },
       { label: `실내 사이클 ${postWalkMin}분`, name: '실내 사이클 (입식/스핀)', min: postWalkMin, m1: 6, m2: 75 }
     ];
+  }
+  /* v5.52 — 웨이트 후(마무리) 유산소만 추천 강도를 1단계 낮춘다. 유산소 단독 세션은 종전 그대로. */
+  if (!isCardioOnly) {
+    presets = presets.map(p => {
+      const a = adjustCardioPostWeightIntensity(p.name, p.m1, p.m2);
+      return Object.assign({}, p, { m1: a.m1, m2: a.m2 });
+    });
   }
   return { summary, detail, zone2Short, presets, strat };
 }
@@ -9785,6 +9915,7 @@ function loadState() {
       });
       migrateV32Tricep(state.routines, state.prefs);
       migrateV41WeightUnits(state.routines, state.prefs);
+      migrateV52CablePinWeights(state.routines, state.prefs);
       try { migrateV44CanonicalNames(state); } catch (e) {}   /* v4.6 — 선언만 되던 중복 종목명 마이그레이션 연결 */
       if (!state.prefs.v15DbWeightFix) {
         const performedExSet = new Set();
@@ -11305,7 +11436,9 @@ function isPinMachineEx(exName) {
   if (PIN_MACHINE_EX.has(raw) || PIN_MACHINE_EX.has(n)) return true;
   if (n.indexOf('머신') >= 0) return true;
   const c = n.replace(/\s+/g, '');
-  return /랫풀다운|시티드케이블로우|와이드그립케이블로우|케이블크런치|어시스트풀업|어시스트딥스|레그익스텐션|스탠딩레그컬/.test(c);
+  /* v5.52 — 케이블 종목도 핀(스택) 머신: 5kg 정수 단위로만 추천 (6.3kg 같은 소수점 금지) */
+  if (/케이블|페이스풀|팰로프|베이지안|카타나/.test(c)) return true;
+  return /랫풀다운|와이드그립케이블로우|케이블크런치|어시스트풀업|어시스트딥스|레그익스텐션|스탠딩레그컬/.test(c);
 }
 /* 프리웨이트 올림픽 바벨 (덤벨·케이블·머신·스미스·고블릿·불가리안·EZ바 제외) */
 function isFreeBarbellEx(exName) {
@@ -11401,6 +11534,27 @@ function migrateV41WeightUnits(routines, prefs) {
     });
   });
   p.v41WeightUnits = true;
+  return count;
+}
+
+/* v5.52 — 케이블·핀 머신으로 새로 분류된 종목의 저장 무게를 5kg 단위로 1회 정리 */
+function migrateV52CablePinWeights(routines, prefs) {
+  const p = prefs || {};
+  if (p.v52CablePinWeights) return 0;
+  let count = 0;
+  (Array.isArray(routines) ? routines : []).forEach(rt => {
+    ((rt && rt.exercises) || []).forEach(ex => {
+      if (!ex || !ex.name || !isPinMachineEx(ex.name)) return;
+      (ex.sets || []).forEach(s => {
+        if (!s || typeof s !== 'object' || !('w' in s)) return;
+        const w = Number(s.w);
+        if (!isFinite(w) || w <= 0) return;
+        const nw = normalizeExerciseWeight(ex.name, w);
+        if (nw !== w) { s.w = nw; count++; }
+      });
+    });
+  });
+  p.v52CablePinWeights = true;
   return count;
 }
 
@@ -15922,7 +16076,10 @@ function renderSessionCardioCard() {
   const curName = activeSession.cardioName || '트레드밀 (런닝머신) 경사 걷기';
   const meta = getCardioMeta(curName);
   const cRec = getCardioRecommendations(activeSession.title || '', !!activeSession.isCardioOnly);
-  const kcal = estimateCardioKcal(curName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline);
+  const kcalManual = Math.round(Number(activeSession.cardioKcalManual) || 0);
+  const kcalAuto = estimateCardioKcal(curName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline);
+  const kcal = kcalManual > 0 ? kcalManual : kcalAuto;
+  const calInfo = getCardioCalInfo(curName);
   const cats = ['런닝머신', '야외 유산소', '머신 · 사이클'];
   const optGroups = cats.map(cat => {
     const items = Object.entries(CARDIO_DB).filter(([, v]) => v.cat === cat);
@@ -15938,7 +16095,7 @@ function renderSessionCardioCard() {
     cardioVals.push(Number(activeSession.cardioMin) + '분');
     if (Number(activeSession.cardioSpeed) > 0) cardioVals.push(calCardioVal(meta, activeSession.cardioSpeed, 1));
     if (Number(activeSession.cardioIncline) > 0) cardioVals.push(calCardioVal(meta, activeSession.cardioIncline, 2));
-    cardioVals.push('~' + kcal + 'kcal');
+    cardioVals.push((kcalManual > 0 ? '' : '~') + kcal + 'kcal');
   }
   const summary = hasMin ? cardioVals.join(' · ') : '기기·시간을 골라 추가';
   const cardioDone = hasMin && !!activeSession.cardioDone;
@@ -15978,7 +16135,15 @@ function renderSessionCardioCard() {
     + '<div><div class="cap" style="margin-bottom:4px;">' + meta.lbl1 + '</div>'
     + '<input class="num-in" type="number" step="' + meta.step1 + '" value="' + activeSession.cardioSpeed + '" oninput="activeSession.cardioSpeed=Number(this.value);saveActiveSession();"/></div>'
     + '<div><div class="cap" style="margin-bottom:4px;">' + meta.lbl2 + '</div>'
-    + '<input class="num-in" type="number" step="' + meta.step2 + '" value="' + activeSession.cardioIncline + '" oninput="activeSession.cardioIncline=Number(this.value);saveActiveSession();"/></div>'
+    + '<input class="num-in" type="number" step="' + meta.step2 + '" value="' + activeSession.cardioIncline + '" oninput="activeSession.cardioIncline=Number(this.value);activeSession.cardioFloorsManual=true;saveActiveSession();" onchange="renderSessionStudio();"/></div>'
+    + '</div>'
+    /* v5.52 — 머신에 표시된 실제 칼로리 직접 입력 (비우면 자동 추정) */
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:end;">'
+    + '<div><div class="cap" style="margin-bottom:4px;">칼로리(kcal)' + (calInfo.applied ? ' <span style="color:var(--volt-text);">· 보정 ×' + calInfo.factor + '</span>' : '') + '</div>'
+    + '<input class="num-in" type="number" min="0" step="1" inputmode="numeric" placeholder="자동 ~' + kcalAuto + '" value="' + (kcalManual > 0 ? kcalManual : '') + '" oninput="setCardioKcalManual(this.value)" onchange="renderSessionStudio();updateStickyActionBar();"/></div>'
+    + (kcalManual > 0
+        ? '<button type="button" class="btn-ghost" style="width:100%;" onclick="clearCardioKcalManual()">자동 추정 사용</button>'
+        : '<div class="cap" style="padding-bottom:9px;line-height:1.35;">머신 표시값을 넣으면 그대로 저장' + (calInfo.samples > 0 && !calInfo.applied ? ' · ' + calInfo.samples + '/3회 학습' : '') + '</div>')
     + '</div>'
     + '</div></div>';
 
@@ -16022,6 +16187,8 @@ function applyCardioPreset(name, min, m1, m2) {
   activeSession.cardioMin = min;
   activeSession.cardioSpeed = m1;
   activeSession.cardioIncline = m2;
+  activeSession.cardioKcalManual = 0;
+  activeSession.cardioFloorsManual = false;
   saveActiveSession();
   renderSessionStudio();
   updateStickyActionBar();
@@ -16033,8 +16200,14 @@ function selectCardioExercise(name) {
   const meta = getCardioMeta(name);
   activeSession.cardioName = name;
   if (!activeSession.cardioMin || activeSession.cardioMin <= 0) activeSession.cardioMin = meta.defMin;
-  activeSession.cardioSpeed = meta.defM1;
-  activeSession.cardioIncline = meta.defM2;
+  /* v5.52 — 웨이트 후 세션이면 종목 기본값도 1단계 낮춰 시작 (유산소 단독은 그대로) */
+  const base = activeSession.isCardioOnly
+    ? { m1: meta.defM1, m2: meta.defM2 }
+    : adjustCardioPostWeightIntensity(name, meta.defM1, meta.defM2);
+  activeSession.cardioSpeed = base.m1;
+  activeSession.cardioIncline = base.m2;
+  activeSession.cardioKcalManual = 0;
+  activeSession.cardioFloorsManual = false;
   saveActiveSession();
   renderSessionStudio();
   updateStickyActionBar();
@@ -16971,8 +17144,21 @@ function saveFinishedSession() {
     min: Number(activeSession.cardioMin),
     speed: Number(activeSession.cardioSpeed) || 0,
     incline: Number(activeSession.cardioIncline) || 0,
-    kcal: estimateCardioKcal(cName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline)
+    kcal: 0,
+    kcalManual: false
   } : null;
+  /* v5.52 — 직접 입력한 칼로리는 그대로 저장하고, 같은 기구 보정 표본으로 쌓는다 */
+  if (cObj) {
+    const manualK = Math.round(Number(activeSession.cardioKcalManual) || 0);
+    const autoK = estimateCardioKcal(cName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline, null, true);
+    if (manualK > 0) {
+      cObj.kcal = manualK;
+      cObj.kcalManual = true;
+      try { recordCardioCalSample(cName, manualK, autoK); } catch (e) {}
+    } else {
+      cObj.kcal = estimateCardioKcal(cName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline);
+    }
+  }
   const liveSec = getCurrentElapsedSec();
   const dur = Math.max(1, Math.round(liveSec / 60), (hasCardio && !finalExs.length) ? Number(activeSession.cardioMin) : 0);
 
@@ -18050,7 +18236,7 @@ function calCardioRowHtml(w, cal) {
   if (Number(c.min) > 0) parts.push(calNumTxt(c.min) + '분');
   if (Number(c.speed) > 0) parts.push(calCardioVal(cm, c.speed, 1));
   if (Number(c.incline) > 0) parts.push(calCardioVal(cm, c.incline, 2));
-  if (ck > 0) parts.push('~' + ck.toLocaleString() + 'kcal');
+  if (ck > 0) parts.push((c.kcalManual ? '' : '~') + ck.toLocaleString() + 'kcal');
   return '<div class="cal-ex-row" style="cursor:default;">'
     + '<div class="rep-ex-thumb" style="cursor:default;"><svg class="ico-xs" viewBox="0 0 24 24" style="width:17px;height:17px;color:var(--warn);stroke:var(--warn);"><path d="M12 2c.5 4-2.5 6-2.5 9.5a4.5 4.5 0 0 0 9 0C18.5 8 15 5 12 2z"/><path d="M10.5 14.5a2 2 0 0 0 4 0c0-1.5-1.5-2.5-2-4-.5 1.5-2 2.5-2 4z"/></svg></div>'
     + '<div class="cal-ex-main"><div class="cal-ex-name">' + c.name + '</div><div class="cal-ex-sum">' + parts.join(' · ') + '</div></div>'
@@ -18778,6 +18964,7 @@ function importBackup(e) {
         /* v4.7 — 구버전 백업 복원 직후에도 종목명·무게 단위 마이그레이션을 적용 */
         try { migrateV32Tricep(state.routines, state.prefs); } catch (e) {}
         try { migrateV41WeightUnits(state.routines, state.prefs); } catch (e) {}
+try { migrateV52CablePinWeights(state.routines, state.prefs); } catch (e) {}
         try { migrateV44CanonicalNames(state); } catch (e) {}
         saveState();
         applyTheme(state.prefs.theme, state.prefs.accent);
@@ -22414,7 +22601,7 @@ function widgetExerciseLine(names) {
 function buildWidgetSummary() {
   const cap = widgetWeekCapsule();
   const payload = {
-    v: 551,
+    v: 552,
     date: todayISO(),
     stamp: Date.now(),
     dark: !(state && state.prefs && state.prefs.theme === 'light'),
