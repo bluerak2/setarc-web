@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.53</title>
+  <title>SETARC v5.54</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -5351,7 +5351,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.53 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.54 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5433,7 +5433,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.53';
+const APP_VERSION = '5.54';
 const APP_BUILD_DATE = '2026.12.18';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -10093,7 +10093,15 @@ function loadState() {
   saveState();
 }
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {
+    /* v5.54 — 저장 공간 부족 등으로 기록이 저장되지 못하면 조용히 넘기지 않고 한 번 알린다 */
+    try {
+      if (!window.__v554SaveWarned) {
+        window.__v554SaveWarned = true;
+        showToast('저장 공간이 부족해 기록을 저장하지 못했습니다. 설정에서 JSON 백업 후 정리해 주세요');
+      }
+    } catch (e2) {}
+  }
   /* v5.47 — 저장이 끝나면 홈 화면 위젯 요약도 따라 갱신한다(웹에서는 no-op). */
   try { scheduleWidgetSync(); } catch (e) {}
 }
@@ -16242,7 +16250,7 @@ function renderSessionCardioCard() {
       }).join('')
     + '</div>'
     + '<select class="cardio-select" onchange="selectCardioExercise(this.value)">' + optGroups + '</select>'
-    + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;">'
     + '<div><div class="cap" style="margin-bottom:4px;">시간(분)</div>'
     + '<input class="num-in" type="number" min="0" value="' + activeSession.cardioMin + '" oninput="activeSession.cardioMin=Number(this.value);saveActiveSession();" onchange="renderSessionStudio();updateStickyActionBar();"/></div>'
     + '<div><div class="cap" style="margin-bottom:4px;">' + meta.lbl1 + '</div>'
@@ -19066,7 +19074,15 @@ function exportCSV() {
 }
 
 function exportBackup() {
-  saveExportedTextFile(`SETARC_backup_${todayISO()}.json`, 'application/json', JSON.stringify(state, null, 2), 'JSON 백업 저장');
+  /* v5.54 — 기록(state)은 물론, 별도 localStorage 키에 쌓이는 유산소 개인 보정 학습값까지 함께 담는다 */
+  const payload = Object.assign({}, state, {
+    cardioLearn: {
+      v: 1,
+      cal: getCardioCalStore(),
+      hr: getCardioHrStore()
+    }
+  });
+  saveExportedTextFile(`SETARC_backup_${todayISO()}.json`, 'application/json', JSON.stringify(payload, null, 2), 'JSON 백업 저장');
 }
 
 function importBackup(e) {
@@ -19076,6 +19092,14 @@ function importBackup(e) {
     try {
       const p = JSON.parse(r.result);
       if (Array.isArray(p.workouts) && Array.isArray(p.routines)) {
+        /* v5.54 — 복원은 현재 기록을 덮어쓰므로 먼저 확인을 받는다 */
+        if (!confirm('이 백업 파일(' + p.workouts.length + '건)로 현재 기록(' + (state.workouts || []).length + '건)을 덮어씁니다. 계속할까요?')) {
+          e.target.value = '';
+          return;
+        }
+        /* v5.54 — 백업에 함께 담긴 유산소 보정 학습값(구버전 백업에는 없음) */
+        const learn = (p.cardioLearn && typeof p.cardioLearn === 'object') ? p.cardioLearn : null;
+        try { delete p.cardioLearn; } catch (e0) {}
         const mergedPrefs = Object.assign({
           defaultRest: 90, autoRest: true, trainingGoal: 'auto', roundShoulderCare: true,
           alertMode: 'both', duckAudio: true, preWarn10: true, targetRir: 2, autoNextReps: true,
@@ -19106,6 +19130,11 @@ function importBackup(e) {
         try { migrateV41WeightUnits(state.routines, state.prefs); } catch (e) {}
 try { migrateV52CablePinWeights(state.routines, state.prefs); } catch (e) {}
         try { migrateV44CanonicalNames(state); } catch (e) {}
+        /* v5.54 — 학습값이 들어 있는 백업이면 그대로 되살린다 */
+        if (learn) {
+          try { if (learn.cal && typeof learn.cal === 'object') saveCardioCalStore(learn.cal); } catch (e1) {}
+          try { if (learn.hr && typeof learn.hr === 'object') saveCardioHrStore(learn.hr); } catch (e2) {}
+        }
         saveState();
         applyTheme(state.prefs.theme, state.prefs.accent);
         closeOnboardingTutorial(true);
@@ -19127,7 +19156,7 @@ try { migrateV52CablePinWeights(state.routines, state.prefs); } catch (e) {}
 }
 
 function resetFreshUserData() {
-  if (!confirm('모든 운동 기록과 체성분 기록을 비우고 신규 사용자 상태로 초기화할까요? (기본 4분할 루틴은 유지됩니다)')) return;
+  if (!confirm('모든 운동 기록과 체성분 기록, 유산소 보정 학습값을 비우고 신규 사용자 상태로 초기화할까요? (기본 4분할 루틴은 유지됩니다)')) return;
   state.workouts = [];
   state.routines = JSON.parse(JSON.stringify(DEFAULT_ROUTINES));
   state.dailyLogs = {};
@@ -19136,6 +19165,10 @@ function resetFreshUserData() {
   state.lastOptimizedWeek = null;
   state.lastBlockRotation = null;
   state.prefs.onboardingDone = false;
+  /* v5.54 — 기록에서 학습된 유산소 보정값과, 진행 중이던 세션도 함께 지운다 */
+  try { localStorage.removeItem(CARDIO_CAL_LSKEY); } catch (e1) {}
+  try { localStorage.removeItem(CARDIO_HR_LSKEY); } catch (e2) {}
+  try { if (activeSession) clearSession(); } catch (e3) {}
   saveState();
   renderToday();
   syncSetupUI();
