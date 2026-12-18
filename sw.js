@@ -1,5 +1,5 @@
-// build 2026-12-18 · SETARC v5.58 (weekly completion after split change + next-week Day 1)
-const CACHE_NAME = 'setarc-v5.58';
+// build 2026-12-18 · SETARC v5.59 (weekly completion fix: only split-matched records fill open days)
+const CACHE_NAME = 'setarc-v5.59';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png'];
 
 self.addEventListener('install', e => {
