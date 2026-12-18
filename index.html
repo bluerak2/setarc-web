@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.56</title>
+  <title>SETARC v5.57</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -279,6 +279,14 @@
     /* v5.56 — 5~6일 분할은 숫자 대신 작은 점으로 '이 Day는 조정됨'만 알린다 */
     .cycle-pill.has-chg { position: relative; }
     .cycle-pill .wk-dot { position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--volt); }
+    /* v5.57 — 마지막 JSON 백업 N일 경과 안전 알림 배지 */
+    .backup-badge {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; margin: 0 0 10px; padding: 8px 12px; border-radius: 11px;
+      background: var(--warn-soft, rgba(245, 158, 11, 0.12)); border: 1px solid var(--warn-border, rgba(245, 158, 11, 0.35));
+      color: var(--ink); font-size: 12.7px; font-weight: 600; text-align: left; cursor: pointer;
+    }
+    .backup-badge b { color: var(--warn-text, var(--warn)); flex-shrink: 0; }
     .cockpit.plan-view { border-style: dashed; }
     .cycle-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; touch-action: pan-y; }
     .cycle-pill.dragging { opacity: 0.92; transform: scale(1.06); box-shadow: 0 10px 22px rgba(0,0,0,0.45); z-index: 20; }
@@ -4708,6 +4716,12 @@
       </div>
     </header>
 
+    <!-- v5.57 — 마지막 JSON 백업 경과 안전 알림 배지(7일 이상 또는 백업 없음일 때만 보임) -->
+    <button type="button" id="home-backup-badge" class="backup-badge" onclick="exportBackup()" aria-label="지금 JSON 백업하기">
+      <span id="home-backup-badge-txt"></span>
+      <b>JSON 백업</b>
+    </button>
+
     <!-- 1. 오늘 추천 운동 & 자유 운동 -->
     <section class="cockpit" id="home-cockpit">
       <!-- v5.55 — 이번 주 / 다음 주(계획 미리보기) 전환 -->
@@ -5359,12 +5373,27 @@
             <button class="seg-b" data-stretch="0" onclick="setStretchGuide(false)">OFF</button>
           </div>
         </div>
+
+        <!-- v5.57 — 유산소 MAF 180 목표 심박 수동 보정 -->
+        <div class="adv-group">
+          <div style="font-size:15.4px;font-weight:600;color:var(--ink);margin-bottom:6px;">유산소 목표 심박 (MAF 180)</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="cap num" id="set-maf-value" style="color:var(--ink-2);">목표 ~—bpm</div>
+            <div style="display:inline-flex;gap:6px;flex-shrink:0;">
+              <button type="button" class="step-chip" style="min-height:30px;padding:0 8px;" onclick="setMafOffset(-1)">−1</button>
+              <button type="button" class="step-chip" style="min-height:30px;padding:0 8px;" onclick="setMafOffset(1)">+1</button>
+              <button type="button" class="step-chip" style="min-height:30px;padding:0 8px;" onclick="resetMafOffset()">초기화</button>
+            </div>
+          </div>
+          <div class="cap" style="margin-top:6px;color:var(--ink-3);line-height:1.45;">180 − 나이 + 경력 보정이 기본값입니다. 컨디션에 따라 −10~+10bpm까지 미세 조정할 수 있습니다.</div>
+        </div>
       </div>
     </div>
 
     <!-- 4. 데이터 · 백업 -->
     <div class="card">
       <div class="h2" style="margin-bottom:10px;">데이터 · 백업</div>
+      <div id="set-backup-status" class="cap" style="margin:-4px 0 10px;line-height:1.45;"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button class="btn-out" style="font-size:14.3px;" onclick="exportBackup()">JSON 백업</button>
         <button class="btn-out" style="font-size:14.3px;" onclick="document.getElementById('import-file').click()">백업 복원</button>
@@ -5383,7 +5412,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.56 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.57 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5465,7 +5494,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.56';
+const APP_VERSION = '5.57';
 const APP_BUILD_DATE = '2026.12.18';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -5690,8 +5719,34 @@ function getCardioMafTarget() {
   let detraining = false;
   try { const r = resolveEffectiveExperience(state); detraining = !!(r && r.detraining); } catch (e) {}
   if (detraining) adj = -5;
-  const bpm = Math.max(90, Math.min(190, Math.round(180 - age + adj)));
-  return { bpm, age, levelIdx: k, level: lvName, adj, detraining };
+  /* v5.57 — 사용자가 컨디션에 맞춰 목표 심박을 -10~+10bpm 수동 보정 */
+  const manualRaw = Number(state && state.prefs && state.prefs.mafOffsetBpm) || 0;
+  const manual = Math.max(-10, Math.min(10, Math.round(manualRaw)));
+  const bpm = Math.max(90, Math.min(190, Math.round(180 - age + adj + manual)));
+  return { bpm, age, levelIdx: k, level: lvName, adj, detraining, manual };
+}
+function setMafOffset(delta) {
+  state.prefs = state.prefs || {};
+  const cur = Math.round(Number(state.prefs.mafOffsetBpm) || 0);
+  const next = Math.max(-10, Math.min(10, cur + (Number(delta) || 0)));
+  state.prefs.mafOffsetBpm = next;
+  saveState();
+  try { syncMafOffsetUI(); } catch (e) {}
+  if (activeSession) { try { renderSessionStudio(); } catch (e) {} }
+  showToast(next === 0 ? 'MAF 목표 심박 보정을 기본값으로 되돌렸습니다'
+    : 'MAF 목표 심박 ' + (next > 0 ? '+' : '') + next + 'bpm 보정 (목표 ' + getCardioMafTarget().bpm + 'bpm)');
+}
+function resetMafOffset() {
+  if (!state.prefs || !Number(state.prefs.mafOffsetBpm)) return;
+  setMafOffset(-Math.round(Number(state.prefs.mafOffsetBpm) || 0));
+}
+function syncMafOffsetUI() {
+  try {
+    const el = document.getElementById('set-maf-value');
+    if (!el) return;
+    const maf = getCardioMafTarget();
+    el.textContent = '목표 ~' + maf.bpm + 'bpm' + (maf.manual ? ' (보정 ' + (maf.manual > 0 ? '+' : '') + maf.manual + ')' : ' · 보정 0');
+  } catch (e) {}
 }
 function cardioLevelOffset(kind, k) {
   const a = CARDIO_SCALE_OFFSETS[kind] || CARDIO_SCALE_OFFSETS.generic;
@@ -5735,6 +5790,21 @@ function cardioMachineKey(name) {
   const m = CARDIO_DB[n];
   return (m && m.cat) ? m.cat : '기타';
 }
+/* v5.57 — 같은 기구라도 저강도 지속(Zone 2)과 인터벌을 따로 학습해 서로 왜곡하지 않게 한다.
+   기구 이름에 인터벌 표기가 있거나, 평균 심박이 MAF 목표보다 +12bpm 이상 높으면 인터벌. */
+function cardioIntensityKind(name, hr, targetBpm) {
+  const nm = String(name || '');
+  if (/인터벌|HIIT|서킷|스프린트|버피|줄넘기/i.test(nm)) return 'interval';
+  const h = Number(hr) || 0;
+  const t = Number(targetBpm) || 0;
+  if (h > 0 && t > 0 && h >= t + 12) return 'interval';
+  return 'zone2';
+}
+function cardioKindLabel(kind) { return kind === 'interval' ? '인터벌' : 'Zone 2'; }
+function cardioKindKey(name, kind) {
+  const mk = cardioMachineKey(name);
+  return kind ? (mk + '|' + kind) : mk;
+}
 
 function getCardioCalStore() {
   try {
@@ -5746,8 +5816,11 @@ function getCardioCalStore() {
 function saveCardioCalStore(store) {
   try { localStorage.setItem(CARDIO_CAL_LSKEY, JSON.stringify(store || {})); } catch (e) {}
 }
-function getCardioCalFactor(name) {
-  const rec = getCardioCalStore()[cardioMachineKey(name)];
+function getCardioCalFactor(name, kind) {
+  const store = getCardioCalStore();
+  /* v5.57 — 강도별 키 우선, 없으면 v5.57 이전 단일 키 기록과 호환 */
+  let rec = kind ? store[cardioKindKey(name, kind)] : null;
+  if (!rec && (!kind || kind === 'zone2')) rec = store[cardioMachineKey(name)];
   const f = rec ? Number(rec.f) : NaN;
   if (!isFinite(f) || f <= 0) return 1;
   return Math.min(CARDIO_CAL_MAX_F, Math.max(CARDIO_CAL_MIN_F, f));
@@ -5759,13 +5832,13 @@ function medianOfNumbers(arr) {
   return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
 }
 /* 직접 입력한 칼로리 표본을 쌓고, 3회 이상이면 보정 계수를 다시 계산한다 */
-function recordCardioCalSample(name, manualKcal, baseKcal) {
+function recordCardioCalSample(name, manualKcal, baseKcal, kind) {
   const m = Number(manualKcal) || 0;
   const b = Number(baseKcal) || 0;
   if (m <= 0 || b <= 0) return null;
   const ratio = Math.min(CARDIO_CAL_MAX_F, Math.max(CARDIO_CAL_MIN_F, m / b));
   const store = getCardioCalStore();
-  const key = cardioMachineKey(name);
+  const key = cardioKindKey(name, kind || 'zone2');   /* v5.57 — 강도별로 따로 학습 */
   const prev = store[key] || {};
   const hist = Array.isArray(prev.ratios) ? prev.ratios.slice(-8) : [];
   hist.push(Math.round(ratio * 1000) / 1000);
@@ -5777,12 +5850,16 @@ function recordCardioCalSample(name, manualKcal, baseKcal) {
   saveCardioCalStore(store);
   return rec;
 }
-function getCardioCalInfo(name) {
-  const key = cardioMachineKey(name);
-  const rec = getCardioCalStore()[key] || null;
+function getCardioCalInfo(name, kind) {
+  const store = getCardioCalStore();
+  const key = cardioKindKey(name, kind);
+  let rec = store[key] || null;
+  let usedKey = key;
+  if (!rec && (!kind || kind === 'zone2')) { rec = store[cardioMachineKey(name)] || null; usedKey = cardioMachineKey(name); }
   return {
-    key,
-    factor: getCardioCalFactor(name),
+    key: usedKey,
+    kind: kind || 'zone2',
+    factor: getCardioCalFactor(name, kind),
     samples: rec && Array.isArray(rec.ratios) ? rec.ratios.length : 0,
     applied: !!(rec && Array.isArray(rec.ratios) && rec.ratios.length >= CARDIO_CAL_MIN_SAMPLES)
   };
@@ -5807,25 +5884,27 @@ function getCardioHrStore() {
 function saveCardioHrStore(store) {
   try { localStorage.setItem(CARDIO_HR_LSKEY, JSON.stringify(store || {})); } catch (e) {}
 }
-function getCardioHrInfo(name) {
-  const key = cardioMachineKey(name);
-  const rec = getCardioHrStore()[key] || null;
+function getCardioHrInfo(name, kind) {
+  const store = getCardioHrStore();
+  const key = cardioKindKey(name, kind);
+  let rec = kind ? (store[key] || null) : null;
+  if (!rec && (!kind || kind === 'zone2')) rec = store[cardioMachineKey(name)] || null;
   const samples = rec && Array.isArray(rec.deltas) ? rec.deltas.length : 0;
   let off = 0;
   if (samples >= CARDIO_HR_MIN_SAMPLES) {
     const med = medianOfNumbers(rec.deltas);
     off = (med >= CARDIO_HR_HIGH_DELTA) ? -1 : (med <= CARDIO_HR_LOW_DELTA ? 1 : 0);
   }
-  return { key, samples, offset: off, median: (samples ? medianOfNumbers(rec.deltas) : 0) };
+  return { key, kind: kind || 'zone2', samples, offset: off, median: (samples ? medianOfNumbers(rec.deltas) : 0) };
 }
-function getCardioHrOffset(name) { return getCardioHrInfo(name).offset; }
-function recordCardioHrSample(name, hr, targetBpm) {
+function getCardioHrOffset(name, kind) { return getCardioHrInfo(name, kind).offset; }
+function recordCardioHrSample(name, hr, targetBpm, kind) {
   const h = Math.round(Number(hr) || 0);
   const t = Math.round(Number(targetBpm) || 0);
   if (h < 60 || h > 220 || t <= 0) return null;
   const delta = Math.max(-40, Math.min(40, h - t));
   const store = getCardioHrStore();
-  const key = cardioMachineKey(name);
+  const key = cardioKindKey(name, kind || 'zone2');   /* v5.57 — 강도별로 따로 학습 */
   const prev = store[key] || {};
   const hist = Array.isArray(prev.deltas) ? prev.deltas.slice(-8) : [];
   hist.push(Math.round(delta));
@@ -5842,7 +5921,8 @@ function setCardioHrManual(v) {
 }
 /* 경력 단계 + 심박 학습 오프셋 (0~2 범위로 클램프) */
 function effectiveCardioLevelIdx(name) {
-  const k = getCardioLevelIdx() + getCardioHrOffset(name);
+  /* v5.57 — 기구 이름 기준 강도(인터벌 표기 vs Zone 2)의 학습값만 읽는다 */
+  const k = getCardioLevelIdx() + getCardioHrOffset(name, cardioIntensityKind(name));
   return Math.max(0, Math.min(2, k));
 }
 
@@ -5862,7 +5942,7 @@ function clearCardioKcalManual() {
   showToast('칼로리를 자동 추정값으로 되돌렸습니다');
 }
 
-function estimateCardioKcal(name, min, speed = null, incline = null, weightOverride = null, ignorePersonalFactor = false) {
+function estimateCardioKcal(name, min, speed = null, incline = null, weightOverride = null, ignorePersonalFactor = false, kind = null) {
   const m = Number(min) || 0;
   if (m <= 0) return 0;
   const w = Number(weightOverride || state.inbody?.weight) || 70.0;
@@ -5883,7 +5963,7 @@ function estimateCardioKcal(name, min, speed = null, incline = null, weightOverr
   }
   const baseKcal = met * w * (m / 60);
   /* v5.52 — 같은 기구에 직접 입력한 기록이 3회 이상 쌓이면 개인 보정 계수를 곱한다 */
-  const personal = ignorePersonalFactor ? 1 : getCardioCalFactor(name);
+  const personal = ignorePersonalFactor ? 1 : getCardioCalFactor(name, kind);
   return Math.round(baseKcal * personal);
 }
 
@@ -5892,7 +5972,7 @@ function calcWorkoutCalories(w) {
   const info = calcWorkoutVolume(w);
   const cardioMin = (w.cardio && Number(w.cardio.min) > 0) ? Number(w.cardio.min) : 0;
   const cardioKcal = cardioMin > 0
-    ? (w.cardio.kcal > 0 ? Math.round(Number(w.cardio.kcal)) : estimateCardioKcal(w.cardio.name, cardioMin, w.cardio.speed, w.cardio.incline, weight))
+    ? (w.cardio.kcal > 0 ? Math.round(Number(w.cardio.kcal)) : estimateCardioKcal(w.cardio.name, cardioMin, w.cardio.speed, w.cardio.incline, weight, false, cardioIntensityKind(w.cardio.name, w.cardio.hr, getCardioMafTarget().bpm)))
     : 0;
 
   let liftKcal = 0, liftMin = 0;
@@ -6630,7 +6710,7 @@ function getCardioRecommendations(routineTitle = '', isCardioOnly = false) {
           : `체지방률 ${bfp}%(린매스 구간) 기준으로 ${postWalkMin}분 회복 유산소를 제안합니다.`)
       : `신체 프로필(BMI ${strat.bmi})과 목표에 맞춰 웨이트 후 ${postWalkMin}분(단독 ${soloWalkMin}분)을 제안합니다.`),
     '간섭 효과 최소화: 웨이트 전 유산소는 중추신경계 피로를 유발하므로 반드시 웨이트 후 수행하거나 가능하면 별도 날(24시간 분리)을 권장합니다.',
-    `유산소 강도는 현재 경력(${EXP_LEVEL_LABELS[maf.level] || '입문'})에 맞췄고, 마페톤 180 공식 기준 목표 심박은 ~${maf.bpm}bpm입니다. 경력이 쌓일수록 같은 시간에 조금씩 강도가 올라갑니다.`,
+    `유산소 강도는 현재 경력(${EXP_LEVEL_LABELS[maf.level] || '입문'})에 맞췄고, 마페톤 180 공식 기준 목표 심박은 ~${maf.bpm}bpm입니다.${maf.manual ? ' (수동 보정 ' + (maf.manual > 0 ? '+' : '') + maf.manual + 'bpm)' : ''} 경력이 쌓일수록 같은 시간에 조금씩 강도가 올라갑니다.`,
     strat.mode === 'protect' ? `최근 ${strat.hasInbody ? '체성분·체중' : '체중'} 추이에서 근손실 방어가 필요해 유산소 시간을 5분 단축했습니다.` : '',
     ecgSafe ? `심폐 지구력이 올라가면 세트 간 회복 속도도 빨라집니다(Zone 2 중심).` : `컨디션에 맞춰 속도와 경사를 점진적으로 올려보세요.`,
     tired ? `컨디션 저하 모드가 켜져 있어 시간과 충격을 줄인 옵션을 우선 배치했습니다.` : `시간 대비 효율 1순위 스텝밀(천국의 계단)과 트레드밀 경사 걷기를 우선 추천합니다.`
@@ -9994,6 +10074,7 @@ function migrateV32Tricep(routines, prefs) {
 }
 
 function loadState() {
+  window.__setarcLoadedFromLocal = false;
   try {
     let raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
@@ -10022,7 +10103,7 @@ function loadState() {
         alertMode: 'both', duckAudio: true, preWarn10: true, targetRir: 2, autoNextReps: true,
         theme: 'dark', accent: 'cobalt', ecgZone2Safe: true, focusArea: 'balanced',
         machineStep: 2.5, onboardingDone: false, lang: 'auto', v32TricepMigrated: false, weekStart: 'mon',
-        favoriteExercises: []
+        favoriteExercises: [], mafOffsetBpm: 0, lastJsonBackupAt: 0
       }, p.prefs || {});
       if (!Array.isArray(state.prefs.favoriteExercises)) state.prefs.favoriteExercises = [];
       state.prefs.weekStart = state.prefs.weekStart === 'sun' ? 'sun' : 'mon';
@@ -10104,6 +10185,7 @@ function loadState() {
         } catch (e) {}
         state.prefs.v15DbWeightFix = true;
       }
+      window.__setarcLoadedFromLocal = true;
       saveState();
       return;
     }
@@ -10139,7 +10221,163 @@ function saveState() {
   }
   /* v5.47 — 저장이 끝나면 홈 화면 위젯 요약도 따라 갱신한다(웹에서는 no-op). */
   try { scheduleWidgetSync(); } catch (e) {}
+  /* v5.57 — IndexedDB 이중 자동 백업 예약(localStorage 유실 대비) */
+  try { scheduleIdbBackup(); } catch (e) {}
 }
+
+/* =========================================================================
+   v5.57 — IndexedDB 자동 백업 안전망 + JSON 백업 경과 알림
+   · localStorage 가 비워지거나(WebView 데이터 정리·재설치) 사라져도
+     IndexedDB('setarc_backup_idb')의 최근 스냅샷에서 기록·학습값을 자동 복구한다.
+   · 설정/홈에 '마지막 JSON 백업 N일 경과' 배지를 띄운다(7일 이상 또는 백업 없음).
+   ========================================================================= */
+const IDB_BACKUP_DB = 'setarc_backup_idb';
+const IDB_BACKUP_STORE = 'snapshots';
+const IDB_BACKUP_KEY = 'latest';
+const BACKUP_BADGE_DAYS = 7;
+let _idbBackupTimer = null;
+let _idbBackupBusy = false;
+let _idbBackupPending = false;
+
+function openBackupDb() {
+  return new Promise(function (resolve, reject) {
+    try {
+      if (!window.indexedDB) { reject(new Error('no-idb')); return; }
+      const req = indexedDB.open(IDB_BACKUP_DB, 1);
+      req.onupgradeneeded = function () {
+        try { if (!req.result.objectStoreNames.contains(IDB_BACKUP_STORE)) req.result.createObjectStore(IDB_BACKUP_STORE); } catch (e) {}
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('idb-open')); };
+    } catch (e) { reject(e); }
+  });
+}
+function buildBackupPayload() {
+  return {
+    savedAt: Date.now(), appVer: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : ''),
+    state: state,
+    cardioLearn: { v: 1, cal: getCardioCalStore(), hr: getCardioHrStore() }
+  };
+}
+function writeIdbBackupNow() {
+  if (_idbBackupBusy) { _idbBackupPending = true; return; }
+  _idbBackupBusy = true;
+  try {
+    openBackupDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        const tx = db.transaction(IDB_BACKUP_STORE, 'readwrite');
+        tx.objectStore(IDB_BACKUP_STORE).put(buildBackupPayload(), IDB_BACKUP_KEY);
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { reject(tx.error || new Error('idb-tx')); };
+        tx.onabort = function () { reject(tx.error || new Error('idb-abort')); };
+      });
+    }).catch(function () {}).then(function () {
+      _idbBackupBusy = false;
+      if (_idbBackupPending) { _idbBackupPending = false; scheduleIdbBackup(1200); }
+    });
+  } catch (e) { _idbBackupBusy = false; }
+}
+function scheduleIdbBackup(ms) {
+  try {
+    if (!window.indexedDB) return;
+    if (_idbBackupTimer) clearTimeout(_idbBackupTimer);
+    _idbBackupTimer = setTimeout(function () { _idbBackupTimer = null; writeIdbBackupNow(); }, ms || 2500);
+  } catch (e) {}
+}
+function readIdbBackup() {
+  return openBackupDb().then(function (db) {
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_BACKUP_STORE, 'readonly');
+        const req = tx.objectStore(IDB_BACKUP_STORE).get(IDB_BACKUP_KEY);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+  }).catch(function () { return null; });
+}
+function applyBackupSnapshotToState(snap) {
+  if (!snap || !snap.state || !Array.isArray(snap.state.workouts) || !Array.isArray(snap.state.routines)) return false;
+  try {
+    const p = JSON.parse(JSON.stringify(snap.state));
+    const learn = snap.cardioLearn || null;
+    state = Object.assign(
+      { dailyLogs: {}, inbody: JSON.parse(JSON.stringify(CLEAN_DEFAULT_INBODY)), lastOptimizedWeek: null, lastBlockRotation: null },
+      p
+    );
+    state.prefs = Object.assign({
+      defaultRest: 90, autoRest: true, trainingGoal: 'auto', roundShoulderCare: true,
+      alertMode: 'both', duckAudio: true, preWarn10: true, targetRir: 2, autoNextReps: true,
+      theme: 'dark', accent: 'cobalt', accentMigratedV09: true, themeMigratedV24: true,
+      ecgZone2Safe: true, focusArea: 'balanced', machineStep: 2.5, onboardingDone: true,
+      lang: 'auto', weekStart: 'mon', mafOffsetBpm: 0, lastJsonBackupAt: 0
+    }, state.prefs || {});
+    state.inbody = Object.assign(JSON.parse(JSON.stringify(CLEAN_DEFAULT_INBODY)), state.inbody || {});
+    state.profile = Object.assign({ birthDate: '', age: null }, (state.profile && typeof state.profile === 'object') ? state.profile : {});
+    try { syncProfileAgeFromBirthDate(); } catch (e) {}
+    try { if (learn && learn.cal && typeof learn.cal === 'object') saveCardioCalStore(learn.cal); } catch (e) {}
+    try { if (learn && learn.hr && typeof learn.hr === 'object') saveCardioHrStore(learn.hr); } catch (e) {}
+    try { migrateV32Tricep(state.routines, state.prefs); } catch (e) {}
+    try { migrateV41WeightUnits(state.routines, state.prefs); } catch (e) {}
+    try { migrateV52CablePinWeights(state.routines, state.prefs); } catch (e) {}
+    try { migrateV44CanonicalNames(state); } catch (e) {}
+    try { healRoutineNamesToWeeklySplit(); } catch (e) {}
+    saveState();
+    return true;
+  } catch (e) { return false; }
+}
+function initIdbBackupGuard() {
+  try {
+    if (!window.indexedDB) return;
+    /* localStorage 가 비어 있는데(= 기록 유실) IndexedDB 자동 백업이 있으면 조용히 되살린다 */
+    if (window.__setarcLoadedFromLocal !== true) {
+      readIdbBackup().then(function (snap) {
+        if (!snap || !snap.state || !(snap.state.workouts || []).length) return;
+        if (applyBackupSnapshotToState(snap)) {
+          try { applyTheme(state.prefs.theme, state.prefs.accent); } catch (e) {}
+          try { closeOnboardingTutorial(true); } catch (e) {}
+          try { syncSetupUI(); } catch (e) {}
+          try { renderToday(); } catch (e) {}
+          try { if (uiState.currentTab === 'train') renderTrainTab(); } catch (e) {}
+          try { if (uiState.currentTab === 'report') renderReportTab(); } catch (e) {}
+          try { showToast('기기 내 자동 백업에서 기록 ' + state.workouts.length + '건을 복구했습니다'); } catch (e) {}
+        }
+      });
+    }
+    scheduleIdbBackup(1500);
+  } catch (e) {}
+}
+function daysSinceLastJsonBackup() {
+  const t = Number(state.prefs && state.prefs.lastJsonBackupAt) || 0;
+  if (!t) return null;
+  return Math.max(0, Math.floor((Date.now() - t) / 86400000));
+}
+function getBackupBadgeInfo() {
+  const d = daysSinceLastJsonBackup();
+  if (d === null) return { show: true, days: null, text: 'JSON 백업 아직 없음 · 지금 백업' };
+  if (d >= BACKUP_BADGE_DAYS) return { show: true, days: d, text: '마지막 JSON 백업 ' + d + '일 경과 · 지금 백업' };
+  return { show: false, days: d, text: '' };
+}
+function syncBackupBadgeUI() {
+  try {
+    const info = getBackupBadgeInfo();
+    const home = document.getElementById('home-backup-badge');
+    if (home) {
+      home.style.display = info.show ? 'flex' : 'none';
+      const t = document.getElementById('home-backup-badge-txt');
+      if (t) t.textContent = info.text;
+    }
+    const setBox = document.getElementById('set-backup-status');
+    if (setBox) {
+      const d = daysSinceLastJsonBackup();
+      setBox.textContent = (d === null)
+        ? '마지막 JSON 백업: 아직 없음 · 기기 내 자동 백업 켜짐'
+        : (d === 0 ? '마지막 JSON 백업: 오늘' : '마지막 JSON 백업: ' + d + '일 전') + ' · 기기 내 자동 백업 켜짐';
+      setBox.style.color = info.show ? 'var(--warn)' : 'var(--ink-3)';
+    }
+  } catch (e) {}
+}
+
 function showToast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
@@ -11457,7 +11695,7 @@ function getLastExerciseRecord(exName) {
       }, work[0]);
       const bestE1 = Math.round(Math.max.apply(null, work.map(function(s) {
         const effW = isAssist ? getEffectivePullupLoad(exName, s.w) : (Number(s.w) || 0);
-        return effW * (1 + (Number(s.r) || 0) / 30);
+        return epley1RM(effW, s.r, s.rir);   /* v5.57 — RIR 반영 · 고반복 컷오프 */
       })) * 10) / 10;
       const avgRir = work.reduce(function(s, x) {
         return s + (typeof x.rir === 'number' ? x.rir : 2);
@@ -11987,6 +12225,15 @@ function routineMatchesWorkout(rt, w) {
   if (!rt || !w) return false;
   if (w.routineId && w.routineId === rt.id) return true;
   if (w.title && rt.name && w.title === rt.name) return true;
+  /* v5.57 — 옛 분할 루틴의 이번 주 완료(✓)를 표준 루틴 이름이 이어받는다 */
+  if (Array.isArray(rt.legacyAliases) && rt.legacyWeek) {
+    try {
+      if (rt.legacyWeek === getWeekBounds(0).start) {
+        if (w.routineId && rt.legacyAliases.indexOf(w.routineId) >= 0) return true;
+        if (w.title && (rt.legacyAliases.indexOf(w.title) >= 0 || rt.legacyAliases.indexOf(workoutTitleKey(w.title)) >= 0)) return true;
+      }
+    } catch (e) {}
+  }
   /* v5.31 — 접두(indexOf===0) 매칭은 "밀기 A" 기록이 "밀기"(Day 5)까지 잡는 버그가 있었다.
      괄호 앞 이름이 정확히 같을 때만 인정한다. */
   if (rt.short && w.title && workoutTitleKey(w.title) === rt.short) return true;
@@ -12019,6 +12266,11 @@ function getWeeklySplitStatus() {
   const score = (rt, w) => {
     if (w.routineId && w.routineId === rt.id) return 3;
     if (w.title && rt.name && w.title === rt.name) return 2;
+    /* v5.57 — 옛 분할에서 넘어온 완료 기록을 표준 루틴이 이번 주만 이어받는다 */
+    if (Array.isArray(rt.legacyAliases) && rt.legacyWeek === getWeekBounds(0).start) {
+      if (w.routineId && rt.legacyAliases.indexOf(w.routineId) >= 0) return 2.5;
+      if (w.title && (rt.legacyAliases.indexOf(w.title) >= 0 || rt.legacyAliases.indexOf(workoutTitleKey(w.title)) >= 0)) return 2.5;
+    }
     if (rt.short && w.title && workoutTitleKey(w.title) === rt.short) return 1;
     return 0;
   };
@@ -12093,7 +12345,8 @@ function buildNextWeekOptimization() {
 
   const underDirect = computeDirectShortfall(weekMuscles, weekDirect, guideMap, directFloor);
   const changes = [];
-  const nextRoutines = JSON.parse(JSON.stringify(state.routines));
+  /* v5.57 — 다음 주 루틴은 현재 주 N일 표준 분할 이름·순서로 정리한 사본에서 시작 */
+  const nextRoutines = normalizeRoutinesToWeeklySplit(state.routines);
 
   const directTargets = {};
   underDirect.forEach(function(d) {
@@ -13181,6 +13434,7 @@ function toggleTiredMode() {
 }
 
 function renderToday() {
+  try { syncBackupBadgeUI(); } catch (e) {}
   const today = todayISO(), d = parseDate(today);
   document.getElementById('today-date-pill').textContent = `${d.getMonth()+1}.${String(d.getDate()).padStart(2,'0')} ${getDayKor(today)}`;
 
@@ -13442,9 +13696,13 @@ function restoreActiveSession() {
     if (!activeSession.title) activeSession.title = '자유 운동';
     isPaused = !!d.isPaused;
     const baseSec = Number(d.sessionAccumSec) || 0;
-    const offlineDelta = (activeSession.started && !isPaused && d.savedAt)
+    /* v5.57 — 앱을 닫아둔 동안의 시간(offlineDelta)이 비정상적으로 크면 소요시간·칼로리 추정이
+       부풀지 않게 상한(5분)까지만 이어 센다. (휴식 타이머는 아래 restEnd 로 따로 복원) */
+    const OFFLINE_DELTA_CAP_SEC = 300;
+    let offlineDelta = (activeSession.started && !isPaused && d.savedAt)
       ? Math.max(0, Math.floor((Date.now() - d.savedAt) / 1000))
       : 0;
+    if (offlineDelta > OFFLINE_DELTA_CAP_SEC) offlineDelta = OFFLINE_DELTA_CAP_SEC;
     sessionAccumSec = baseSec + offlineDelta;
     sessionResumedAt = (activeSession.started && !isPaused) ? Date.now() : 0;
     elapsedSec = getCurrentElapsedSec();
@@ -15904,8 +16162,78 @@ function exRowTap(ei) {
   openSessionExDetail(ei);
 }
 
+/* =========================================================================
+   v5.57 — 운동 중 입력 포커스 유지
+   · commitSetField 등 onchange 재렌더 때 DOM이 통째로 다시 그려지며 입력칸 포커스가
+     빠져 모바일 키보드가 닫히던 문제. 렌더 뒤 같은 입력칸(또는 방금 포커스를 옮긴 칸)에
+     포커스와 커서/선택 범위를 되살린다.
+   ========================================================================= */
+let __liveFocusIntent = null;
+function readSelSafe(el) {
+  try { return { s: el.selectionStart, e: el.selectionEnd }; } catch (e) { return { s: null, e: null }; }
+}
+function markLiveFocus(ei, si, field) {
+  let start = null, end = null;
+  try {
+    const ae = document.activeElement;
+    if (ae && ae.getAttribute && ae.getAttribute('data-set-ei') === String(ei) && ae.getAttribute('data-set-si') === String(si) && ae.getAttribute('data-set-field') === field) {
+      const sel = readSelSafe(ae); start = sel.s; end = sel.e;
+    }
+  } catch (e) {}
+  __liveFocusIntent = { kind: 'set', ei: ei, si: si, field: field, start: start, end: end };
+}
+function markLiveFocusId(id) {
+  let start = null, end = null;
+  try {
+    const ae = document.activeElement;
+    if (ae && ae.getAttribute && ae.getAttribute('data-focus-id') === id) { const sel = readSelSafe(ae); start = sel.s; end = sel.e; }
+  } catch (e) {}
+  __liveFocusIntent = { kind: 'id', id: id, start: start, end: end };
+}
+function captureLiveFocus() {
+  try {
+    const el = document.activeElement;
+    if (!el || !el.getAttribute) return null;
+    const sei = el.getAttribute('data-set-ei');
+    const ssi = el.getAttribute('data-set-si');
+    const sfld = el.getAttribute('data-set-field');
+    if (sei !== null && ssi !== null && sfld) {
+      const sel = readSelSafe(el);
+      return { kind: 'set', ei: Number(sei), si: Number(ssi), field: sfld, start: sel.s, end: sel.e };
+    }
+    const fid = el.getAttribute('data-focus-id');
+    if (fid) { const sel = readSelSafe(el); return { kind: 'id', id: fid, start: sel.s, end: sel.e }; }
+  } catch (e) {}
+  return null;
+}
+function restoreLiveFocus(snap) {
+  if (!snap) return;
+  try {
+    let el = null;
+    if (snap.kind === 'set') {
+      el = document.querySelector('#live-ex-cards input[data-set-ei="' + snap.ei + '"][data-set-si="' + snap.si + '"][data-set-field="' + snap.field + '"]');
+    } else if (snap.kind === 'id') {
+      el = document.querySelector('[data-focus-id="' + snap.id + '"]');
+    }
+    if (!el || el === document.activeElement) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    if (typeof el.setSelectionRange === 'function' && snap.start !== null && snap.start !== undefined) {
+      const len = String(el.value || '').length;
+      const s0 = Math.max(0, Math.min(Number(snap.start) || 0, len));
+      const e0 = (snap.end === null || snap.end === undefined) ? s0 : Math.max(s0, Math.min(Number(snap.end) || 0, len));
+      try { el.setSelectionRange(s0, e0); } catch (e) {}
+    }
+  } catch (e) {}
+}
+function takeLiveFocusSnap() {
+  const snap = __liveFocusIntent || captureLiveFocus();
+  __liveFocusIntent = null;
+  return snap;
+}
+
 function renderSessionStudio() {
   if (!activeSession) return;
+  const __liveFocusSnap = takeLiveFocusSnap();
   syncTrainTitle();
   /* v5.17 — 오늘 운동 카드 롱프레스 드래그 위임 리스너(한 번만) */
   ensureSessionExDragBinding();
@@ -16016,11 +16344,11 @@ function renderSessionStudio() {
       const isBilateralDb = isBilateralTwoDumbbellEx(ex.name);
       const curBestE1 = work.length ? Math.round(Math.max.apply(null, work.map(function(s) {
         const effW = isAssist ? getEffectivePullupLoad(ex.name, s.w) : (Number(s.w) || 0);
-        return effW * (1 + (Number(s.r) || 0) / 30);
+        return epley1RM(effW, s.r, s.rir);   /* v5.57 — RIR 반영 · 고반복 컷오프 */
       })) * 10) / 10 : 0;
       const prevBestE1 = (prev && prev.sets && prev.sets.length) ? Math.round(Math.max.apply(null, prev.sets.map(function(s) {
         const effW = isAssist ? getEffectivePullupLoad(ex.name, s.w) : (Number(s.w) || 0);
-        return effW * (1 + (Number(s.r) || 0) / 30);
+        return epley1RM(effW, s.r, s.rir);
       })) * 10) / 10 : 0;
       const isNewPr = started && doneC > 0 && prevBestE1 > 0 && curBestE1 > prevBestE1;
       /* v5.43 — PR 배지가 처음 뜨는 순간에만 짧게 강조 (매 렌더 반복 없음) */
@@ -16057,8 +16385,8 @@ function renderSessionStudio() {
           && uiState.lastChecked.si === si && uiState.lastChecked.done === true && (Date.now() - uiState.lastChecked.t) < 600;
         /* v5.26b — type=number 는 setSelectionRange() 를 지원하지 않아(InvalidStateError) 자동 전체 선택이
            동작하지 않는다. type=text + inputmode(숫자 키패드는 그대로) 로 바꿔 iOS/안드로이드 모두 선택되게 한다. */
-        const wAttr = ' onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'w\');selectNumAll(this)" onclick="selectNumAll(this)" oninput="var v=String(this.value).replace(/[^0-9.]/g,\'\');if(v!==this.value)this.value=v;if(v!==\'\'&&isFinite(Number(v))){activeSession.exercises[' + ei + '].sets[' + si + '].w=Number(v);saveActiveSession();}" onchange="commitSetField(' + ei + ',' + si + ',\'w\',this.value);"';
-        const rAttr = ' onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'r\');selectNumAll(this)" onclick="selectNumAll(this)" oninput="var v=String(this.value).replace(/[^0-9]/g,\'\');if(v!==this.value)this.value=v;if(v!==\'\'&&isFinite(Number(v))){activeSession.exercises[' + ei + '].sets[' + si + '].r=Number(v);saveActiveSession();}" onchange="commitSetField(' + ei + ',' + si + ',\'r\',this.value);"';
+        const wAttr = ' data-set-ei="' + ei + '" data-set-si="' + si + '" data-set-field="w" enterkeyhint="next" onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'w\');selectNumAll(this)" onclick="selectNumAll(this)" oninput="var v=String(this.value).replace(/[^0-9.]/g,\'\');if(v!==this.value)this.value=v;if(v!==\'\'&&isFinite(Number(v))){activeSession.exercises[' + ei + '].sets[' + si + '].w=Number(v);saveActiveSession();}" onchange="commitSetField(' + ei + ',' + si + ',\'w\',this.value);"';
+        const rAttr = ' data-set-ei="' + ei + '" data-set-si="' + si + '" data-set-field="r" enterkeyhint="done" onfocus="rememberSetEditOrigin(' + ei + ',' + si + ',\'r\');selectNumAll(this)" onclick="selectNumAll(this)" oninput="var v=String(this.value).replace(/[^0-9]/g,\'\');if(v!==this.value)this.value=v;if(v!==\'\'&&isFinite(Number(v))){activeSession.exercises[' + ei + '].sets[' + si + '].r=Number(v);saveActiveSession();}" onchange="commitSetField(' + ei + ',' + si + ',\'r\',this.value);"';
         const adjPanel = !isAdj ? '' : (
           '<div class="set-adj" id="set-adj-' + ei + '-' + si + '">'
           + '<div class="set-adj-row"><span class="set-adj-lbl">무게</span>'
@@ -16192,6 +16520,7 @@ function renderSessionStudio() {
     /* v5.44 — 재렌더로 입력칸이 사라졌을 수 있으니 키보드 상태·휴식 바를 즉시 점검 */
     clearKbOpenIfNoField();
     ensureRestBarVisible();
+    restoreLiveFocus(__liveFocusSnap);
     return;
   }
   /* v5.27c — 운동 전 스트레칭 카드는 목록 맨 윗칸 (세트·볼륨 집계와 무관) */
@@ -16219,6 +16548,7 @@ function renderSessionStudio() {
   /* v5.44 — 목록 재렌더 뒤에도 키보드 고착·휴식 바 누락을 남기지 않는다 */
   clearKbOpenIfNoField();
   ensureRestBarVisible();
+  restoreLiveFocus(__liveFocusSnap);
 }
 
 /* v5.4 — 세션 메모 접기/펼치기 */
@@ -16244,13 +16574,14 @@ function renderSessionCardioCard() {
   const meta = getCardioMeta(curName);
   const cRec = getCardioRecommendations(activeSession.title || '', !!activeSession.isCardioOnly);
   const kcalManual = Math.round(Number(activeSession.cardioKcalManual) || 0);
-  const kcalAuto = estimateCardioKcal(curName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline);
-  const kcal = kcalManual > 0 ? kcalManual : kcalAuto;
-  const calInfo = getCardioCalInfo(curName);
   const maf = getCardioMafTarget();
   const hrAvg = Math.round(Number(activeSession.cardioAvgHr) || 0);
-  const hrOff = getCardioHrOffset(curName);
-  const hrInfo = getCardioHrInfo(curName);
+  const cKind = cardioIntensityKind(curName, hrAvg, maf.bpm);
+  const kcalAuto = estimateCardioKcal(curName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline, null, false, cKind);
+  const kcal = kcalManual > 0 ? kcalManual : kcalAuto;
+  const calInfo = getCardioCalInfo(curName, cKind);
+  const hrOff = getCardioHrOffset(curName, cKind);
+  const hrInfo = getCardioHrInfo(curName, cKind);
   const cats = ['런닝머신', '야외 유산소', '머신 · 사이클'];
   const optGroups = cats.map(cat => {
     const items = Object.entries(CARDIO_DB).filter(([, v]) => v.cat === cat);
@@ -16294,7 +16625,14 @@ function renderSessionCardioCard() {
 
   return '<div class="ex-card ex-open' + (cardioDone ? ' all-done' : '') + '" id="session-cardio-card">' + headRow
     + '<div class="ex-open-body">'
-    + '<div class="cap" style="margin:0 0 6px;">목표 ~' + maf.bpm + 'bpm · ' + (EXP_LEVEL_LABELS[maf.level] || '입문') + ' 기준</div>'
+    + '<div class="cap" style="margin:0 0 6px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">'
+    + '<span>목표 ~' + maf.bpm + 'bpm' + (maf.manual ? ' (보정 ' + (maf.manual > 0 ? '+' : '') + maf.manual + ')' : '') + ' · ' + (EXP_LEVEL_LABELS[maf.level] || '입문') + ' 기준</span>'
+    /* v5.57 — 컨디션에 맞춘 MAF 목표 심박 수동 보정(-10~+10bpm) */
+    + '<span style="display:inline-flex;gap:4px;align-items:center;flex-shrink:0;">'
+    + '<button type="button" class="step-chip" style="min-height:28px;padding:0 8px;" onclick="event.stopPropagation();setMafOffset(-1)" aria-label="목표 심박 1bpm 내리기">−1</button>'
+    + '<button type="button" class="step-chip" style="min-height:28px;padding:0 8px;" onclick="event.stopPropagation();setMafOffset(1)" aria-label="목표 심박 1bpm 올리기">+1</button>'
+    + (maf.manual ? '<button type="button" class="step-chip on" style="min-height:28px;padding:0 8px;" onclick="event.stopPropagation();resetMafOffset()" aria-label="목표 심박 보정 초기화">0</button>' : '')
+    + '</span></div>'
     + '<div class="cardio-preset-grid">'
     + cRec.presets.map(p => {
         const isOn = activeSession.cardioMin === p.min && curName === p.name;
@@ -16304,18 +16642,18 @@ function renderSessionCardioCard() {
     + '<select class="cardio-select" onchange="selectCardioExercise(this.value)">' + optGroups + '</select>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;">'
     + '<div><div class="cap" style="margin-bottom:4px;">시간(분)</div>'
-    + '<input class="num-in" type="number" min="0" value="' + activeSession.cardioMin + '" oninput="activeSession.cardioMin=Number(this.value);saveActiveSession();" onchange="renderSessionStudio();updateStickyActionBar();"/></div>'
+    + '<input class="num-in" type="number" min="0" data-focus-id="cardio-min" value="' + activeSession.cardioMin + '" oninput="activeSession.cardioMin=Number(this.value);saveActiveSession();" onchange="markLiveFocusId(\'cardio-min\');renderSessionStudio();updateStickyActionBar();"/></div>'
     + '<div><div class="cap" style="margin-bottom:4px;">' + meta.lbl1 + '</div>'
-    + '<input class="num-in" type="number" step="' + meta.step1 + '" value="' + activeSession.cardioSpeed + '" oninput="activeSession.cardioSpeed=Number(this.value);saveActiveSession();"/></div>'
+    + '<input class="num-in" type="number" step="' + meta.step1 + '" data-focus-id="cardio-speed" value="' + activeSession.cardioSpeed + '" oninput="activeSession.cardioSpeed=Number(this.value);saveActiveSession();" onchange="markLiveFocusId(\'cardio-speed\');renderSessionStudio();"/></div>'
     + '<div><div class="cap" style="margin-bottom:4px;">' + meta.lbl2 + '</div>'
-    + '<input class="num-in" type="number" step="' + meta.step2 + '" value="' + activeSession.cardioIncline + '" oninput="activeSession.cardioIncline=Number(this.value);activeSession.cardioFloorsManual=true;saveActiveSession();" onchange="renderSessionStudio();"/></div>'
+    + '<input class="num-in" type="number" step="' + meta.step2 + '" data-focus-id="cardio-incline" value="' + activeSession.cardioIncline + '" oninput="activeSession.cardioIncline=Number(this.value);activeSession.cardioFloorsManual=true;saveActiveSession();" onchange="markLiveFocusId(\'cardio-incline\');renderSessionStudio();"/></div>'
     + '</div>'
     /* v5.52 — 머신에 표시된 실제 칼로리 직접 입력 (비우면 자동 추정) */
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:end;">'
-    + '<div><div class="cap" style="margin-bottom:4px;">칼로리(kcal)' + (calInfo.applied ? ' <span style="color:var(--volt-text);">· 보정 ×' + calInfo.factor + '</span>' : '') + '</div>'
-    + '<input class="num-in" type="number" min="0" step="1" inputmode="numeric" placeholder="자동 ~' + kcalAuto + '" value="' + (kcalManual > 0 ? kcalManual : '') + '" oninput="setCardioKcalManual(this.value)" onchange="renderSessionStudio();updateStickyActionBar();"/></div>'
+    + '<div><div class="cap" style="margin-bottom:4px;">칼로리(kcal)' + (calInfo.applied ? ' <span style="color:var(--volt-text);">· ' + cardioKindLabel(cKind) + ' ×' + calInfo.factor + '</span>' : '') + '</div>'
+    + '<input class="num-in" type="number" min="0" step="1" inputmode="numeric" data-focus-id="cardio-kcal" placeholder="자동 ~' + kcalAuto + '" value="' + (kcalManual > 0 ? kcalManual : '') + '" oninput="setCardioKcalManual(this.value)" onchange="markLiveFocusId(\'cardio-kcal\');renderSessionStudio();updateStickyActionBar();"/></div>'
     + '<div><div class="cap" style="margin-bottom:4px;">평균 심박(bpm)' + (hrOff ? ' <span style="color:var(--volt-text);">· ' + (hrOff < 0 ? '-1' : '+1') + '단계</span>' : '') + '</div>'
-    + '<input class="num-in" type="number" min="0" step="1" inputmode="numeric" placeholder="선택" value="' + (hrAvg > 0 ? hrAvg : '') + '" oninput="setCardioHrManual(this.value)" onchange="renderSessionStudio();updateStickyActionBar();"/></div>'
+    + '<input class="num-in" type="number" min="0" step="1" inputmode="numeric" data-focus-id="cardio-hr" placeholder="선택" value="' + (hrAvg > 0 ? hrAvg : '') + '" oninput="setCardioHrManual(this.value)" onchange="markLiveFocusId(\'cardio-hr\');renderSessionStudio();updateStickyActionBar();"/></div>'
     + '</div>'
     + (kcalManual > 0
         ? '<button type="button" class="btn-ghost" style="width:100%;margin-top:8px;" onclick="clearCardioKcalManual()">칼로리 자동 추정 사용</button>'
@@ -17167,6 +17505,7 @@ function commitSetField(ei, si, field, rawVal) {
   const ex = (activeSession && activeSession.exercises) ? activeSession.exercises[ei] : null;
   if (!ex || !Array.isArray(ex.sets) || !ex.sets[si]) return;
   const s = ex.sets[si];
+  markLiveFocus(ei, si, field);   /* v5.57 — 재렌더 뒤에도 이 입력칸에 포커스·커서를 유지 */
   bulkSetApplyAsk = null;   /* 새 입력이 들어오면 이전 확인 대기는 폐기 */
   const origin = (setsEditOrigin && setsEditOrigin.ei === ei && setsEditOrigin.si === si && setsEditOrigin.field === field)
     ? setsEditOrigin.value : null;
@@ -17184,6 +17523,16 @@ function commitSetField(ei, si, field, rawVal) {
   const val = field === 'w'
     ? normalizeExerciseWeight(ex.name, rawNum)
     : Math.max(0, Math.round(rawNum));
+  /* v5.57 — 비정상 급등(오타) 입력 가드: 직전 대비 터무니없이 크면 저장 전에 한 번 확인 */
+  if (!s.warm) {
+    const outlier = checkSetOutlier(ex, si, field, val);
+    if (outlier && origin !== null) {
+      pendingSetOutlier = { ei: ei, si: si, field: field, val: val, origin: origin, outlier: outlier };
+      __liveFocusIntent = null;
+      openSetOutlierSheet();
+      return;
+    }
+  }
   s[field] = val;
   saveActiveSession();
   renderSessionStudio();
@@ -17193,6 +17542,82 @@ function commitSetField(ei, si, field, rawVal) {
   if (origin !== null && Math.abs(origin - val) < 0.0001) return;   /* 값이 그대로면 묻지 않음 */
   const n = countRemainingSetTargets(ex, si, field, val);
   if (n > 0) openBulkSetAskSheet(ei, si, field, val, n);
+}
+
+/* v5.57 — 직전 세트·직전 기록과 비교해 오타로 보이는 급등 입력을 찾는다 */
+function checkSetOutlier(ex, si, field, val) {
+  if (!ex || !Array.isArray(ex.sets)) return null;
+  const isHold = (typeof isIsometricHold === 'function') && isIsometricHold(ex.name);
+  let ref = 0;
+  ex.sets.forEach(function (s2, i) {
+    if (i === si || !s2 || s2.warm) return;
+    const v = Number(field === 'w' ? s2.w : s2.r) || 0;
+    if (v > 0 && ref === 0) ref = v;
+  });
+  if (!ref) {
+    try {
+      const prev = getLastExerciseRecord(ex.name);
+      if (prev && prev.top) {
+        const pv = Number(field === 'w' ? prev.top.w : prev.top.r) || 0;
+        if (pv > 0) ref = pv;
+      }
+    } catch (e) {}
+  }
+  if (field === 'w') {
+    if (val > 600) return { title: '무게 ' + val + 'kg이 비정상적으로 큽니다', sub: '기구 최대 중량을 넘는 값입니다. 입력 오타가 아닌지 확인해 주세요.' };
+    if (ref > 0 && val > ref * 2.5 && val - ref >= 30) {
+      return { title: '직전 ' + ref + 'kg 대비 ' + val + 'kg으로 크게 급등했습니다', sub: '입력 오타가 아닌지 확인해 주세요. 맞으면 이 값 그대로 저장합니다.' };
+    }
+  } else if (field === 'r') {
+    const maxR = isHold ? 600 : 100;
+    if (val > maxR) return { title: (isHold ? '시간 ' : '횟수 ') + val + (isHold ? '초' : '회') + '는 비정상적으로 큽니다', sub: '입력 오타가 아닌지 확인해 주세요.' };
+    if (!isHold && ref > 0 && val > ref * 3 && val - ref >= 15) {
+      return { title: '직전 ' + ref + '회 대비 ' + val + '회로 크게 급등했습니다', sub: '입력 오타가 아닌지 확인해 주세요. 맞으면 이 값 그대로 저장합니다.' };
+    }
+  }
+  return null;
+}
+let pendingSetOutlier = null;
+function openSetOutlierSheet() {
+  const p = pendingSetOutlier;
+  if (!p) return;
+  openSheet(
+    '<div class="bulk-ask">'
+    + '<div class="bulk-ask-head">'
+    + '<span class="bulk-ask-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><line x1="12" y1="9" x2="12" y2="14"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>'
+    + '<h3 class="bulk-ask-title">' + p.outlier.title + '</h3>'
+    + '</div>'
+    + '<p class="bulk-ask-sub">' + p.outlier.sub + '</p>'
+    + '<div class="bulk-ask-actions">'
+    + '<button type="button" class="btn-out" onclick="resolveSetOutlier(false)">다시 입력</button>'
+    + '<button type="button" class="btn-volt" onclick="resolveSetOutlier(true)">맞습니다</button>'
+    + '</div>'
+    + '</div>'
+  );
+}
+function resolveSetOutlier(accept) {
+  const p = pendingSetOutlier;
+  pendingSetOutlier = null;
+  closeSheet();
+  if (!p) return;
+  const ex = (activeSession && activeSession.exercises) ? activeSession.exercises[p.ei] : null;
+  const s = (ex && Array.isArray(ex.sets)) ? ex.sets[p.si] : null;
+  if (!ex || !s) return;
+  if (accept) {
+    s[p.field] = p.val;
+    saveActiveSession();
+    renderSessionStudio();
+    updateStickyActionBar();
+    showToast('입력한 값 그대로 저장했습니다');
+  } else {
+    s[p.field] = p.origin;
+    saveActiveSession();
+    renderSessionStudio();
+    updateStickyActionBar();
+    const el = document.querySelector('#live-ex-cards input[data-set-ei="' + p.ei + '"][data-set-si="' + p.si + '"][data-set-field="' + p.field + '"]');
+    if (el) { try { el.focus({ preventScroll: true }); el.select(); } catch (e) {} }
+    showToast('직전 값 ' + bulkSetValueLabel(ex.name, p.field, p.origin) + '으로 되돌렸습니다');
+  }
 }
 
 /* 지금 세트(si) 뒤에 있는 '미완료 일반 세트' 중 값이 다른 세트 수 */
@@ -17326,17 +17751,18 @@ function saveFinishedSession() {
   /* v5.52 — 직접 입력한 칼로리는 그대로 저장하고, 같은 기구 보정 표본으로 쌓는다 */
   if (cObj) {
     const manualK = Math.round(Number(activeSession.cardioKcalManual) || 0);
-    const autoK = estimateCardioKcal(cName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline, null, true);
+    const cKind = cardioIntensityKind(cName, cObj.hr, getCardioMafTarget().bpm);
+    const autoK = estimateCardioKcal(cName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline, null, true, cKind);
     if (manualK > 0) {
       cObj.kcal = manualK;
       cObj.kcalManual = true;
-      try { recordCardioCalSample(cName, manualK, autoK); } catch (e) {}
+      try { recordCardioCalSample(cName, manualK, autoK, cKind); } catch (e) {}
     } else {
-      cObj.kcal = estimateCardioKcal(cName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline);
+      cObj.kcal = estimateCardioKcal(cName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline, null, false, cKind);
     }
-    /* 평균 심박을 적었으면 같은 기구 강도 보정 표본으로 쌓는다 (목표는 MAF) */
+    /* 평균 심박을 적었으면 같은 기구·같은 강도(Zone 2 / 인터벌) 보정 표본으로 쌓는다 (목표는 MAF) */
     if (cObj.hr > 0) {
-      try { recordCardioHrSample(cName, cObj.hr, getCardioMafTarget().bpm); } catch (e) {}
+      try { recordCardioHrSample(cName, cObj.hr, getCardioMafTarget().bpm, cKind); } catch (e) {}
     }
   }
   const liveSec = getCurrentElapsedSec();
@@ -17352,12 +17778,12 @@ function saveFinishedSession() {
     if (!workSets.length) return;
     const curE1 = Math.max.apply(null, workSets.map(function(s) {
       const effW = isAssist ? getEffectivePullupLoad(ex.name, s.w) : (Number(s.w) || 0);
-      return effW * (1 + (Number(s.r) || 0) / 30);
+      return epley1RM(effW, s.r, s.rir);   /* v5.57 — RIR 반영 · 고반복 컷오프 */
     }));
     const prevE1 = (prevRec && prevRec.sets && prevRec.sets.length)
       ? Math.max.apply(null, prevRec.sets.map(function(s) {
           const effW = isAssist ? getEffectivePullupLoad(ex.name, s.w) : (Number(s.w) || 0);
-          return effW * (1 + (Number(s.r) || 0) / 30);
+          return epley1RM(effW, s.r, s.rir);
         }))
       : 0;
     if (prevE1 > 0 && curE1 > prevE1 + 0.4) {
@@ -18411,7 +18837,7 @@ function calCardioRowHtml(w, cal) {
   const c = w.cardio;
   if (!c) return '';
   const cm = getCardioMeta(c.name);
-  const ck = (Number(c.kcal) > 0) ? Math.round(Number(c.kcal)) : estimateCardioKcal(c.name, c.min, c.speed, c.incline, cal.weight);
+  const ck = (Number(c.kcal) > 0) ? Math.round(Number(c.kcal)) : estimateCardioKcal(c.name, c.min, c.speed, c.incline, cal.weight, false, cardioIntensityKind(c.name, c.hr, getCardioMafTarget().bpm));
   const parts = ['유산소'];
   if (Number(c.min) > 0) parts.push(calNumTxt(c.min) + '분');
   if (Number(c.speed) > 0) parts.push(calCardioVal(cm, c.speed, 1));
@@ -18452,9 +18878,10 @@ function calWorkoutCardHtml(w) {
     + memo
     + exRows
     + calCardioRowHtml(w, cal)
-    + '<div style="display:flex;gap:8px;margin-top:11px;">'
-    + '<button class="btn-volt" style="min-height:40px;font-size:14.3px;" onclick="copyWorkoutAsSession(\'' + w.id + '\')">이 운동 따라하기</button>'
-    + '<button class="btn-out" style="width:68px;min-height:40px;color:var(--red-text);" onclick="deleteWorkout(\'' + w.id + '\')">삭제</button>'
+    + '<div style="display:flex;gap:6px;margin-top:11px;">'
+    + '<button class="btn-volt" style="flex:1;min-width:0;min-height:40px;font-size:13.8px;padding:0 6px;" onclick="copyWorkoutAsSession(\'' + w.id + '\')">이 운동 따라하기</button>'
+    + '<button class="btn-out" style="width:54px;min-height:40px;font-size:13.8px;padding:0;" onclick="openWorkoutEditSheet(\'' + w.id + '\')">수정</button>'
+    + '<button class="btn-out" style="width:54px;min-height:40px;font-size:13.8px;padding:0;color:var(--red-text);" onclick="deleteWorkout(\'' + w.id + '\')">삭제</button>'
     + '</div></div>';
 }
 
@@ -18501,6 +18928,129 @@ function toggleCalExSets(wid, ei) {
 
 
 function deleteWorkout(id) { if (!confirm('이 운동 기록을 삭제할까요?')) return; state.workouts = state.workouts.filter(w => w.id !== id); saveState(); renderCalendarView(); showToast('기록을 삭제했습니다'); }
+
+/* =========================================================================
+   v5.57 — 저장된 운동 기록 수정(삭제 외 편집 경로)
+   · 분석 탭 달력 → 그날 기록 카드의 [수정] 에서 제목·소요시간·메모·세트 무게/횟수·
+     유산소 시간/칼로리를 고친다. 저장된 workouts 객체만 바꾸고 날짜·ID 는 유지한다.
+   ========================================================================= */
+let workoutEditDraft = null;
+function escEditHtml(t) {
+  return String(t === null || t === undefined ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function openWorkoutEditSheet(id) {
+  const w = (state.workouts || []).filter(function (x) { return x && x.id === id; })[0];
+  if (!w) { showToast('수정할 기록을 찾지 못했습니다'); return; }
+  workoutEditDraft = JSON.parse(JSON.stringify(w));
+  renderWorkoutEditSheet();
+}
+function weSetField(field, val) {
+  if (!workoutEditDraft) return;
+  if (field === 'durationMin') {
+    const n = Math.round(Number(val));
+    workoutEditDraft.durationMin = (isFinite(n) && n > 0) ? n : 0;
+  } else if (field === 'memo') {
+    workoutEditDraft.memo = String(val || '');
+  } else if (field === 'title') {
+    workoutEditDraft.title = String(val || '').slice(0, 60);
+  }
+}
+function weSetSet(ei, si, field, val) {
+  const ex = workoutEditDraft && workoutEditDraft.exercises ? workoutEditDraft.exercises[ei] : null;
+  const st = ex && Array.isArray(ex.sets) ? ex.sets[si] : null;
+  if (!st) return;
+  const n = Number(String(val).replace(/[^0-9.]/g, ''));
+  if (!isFinite(n) || n < 0) return;
+  if (field === 'w') st.w = Math.min(999, Math.round(n * 100) / 100);
+  else if (field === 'r') st.r = Math.min(999, Math.round(n));
+}
+function weSetCardio(field, val) {
+  if (!workoutEditDraft || !workoutEditDraft.cardio) return;
+  const n = Number(String(val).replace(/[^0-9.]/g, ''));
+  if (!isFinite(n) || n < 0) return;
+  if (field === 'min') workoutEditDraft.cardio.min = Math.min(600, Math.round(n));
+  else if (field === 'kcal') {
+    const k = Math.min(5000, Math.round(n));
+    workoutEditDraft.cardio.kcal = k;
+    workoutEditDraft.cardio.kcalManual = k > 0;
+  }
+}
+function renderWorkoutEditSheet() {
+  const d = workoutEditDraft;
+  if (!d) return;
+  const exRows = (d.exercises || []).map(function (ex, ei) {
+    const isHold = (typeof isIsometricHold === 'function') && isIsometricHold(ex.name);
+    const setsHtml = (ex.sets || []).map(function (st, si) {
+      return '<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">'
+        + '<span class="cap" style="width:20px;text-align:center;color:var(--ink-3);font-weight:700;flex-shrink:0;">' + (st.warm ? 'W' : (si + 1)) + '</span>'
+        + '<input class="num-in" type="text" inputmode="decimal" style="height:34px;padding:0 8px;font-size:14px;min-width:0;flex:1;" value="' + (Number(st.w) || 0) + '" oninput="weSetSet(' + ei + ',' + si + ',\'w\',this.value)" aria-label="' + escEditHtml(ex.name) + ' ' + (si + 1) + '세트 무게"/>'
+        + '<span class="cap" style="color:var(--ink-3);flex-shrink:0;">kg ×</span>'
+        + '<input class="num-in" type="text" inputmode="numeric" style="height:34px;padding:0 8px;font-size:14px;min-width:0;flex:1;" value="' + (Number(st.r) || 0) + '" oninput="weSetSet(' + ei + ',' + si + ',\'r\',this.value)" aria-label="' + escEditHtml(ex.name) + ' ' + (si + 1) + '세트 횟수"/>'
+        + '<span class="cap" style="color:var(--ink-3);width:16px;flex-shrink:0;">' + (isHold ? '초' : '회') + '</span>'
+        + '</div>';
+    }).join('');
+    return '<div class="card" style="padding:10px 12px;margin-bottom:8px;">'
+      + '<div style="font-size:13.8px;font-weight:700;margin-bottom:6px;">' + (ei + 1) + '. ' + escEditHtml(ex.name) + '</div>'
+      + (setsHtml || '<div class="cap" style="color:var(--ink-3);">세트 기록 없음</div>')
+      + '</div>';
+  }).join('');
+  const c = d.cardio;
+  const cardioHtml = c ? (
+    '<div class="card" style="padding:10px 12px;margin-bottom:8px;">'
+    + '<div style="font-size:13.8px;font-weight:700;margin-bottom:6px;">유산소 · ' + escEditHtml(c.name) + '</div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
+    + '<div><div class="cap" style="margin-bottom:4px;">시간(분)</div><input class="num-in" type="text" inputmode="numeric" style="height:34px;padding:0 8px;font-size:14px;width:100%;" value="' + (Number(c.min) || 0) + '" oninput="weSetCardio(\'min\',this.value)"/></div>'
+    + '<div><div class="cap" style="margin-bottom:4px;">칼로리(kcal)</div><input class="num-in" type="text" inputmode="numeric" style="height:34px;padding:0 8px;font-size:14px;width:100%;" value="' + (Number(c.kcal) || 0) + '" oninput="weSetCardio(\'kcal\',this.value)"/></div>'
+    + '</div></div>'
+  ) : '';
+  openSheet(
+    '<div style="text-align:left;">'
+    + '<h3 style="margin:0 0 4px;font-size:19.8px;font-weight:800;">운동 기록 수정</h3>'
+    + '<div class="cap" style="margin-bottom:10px;">' + escEditHtml(d.date) + ' · 고친 내용은 바로 기록에 저장됩니다</div>'
+    + '<div style="max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-bottom:10px;">'
+    + '<div class="card" style="padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:1fr 88px;gap:8px;">'
+    + '<div><div class="cap" style="margin-bottom:4px;">제목</div><input class="num-in" type="text" style="height:34px;padding:0 8px;font-size:13.8px;width:100%;" value="' + escEditHtml(d.title || '') + '" oninput="weSetField(\'title\',this.value)"/></div>'
+    + '<div><div class="cap" style="margin-bottom:4px;">소요(분)</div><input class="num-in" type="text" inputmode="numeric" style="height:34px;padding:0 8px;font-size:14px;width:100%;" value="' + (Number(d.durationMin) || 0) + '" oninput="weSetField(\'durationMin\',this.value)"/></div>'
+    + '<div style="grid-column:1 / -1;"><div class="cap" style="margin-bottom:4px;">메모</div><input class="num-in" type="text" style="height:34px;padding:0 8px;font-size:13.8px;width:100%;" value="' + escEditHtml(d.memo || '') + '" oninput="weSetField(\'memo\',this.value)"/></div>'
+    + '</div>'
+    + exRows + cardioHtml
+    + '</div>'
+    + '<div style="display:flex;gap:8px;">'
+    + '<button type="button" class="btn-out" style="flex:1;" onclick="closeSheet()">취소</button>'
+    + '<button type="button" class="btn-volt" style="flex:1.4;" onclick="weSaveWorkoutEdit()">수정 저장</button>'
+    + '</div></div>'
+  );
+}
+function weSaveWorkoutEdit() {
+  const d = workoutEditDraft;
+  if (!d) { closeSheet(); return; }
+  const idx = (state.workouts || []).findIndex(function (x) { return x && x.id === d.id; });
+  if (idx < 0) { workoutEditDraft = null; closeSheet(); showToast('수정할 기록을 찾지 못했습니다'); return; }
+  const fixed = JSON.parse(JSON.stringify(d));
+  fixed.title = String(fixed.title || '').trim() || '운동 기록';
+  fixed.durationMin = Math.max(1, Math.min(600, Math.round(Number(fixed.durationMin) || 0) || 1));
+  (fixed.exercises || []).forEach(function (ex) {
+    (ex.sets || []).forEach(function (st) {
+      let w = Number(st.w), r = Number(st.r);
+      if (!isFinite(w) || w < 0) w = 0;
+      if (!isFinite(r) || r < 0) r = 0;
+      st.w = Math.min(999, Math.round(w * 100) / 100);
+      st.r = Math.min(999, Math.round(r));
+    });
+  });
+  if (fixed.cardio) {
+    fixed.cardio.min = Math.max(0, Math.min(600, Math.round(Number(fixed.cardio.min) || 0)));
+    fixed.cardio.kcal = Math.max(0, Math.min(5000, Math.round(Number(fixed.cardio.kcal) || 0)));
+    fixed.cardio.kcalManual = fixed.cardio.kcal > 0;
+  }
+  state.workouts[idx] = fixed;
+  workoutEditDraft = null;
+  saveState();
+  closeSheet();
+  try { renderCalendarView(); } catch (e) {}
+  try { if (uiState.calDetailDate) renderCalDayDetail(); } catch (e) {}
+  showToast('운동 기록을 수정했습니다');
+}
 function shiftVolWeek(d) { uiState.volWeekOffset = d === 0 ? 0 : uiState.volWeekOffset + d; renderVolumeView(); }
 
 const V512_WEEKLY_SETS_HIDDEN = ['내전근', '종아리'];
@@ -18632,7 +19182,7 @@ function getExerciseBestE1RM(exName) {
       if (reps <= 0) return;
       const weight = isAssist ? getEffectivePullupLoad(exName, rawW, w.weightKg) : rawW;
       if (weight <= 0) return;
-      const e1 = reps === 1 ? weight : weight * (1 + reps / 30);
+      const e1 = epley1RM(weight, reps, s.rir);   /* v5.57 — RIR 반영 · 고반복 컷오프 */
       if (e1 > best) {
         best = e1;
         bestSet = { w: rawW, r: reps };
@@ -18805,7 +19355,7 @@ function renderTrendChart() {
     let bestE1 = 0;
     work.forEach(function(s) {
       const effW = isAssist ? getEffectivePullupLoad(name, s.w, w.weightKg) : (Number(s.w) || 0);
-      const e1 = effW * (1 + (Number(s.r) || 0) / 30);
+      const e1 = epley1RM(effW, s.r, s.rir);   /* v5.57 — RIR 반영 · 고반복 컷오프 */
       if (e1 > bestE1) bestE1 = e1;
     });
     pts.push({ date: w.date, val: Math.round(bestE1 * 10) / 10, sets: work, isAssist: isAssist, weightKg: w.weightKg });
@@ -19082,6 +19632,8 @@ function syncSetupUI() {
   updateNotifPermUI();
   syncWeeklyDaysUI();
   try { syncAge40UI(); } catch (e) {}
+  try { syncBackupBadgeUI(); } catch (e) {}
+  try { syncMafOffsetUI(); } catch (e) {}
 }
 
 async function saveExportedTextFile(filename, mimeType, textContent, successLabel) {
@@ -19134,6 +19686,12 @@ function exportBackup() {
       hr: getCardioHrStore()
     }
   });
+  /* v5.57 — 마지막 JSON 백업 시각을 남겨 경과 일수를 배지로 알린다 */
+  state.prefs = state.prefs || {};
+  state.prefs.lastJsonBackupAt = Date.now();
+  saveState();
+  try { syncBackupBadgeUI(); } catch (e) {}
+  try { writeIdbBackupNow(); } catch (e) {}
   saveExportedTextFile(`SETARC_backup_${todayISO()}.json`, 'application/json', JSON.stringify(payload, null, 2), 'JSON 백업 저장');
 }
 
@@ -19157,7 +19715,7 @@ function importBackup(e) {
           alertMode: 'both', duckAudio: true, preWarn10: true, targetRir: 2, autoNextReps: true,
           theme: 'dark', accent: 'cobalt', accentMigratedV09: true, themeMigratedV24: true,
           ecgZone2Safe: true, focusArea: 'balanced', machineStep: 2.5, onboardingDone: true,
-          lang: 'auto', weekStart: 'mon'
+          lang: 'auto', weekStart: 'mon', mafOffsetBpm: 0, lastJsonBackupAt: 0
         }, p.prefs || {});
         mergedPrefs.onboardingDone = true;
         mergedPrefs.weekStart = mergedPrefs.weekStart === 'sun' ? 'sun' : 'mon';
@@ -19189,6 +19747,7 @@ try { migrateV52CablePinWeights(state.routines, state.prefs); } catch (e) {}
           try { if (learn.cal && typeof learn.cal === 'object') saveCardioCalStore(learn.cal); } catch (e1) {}
           try { if (learn.hr && typeof learn.hr === 'object') saveCardioHrStore(learn.hr); } catch (e2) {}
         }
+        try { healRoutineNamesToWeeklySplit(); } catch (e) {}
         saveState();
         applyTheme(state.prefs.theme, state.prefs.accent);
         closeOnboardingTutorial(true);
@@ -19372,7 +19931,7 @@ function computeOnboardingStrengthCalibration(draft) {
     const r = Number(rec.r) || 0;
     const s = Number(rec.s) || 0;
     if (w > 0 && r > 0) {
-      const e1 = epley1RM(w, r);                       /* Epley: w × (1 + r/30) */
+      const e1 = epleyRaw1RM(w, r);                    /* 온보딩 입력 환산(컷오프 없음) */
       e1rms[k] = e1;
       mults[k] = Math.max(0.35, Math.min(2.6, e1 / refs[k]));
       if (s > 0) {
@@ -19501,6 +20060,114 @@ function syncWeeklyDaysUI() {
   const chip = document.getElementById('weekly-days-chip');
   if (chip) chip.textContent = `주 ${n}회 ▾`;
 }
+/* =========================================================================
+   v5.57 — 주 N일 표준 분할 루틴 정상화
+   · 주 6일(밀기 A·당기기 A·…)을 이틀 진행하다 주 4일로 바꾸면, 이번 주 완료한 옛 분할
+     루틴이 state.routines 에 그대로 남아 다음 주 미리보기·자동 세팅까지 '밀기 A'로 따라왔다.
+   · 현재 설정된 주 N일의 표준 분할(generateRecommendedPlan)을 기준으로 루틴 목록을
+     표준 이름·순서로 정리한다. 같은 표준 루틴(같은 id 또는 짧은 이름)은 사용자가 바꾼
+     종목·세트를 그대로 살리고, 옛 분할에서 넘어온 루틴은 이번 주 완료 표시(✓)만
+     legacyAliases 로 표준 루틴에 넘긴다. 저장된 workouts 기록은 건드리지 않는다.
+   ========================================================================= */
+function getStandardSplitRoutines(days) {
+  const n = Number(days) || currentWeeklyDays();
+  try {
+    const plan = generateRecommendedPlan(weeklyDaysDraft(n));
+    if (plan && Array.isArray(plan.routines) && plan.routines.length) {
+      return JSON.parse(JSON.stringify(plan.routines));
+    }
+  } catch (e) {}
+  return [];
+}
+function routineMatchesStandardSplit(rt, std) {
+  if (!rt || !std) return false;
+  if (rt.id && std.id && rt.id === std.id) return true;
+  const a = String(rt.short || workoutTitleKey(rt.name) || '').trim();
+  const b = String(std.short || workoutTitleKey(std.name) || '').trim();
+  return !!a && a === b;
+}
+function normalizeRoutinesToWeeklySplit(srcList, days) {
+  const std = getStandardSplitRoutines(days);
+  const src = Array.isArray(srcList) ? srcList : (state.routines || []);
+  if (!std.length || !src.length) return JSON.parse(JSON.stringify(src));
+  const wkStart = getWeekBounds(0).start;
+  let doneMap = {};
+  try { doneMap = getWeeklySplitStatus() || {}; } catch (e) {}
+  const stripAlias = function (rt) {
+    const c = JSON.parse(JSON.stringify(rt));
+    if (c.legacyWeek && c.legacyWeek !== wkStart) { delete c.legacyAliases; delete c.legacyWeek; }
+    return c;
+  };
+  /* 현재 주 N일 표준과 이름·id가 다르지만, 앱이 만든 다른 주 N일 분할의 루틴(예: 주 6일의 밀기 A)인지.
+     사용자가 직접 만든 루틴(rt-<timestamp>, 이름 자유)은 건드리지 않는다. */
+  const isOldSplitRoutine = function (rt) {
+    if (!rt) return false;
+    if (std.some(function (s) { return routineMatchesStandardSplit(rt, s); })) return false;
+    return /^rt-(ppl-|40-|hyb-|rec-|fat-|upper-|lower-)/.test(String(rt.id || ''));
+  };
+  const allStandard = src.length === std.length && src.every(function (rt) {
+    return rt && std.some(function (s) { return routineMatchesStandardSplit(rt, s); });
+  });
+  if (allStandard) return src.map(stripAlias);
+  /* 옛 분할 잔재가 없으면(사용자 커스텀 루틴·이름 변경만 있는 경우) 원래 목록·순서를 그대로 둔다 */
+  if (!src.some(isOldSplitRoutine)) return src.map(stripAlias);
+  const usedSrc = [];
+  const out = new Array(std.length).fill(null);
+  /* ① 이번 주 완료한 '옛 분할' 루틴은 앞자리부터 표준 슬롯에 앉히고 ✓ 별칭만 넘긴다 */
+  src.forEach(function (rt) {
+    if (!rt || usedSrc.indexOf(rt) >= 0) return;
+    if (!doneMap[rt.id]) return;
+    if (!isOldSplitRoutine(rt)) return;
+    let slot = -1;
+    for (let i = 0; i < std.length; i++) { if (!out[i]) { slot = i; break; } }
+    if (slot < 0) return;
+    const copy = JSON.parse(JSON.stringify(std[slot]));
+    copy.legacyAliases = [rt.id, rt.short, rt.name].filter(Boolean);
+    copy.legacyWeek = wkStart;
+    out[slot] = copy;
+    usedSrc.push(rt);
+  });
+  /* ② 나머지 표준 슬롯은 같은 id·짧은 이름의 기존 루틴(사용자 수정 유지)으로 채운다 */
+  src.forEach(function (rt) {
+    if (!rt || usedSrc.indexOf(rt) >= 0) return;
+    for (let i = 0; i < std.length; i++) {
+      if (out[i]) continue;
+      if (routineMatchesStandardSplit(rt, std[i])) {
+        out[i] = stripAlias(rt); usedSrc.push(rt); return;
+      }
+    }
+  });
+  for (let i = 0; i < std.length; i++) {
+    if (!out[i]) out[i] = JSON.parse(JSON.stringify(std[i]));
+  }
+  /* 사용자가 직접 만든 루틴은 사라지지 않게 뒤에 붙인다 */
+  src.forEach(function (rt) {
+    if (!rt || usedSrc.indexOf(rt) >= 0) return;
+    if (std.some(function (s) { return routineMatchesStandardSplit(rt, s); })) return;
+    if (isOldSplitRoutine(rt)) return;
+    out.push(stripAlias(rt)); usedSrc.push(rt);
+  });
+  return out;
+}
+function routinesSplitSignature(list) {
+  return (list || []).map(function (r) {
+    return [r && r.id, r && r.name, r && r.short, (r && r.legacyAliases ? r.legacyAliases.join(',') : '')].join(':');
+  }).join('|');
+}
+/* 저장된 루틴 이름이 현재 주 N일 표준과 어긋날 때만 조용히 보정(기록·이번 주 ✓ 유지) */
+function healRoutineNamesToWeeklySplit() {
+  try {
+    const cur = state.routines || [];
+    if (!cur.length) return false;
+    const fixed = normalizeRoutinesToWeeklySplit(cur);
+    if (routinesSplitSignature(fixed) === routinesSplitSignature(cur)) return false;
+    state.routines = fixed;
+    saveState();
+    try { window.__nwPrevCache = null; } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+
 function weeklyDaysDraft(n) {
   const ib = state.inbody || {};
   return {
@@ -19698,7 +20365,11 @@ function applyWeeklyDays(n) {
       if (ordered.length === plan.routines.length) plan.routines = ordered;
     }
   } catch (e) {}
+  /* v5.57 — 주 N일을 바꿀 때 옛 분할 완료 루틴이 남아도 새 주 N일 표준 이름·순서로 정리한다
+     (이번 주 완료 ✓ 는 legacyAliases 로 표준 루틴에 그대로 이어진다) */
+  try { plan.routines = normalizeRoutinesToWeeklySplit(plan.routines, n); } catch (e) {}
   state.routines = plan.routines;
+  try { window.__nwPrevCache = null; } catch (e) {}
   saveState();
   closeSheet();
   try { recPlan = buildRecommendedWorkout(); } catch (e) {}
@@ -20823,7 +21494,7 @@ function setObLiftField(liftKey, field, val) {
   const rec = obDraft.lifts[liftKey];
   if (nameEl) {
     const meta = LIFT_KEYS_V50.find(l => l.key === liftKey);
-    const e1 = epley1RM(rec.w, rec.r);
+    const e1 = epleyRaw1RM(rec.w, rec.r);
     nameEl.textContent = (meta ? meta.tag : '') + (e1 ? ` · 1RM ${e1}kg` : '');
   }
   updateObLiftPreview();
@@ -20941,7 +21612,7 @@ function renderOnboardingSlide() {
       <div class="ob-lift-list" style="margin-top:12px;">
         ${LIFT_KEYS_V50.map(l => {
           const rec = L[l.key] || {};
-          const e1 = epley1RM(rec.w, rec.r);
+          const e1 = epleyRaw1RM(rec.w, rec.r);
           return `<div class="lift-row">
             <div class="lift-name">${l.name}<small>${l.tag}${e1 ? ` · 1RM ${e1}kg` : ''}</small></div>
             <input class="lift-in" type="number" inputmode="decimal" step="2.5" min="0" placeholder="kg" value="${rec.w || ''}" oninput="setObLiftField('${l.key}','w',this.value)" />
@@ -22230,8 +22901,24 @@ const LIFT_KEYS_V50 = [
   { key: 'row',      name: '바벨 로우',         short: '로우',   tag: '등' }
 ];
 
-/* Epley 1RM: 무게 × (1 + 횟수/30) */
-function epley1RM(w, r) {
+/* Epley 1RM: 무게 × (1 + 유효횟수/30)
+   v5.57 — RIR 반영 + 고반복 컷오프
+   · 13회 이상 또는 RIR 4 이상(실패에서 너무 먼 세트)은 1RM 추정에서 제외한다.
+   · 반영 시 유효횟수(반복 + RIR)는 12회를 넘기지 않는다(Epley 정확 구간). */
+const E1RM_MAX_REPS = 12;
+const E1RM_MAX_RIR = 3;
+function epley1RM(w, r, rir) {
+  const ww = Number(w) || 0;
+  const reps = Number(r) || 0;
+  if (!(ww > 0) || !(reps > 0)) return 0;
+  if (reps > E1RM_MAX_REPS) return 0;
+  let rirVal = (rir === null || rir === undefined || !isFinite(Number(rir))) ? 0 : Math.max(0, Math.round(Number(rir)));
+  if (rirVal > E1RM_MAX_RIR) return 0;
+  const eff = Math.min(E1RM_MAX_REPS, reps + rirVal);
+  return Math.round(ww * (1 + eff / 30) * 10) / 10;
+}
+/* 온보딩·5대 기록 입력처럼 컷오프 없이 환산해야 하는 자리용(구 공식 유지) */
+function epleyRaw1RM(w, r) {
   const ww = Number(w) || 0;
   const reps = Math.max(1, Math.min(30, Number(r) || 0));
   if (!(ww > 0)) return 0;
@@ -22284,16 +22971,16 @@ function syncBig5LiftRecords(finalExs) {
     if (!work.length) return;
     let best = null, bestE1 = 0;
     work.forEach(function (s) {
-      const e1 = epley1RM(s.w, s.r);
-      if (e1 > bestE1) { bestE1 = e1; best = { w: Number(s.w), r: Number(s.r) }; }
+      const e1 = epley1RM(s.w, s.r, s.rir);
+      if (e1 > bestE1) { bestE1 = e1; best = { w: Number(s.w), r: Number(s.r), rir: (typeof s.rir === 'number' ? s.rir : 2) }; }
     });
     if (!best) return;
     seen[key] = 1;
     const prev = (recs[key] && Number(recs[key].w) > 0 && Number(recs[key].r) > 0) ? recs[key] : null;
-    const prevE1 = prev ? epley1RM(prev.w, prev.r) : 0;
+    const prevE1 = prev ? epley1RM(prev.w, prev.r, prev.rir) : 0;
     if (prev && bestE1 <= prevE1 + 0.05) return;
     const meta = LIFT_KEYS_V50.filter(function (l) { return l.key === key; })[0] || { name: ex.name, short: ex.name };
-    recs[key] = { w: best.w, r: best.r, s: (prev && Number(prev.s)) || 4 };
+    recs[key] = { w: best.w, r: best.r, s: (prev && Number(prev.s)) || 4, rir: best.rir };
     updated.push({ key: key, name: meta.name, short: meta.short, w: best.w, r: best.r, e1: bestE1, prevE1: prevE1 });
   });
   return updated;
@@ -22803,7 +23490,7 @@ function renderLiftRecordSheet() {
       <div class="cap" style="margin-bottom:10px;">무게 × 횟수 · 모르면 비워두세요</div>
       ${LIFT_KEYS_V50.map(l => {
         const rec = liftRecDraft[l.key] || {};
-        const e1 = epley1RM(rec.w, rec.r);
+        const e1 = epleyRaw1RM(rec.w, rec.r);
         return `<div class="lift-row">
           <div class="lift-name">${l.name}<small>${l.tag}${e1 ? ` · 1RM ${e1}kg` : ''}</small></div>
           <input class="lift-in" type="number" inputmode="decimal" step="2.5" min="0" placeholder="예: ${ph[l.key] || 40}" value="${rec.w || ''}" oninput="setLiftRecField('${l.key}','w',this.value)" />
@@ -22828,7 +23515,7 @@ function setLiftRecField(liftKey, field, val) {
     const small = row.querySelector('.lift-name small');
     if (small) {
       const meta = LIFT_KEYS_V50.find(l => l.key === liftKey);
-      const e1 = epley1RM(rec.w, rec.r);
+      const e1 = epleyRaw1RM(rec.w, rec.r);
       small.textContent = (meta ? meta.tag : '') + (e1 ? ` · 1RM ${e1}kg` : '');
     }
   });
@@ -23159,6 +23846,8 @@ initSheetDragGesture();
 loadState();
 initNativeRestBridge();
 try { migrateV527RoutineOrder(); } catch (e) {} /* v5.27b — 1회 Day 순서 보정 */
+try { healRoutineNamesToWeeklySplit(); } catch (e) {} /* v5.57 — 주 N일 표준과 어긋난 루틴 이름 보정 */
+try { initIdbBackupGuard(); } catch (e) {} /* v5.57 — localStorage 유실 시 IndexedDB 자동 백업 복구 */
 ensureAmbientAudioSession(); /* v5.25 — 앱을 열 때부터 iOS 세션을 'ambient' 로 */
 captureStaticKoreanSnapshot();
 const _restored = restoreActiveSession();
