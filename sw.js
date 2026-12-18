@@ -1,5 +1,5 @@
-// build 2026-12-18 · SETARC v5.54 (백업에 유산소 보정값 포함 · 복원 확인 · 저장 실패 안내)
-const CACHE_NAME = 'setarc-v5.54';
+// build 2026-12-18 · SETARC v5.55 (홈 상단 이번 주·다음 주 계획 전환)
+const CACHE_NAME = 'setarc-v5.55';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png'];
 
 self.addEventListener('install', e => {
