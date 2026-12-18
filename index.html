@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.55</title>
+  <title>SETARC v5.56</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -263,16 +263,22 @@
     .wk-range { min-width: 0; font-size: 11.6px; font-weight: 700; color: var(--ink-3); letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .wk-seg { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-2); border-radius: 9px; padding: 2px; flex: 0 0 auto; }
     .wk-btn {
+      position: relative;
       font-size: 11.6px; font-weight: 700; color: var(--ink-3); line-height: 1.15;
       padding: 4px 9px; min-height: 22px; border-radius: 7px; white-space: nowrap;
       transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
     }
+    /* v5.56 — 보이는 높이는 22px 그대로 두고, 세로 히트 영역만 38px로 넓힌다(한 손 오터치 방지) */
+    .wk-btn::after { content: ''; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
     .wk-btn.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.22); }
     .wk-btn.hint { color: var(--volt-text); box-shadow: inset 0 0 0 1px var(--volt); }
     .wk-btn.hint.on { box-shadow: 0 1px 2px rgba(0,0,0,0.22); }
     .volt-cta.ghost { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--border-strong); }
     .cycle-pill.plan { background: var(--surface-2); color: var(--ink-2); }
     .cycle-pill .wk-delta { display: inline-block; margin-left: 5px; font-size: 9.6px; font-weight: 800; color: var(--volt-text); font-style: normal; }
+    /* v5.56 — 5~6일 분할은 숫자 대신 작은 점으로 '이 Day는 조정됨'만 알린다 */
+    .cycle-pill.has-chg { position: relative; }
+    .cycle-pill .wk-dot { position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--volt); }
     .cockpit.plan-view { border-style: dashed; }
     .cycle-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; touch-action: pan-y; }
     .cycle-pill.dragging { opacity: 0.92; transform: scale(1.06); box-shadow: 0 10px 22px rgba(0,0,0,0.45); z-index: 20; }
@@ -5377,7 +5383,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.55 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.56 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5459,7 +5465,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.55';
+const APP_VERSION = '5.56';
 const APP_BUILD_DATE = '2026.12.18';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -19176,6 +19182,8 @@ function importBackup(e) {
         try { migrateV41WeightUnits(state.routines, state.prefs); } catch (e) {}
 try { migrateV52CablePinWeights(state.routines, state.prefs); } catch (e) {}
         try { migrateV44CanonicalNames(state); } catch (e) {}
+        /* v5.56 — 백업 복원 뒤에는 홈을 이번 주 뷰로 돌려놓는다(이전 계획 뷰 상태 잔존 방지) */
+        uiState.homeWeek = 0; uiState.nwSelRtId = null; window.__nwPrevCache = null;
         /* v5.54 — 학습값이 들어 있는 백업이면 그대로 되살린다 */
         if (learn) {
           try { if (learn.cal && typeof learn.cal === 'object') saveCardioCalStore(learn.cal); } catch (e1) {}
@@ -19211,6 +19219,8 @@ function resetFreshUserData() {
   state.lastOptimizedWeek = null;
   state.lastBlockRotation = null;
   state.prefs.onboardingDone = false;
+  /* v5.56 — 전체 초기화 뒤 홈은 이번 주 뷰로 */
+  uiState.homeWeek = 0; uiState.nwSelRtId = null; window.__nwPrevCache = null;
   /* v5.54 — 기록에서 학습된 유산소 보정값과, 진행 중이던 세션도 함께 지운다 */
   try { localStorage.removeItem(CARDIO_CAL_LSKEY); } catch (e1) {}
   try { localStorage.removeItem(CARDIO_HR_LSKEY); } catch (e2) {}
@@ -22318,9 +22328,23 @@ function setHomeWeek(mode) {
   renderToday();
 }
 
+function homeRoutinesSignature() {
+  /* v5.56 — 루틴(세트·종목)이 바뀌면 다음 주 미리보기 캐시를 자동으로 버리기 위한 짧은 서명 */
+  try {
+    const txt = (state.routines || []).map(function (r) {
+      return r.id + ':' + ((r.exercises || []).map(function (e) {
+        return e.name + '*' + ((e.sets || []).length);
+      }).join(','));
+    }).join('|');
+    let h = 0;
+    for (let i = 0; i < txt.length; i++) { h = (h * 31 + txt.charCodeAt(i)) | 0; }
+    return String(txt.length) + '.' + h;
+  } catch (e) { return 'x'; }
+}
+
 function getHomeNextWeekPlan() {
   let key = '';
-  try { key = getWeekBounds(0).start; } catch (e) { key = ''; }
+  try { key = getWeekBounds(0).start + '|' + homeRoutinesSignature(); } catch (e) { key = ''; }
   if (window.__nwPrevCache && window.__nwPrevCache.key === key) return window.__nwPrevCache.plan;
   let plan = null;
   try { plan = buildNextWeekOptimization(); } catch (e) { plan = null; }
@@ -22385,10 +22409,12 @@ function renderHomeNextWeekView(doneSplits) {
     const d = cur ? (countWorkSetsOfRoutine(rt) - countWorkSetsOfRoutine(cur)) : 0;
     /* v5.55 — 5~6일 분할은 칩 폭이 좁아 증감 표시가 잘리므로 4일 이하에서만 숫자를 붙인다
        (증감은 아래 카드의 '다음 주 조정' 줄이 그대로 알려 준다) */
-    const tag = (d !== 0 && railN <= 4) ? '<i class="wk-delta">' + (d > 0 ? '+' : '') + d + '</i>' : '';
+    const isDense = railN >= 5;
+    const tag = (d !== 0 && !isDense) ? '<i class="wk-delta">' + (d > 0 ? '+' : '') + d + '</i>'
+      : ((d !== 0 && isDense) ? '<i class="wk-dot" aria-hidden="true"></i>' : '');
     const isSel = rt.id === selId;
     const shortName = String(rt.short || String(rt.name || '').split(',')[0] || '');
-    return '<div class="cycle-pill plan' + (isSel ? ' sel' : '') + '" title="' + String(rt.name || '').replace(/"/g, '&quot;') + '" data-nw-id="' + rt.id + '" role="button" tabindex="0" aria-selected="' + (isSel ? 'true' : 'false') + '" onclick="selectNextDay(\'' + rt.id + '\')">'
+    return '<div class="cycle-pill plan' + (isSel ? ' sel' : '') + (d !== 0 ? ' has-chg' : '') + '" title="' + String(rt.name || '').replace(/"/g, '&quot;') + '" data-nw-id="' + rt.id + '" role="button" tabindex="0" aria-selected="' + (isSel ? 'true' : 'false') + '" onclick="selectNextDay(\'' + rt.id + '\')">'
       + '<b style="display:block;font-size:11px;font-weight:700;opacity:0.72;letter-spacing:0.2px;">Day ' + (idx + 1) + '</b>'
       + shortName + tag + '</div>';
   }).join('');
@@ -22418,8 +22444,9 @@ function renderHomeNextWeekCard(sel, plan) {
       ? plan.changes.filter(function (c) { return c && c.routine === sel.name; }).length : 0;
     const parts = [];
     if (dSets !== 0) parts.push('세트 ' + (dSets > 0 ? '+' : '') + dSets);
-    if (chg > 0) parts.push('변경 ' + chg + '건');
-    note.textContent = parts.length ? ('다음 주 조정 · ' + parts.join(' · ')) : '현재 루틴 그대로';
+    if (chg > 0) parts.push('종목 ' + chg + '건 조정');
+    /* v5.56 — 배지가 이미 '다음 주'라 같은 말을 반복하지 않는다 */
+    note.textContent = parts.length ? parts.join(' · ') : '현재 루틴 그대로';
     note.style.display = 'block';
   }
 

@@ -1,5 +1,5 @@
-// build 2026-12-18 · SETARC v5.55 (홈 상단 이번 주·다음 주 계획 전환)
-const CACHE_NAME = 'setarc-v5.55';
+// build 2026-12-18 · SETARC v5.56 (home week switch: gemini review fixes)
+const CACHE_NAME = 'setarc-v5.56';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png'];
 
 self.addEventListener('install', e => {
