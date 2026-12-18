@@ -5610,12 +5610,83 @@ function getCardioMeta(name) {
 }
 
 /* =========================================================================
-   SETARC v5.52 — 유산소 강도·칼로리 개인화
-   ① 웨이트 후 마무리 유산소는 1단계 낮춘 강도로 추천 (유산소 단독은 그대로)
-   ② 사용자가 머신에서 확인한 실제 칼로리를 직접 입력 → 그대로 저장·표시
-   ③ 같은 기구에 3회 이상 직접 입력하면 비율(입력/자동추정)의 중앙값을 개인 보정 계수로
-      localStorage('setarc_cardio_cal_v1') 에 저장, 이후 자동 추정에 곱한다 (0.5~1.8배 제한)
+   SETARC v5.52 — 유산소 칼로리 개인화
+   · 사용자가 머신에서 확인한 실제 칼로리를 직접 입력 → 그대로 저장·표시
+   · 같은 기구에 3회 이상 직접 입력하면 비율(입력/자동추정)의 중앙값을 개인 보정 계수로
+     localStorage('setarc_cardio_cal_v1') 에 저장, 이후 자동 추정에 곱한다 (0.5~1.8배 제한)
+   · 유산소 추천 강도(레벨·속도)는 v5.51과 같다 (웨이트 후에도 낮추지 않음)
    ========================================================================= */
+/* 경력·나이 기반 강도 스케일 (MAF 180 공식) -------------------------------------
+   · 목표 심박 = 180 - 나이 (+5 상급 / -5 입문·디트레이닝) — 마페톤 180 공식
+   · 같은 목표 심박에 맞춰 기구별 추천 강도를 입문(-) · 중급(0) · 상급(+)으로 옮긴다
+   · 스텝밀 Lv4/5/6 · 트레드밀 속도 ±0.5km/h·경사 ±2% · 사이클 저항 4/6/7 · 로잉 댐퍼 3/5/6 */
+const CARDIO_LEVEL_IDX = { beginner: 0, intermediate: 1, advanced: 2 };
+const CARDIO_SCALE_OFFSETS = {
+  stepLevel: [-1, 0, 1],
+  speedKmh: [-0.5, 0, 0.5],
+  resist: [-2, 0, 1],
+  damper: [-2, 0, 1],
+  incline: [-2, 0, 2],
+  cadence: [-5, 0, 5],
+  generic: [-1, 0, 1]
+};
+/* 현재 유효 경력 단계 → 0 입문 · 1 중급 · 2 상급 (디트레이닝 복귀는 입문으로) */
+function getCardioLevelIdx() {
+  try {
+    const r = resolveEffectiveExperience(state);
+    if (r && r.detraining) return 0;
+    const lv = (r && r.level) ? r.level : 'beginner';
+    return (CARDIO_LEVEL_IDX[lv] !== undefined) ? CARDIO_LEVEL_IDX[lv] : 0;
+  } catch (e) { return 0; }
+}
+/* 마페톤 180 공식 목표 심박 — 나이는 앱이 계산한 나이, 없으면 30세로 안전하게 */
+function getCardioMafTarget() {
+  let age = 0;
+  /* 생년월일이 있으면 그걸로 계산(앱이 이미 쓰는 함수), 없으면 저장된 나이 → 30세 fallback */
+  try {
+    if (typeof calcFullAgeFromBirthDate === 'function' && state && state.profile && state.profile.birthDate) {
+      age = Math.round(Number(calcFullAgeFromBirthDate(state.profile.birthDate))) || 0;
+    }
+  } catch (e) { age = 0; }
+  if (!(age > 0)) {
+    try { age = Math.round(Number(state && state.inbody && state.inbody.age)); } catch (e2) { age = 0; }
+  }
+  if (!isFinite(age) || age <= 0 || age > 100) age = 30;
+  const k = getCardioLevelIdx();
+  const lvName = ['beginner', 'intermediate', 'advanced'][k] || 'beginner';
+  let adj = k === 0 ? -5 : (k === 2 ? 5 : 0);
+  let detraining = false;
+  try { const r = resolveEffectiveExperience(state); detraining = !!(r && r.detraining); } catch (e) {}
+  if (detraining) adj = -5;
+  const bpm = Math.max(90, Math.min(190, Math.round(180 - age + adj)));
+  return { bpm, age, levelIdx: k, level: lvName, adj, detraining };
+}
+function cardioLevelOffset(kind, k) {
+  const a = CARDIO_SCALE_OFFSETS[kind] || CARDIO_SCALE_OFFSETS.generic;
+  return (a[k] !== undefined) ? a[k] : 0;
+}
+/* 기구별 추천 강도를 경력 단계에 맞춰 조정 (총 층수·거리는 사용자 입력값이라 그대로) */
+function scaleCardioIntensity(name, m1, m2, levelIdx) {
+  const meta = getCardioMeta(name);
+  const l1 = String((meta && meta.lbl1) || '');
+  const l2 = String((meta && meta.lbl2) || '');
+  const k = (levelIdx === undefined || levelIdx === null) ? effectiveCardioLevelIdx(name) : levelIdx;
+  let a1 = Number(m1) || 0;
+  let a2 = Number(m2) || 0;
+  if (a1 > 0) {
+    if (l1.indexOf('속도 레벨') >= 0) a1 = Math.max(1, Math.round(a1 + cardioLevelOffset('stepLevel', k)));
+    else if (l1.indexOf('속도') >= 0) a1 = Math.max(3, Math.round((a1 + cardioLevelOffset('speedKmh', k)) * 10) / 10);
+    else if (l1.indexOf('댐퍼') >= 0) a1 = Math.max(1, Math.round(a1 + cardioLevelOffset('damper', k)));
+    else if (l1.indexOf('레벨') >= 0) a1 = Math.max(1, Math.round(a1 + cardioLevelOffset('resist', k)));
+    else a1 = Math.max(1, Math.round(a1 + cardioLevelOffset('generic', k)));
+  }
+  if (a2 > 0) {
+    if (l2.indexOf('경사') >= 0) a2 = Math.max(0, Math.round((a2 + cardioLevelOffset('incline', k)) * 10) / 10);
+    else if (l2.indexOf('케이던스') >= 0) a2 = Math.max(40, Math.round(a2 + cardioLevelOffset('cadence', k)));
+  }
+  return { m1: a1, m2: a2 };
+}
+
 const CARDIO_CAL_LSKEY = 'setarc_cardio_cal_v1';
 const CARDIO_CAL_MIN_SAMPLES = 3;
 const CARDIO_CAL_MIN_F = 0.5;
@@ -5685,25 +5756,62 @@ function getCardioCalInfo(name) {
   };
 }
 
-/* ① 웨이트 후 마무리 유산소 추천 강도 1단계 하향 */
-function adjustCardioPostWeightIntensity(name, m1, m2) {
-  const meta = getCardioMeta(name);
-  const lbl = String((meta && meta.lbl1) || '');
-  let a1 = Number(m1) || 0;
-  let a2 = Number(m2) || 0;
-  if (lbl.indexOf('속도 레벨') >= 0) {
-    /* 스텝밀 — 레벨 -1, 최소 Lv2 */
-    a1 = Math.max(2, Math.round(a1) - 1);
-  } else if (lbl.indexOf('속도') >= 0) {
-    /* 트레드밀·야외 — 속도 -0.5km/h, 최소 3.0 */
-    a1 = Math.max(3, Math.round((a1 - 0.5) * 10) / 10);
-  } else if (lbl.indexOf('레벨') >= 0 || lbl.indexOf('댐퍼') >= 0) {
-    /* 사이클·일립티컬·로잉 — 저항/댐퍼 -1, 최소 1 */
-    a1 = Math.max(1, Math.round(a1) - 1);
-  } else {
-    a1 = Math.max(1, Math.round(a1) - 1);
+/* v5.52 — 평균 심박(선택 입력) 기반 강도 보정 -------------------------------------
+   · 같은 기구에서 3회 이상 평균 심박을 적으면 (실제 - MAF 목표) 편차의 중앙값을 학습
+   · +10bpm 이상 높으면 다음 추천을 1단계 낮추고, -15bpm 이하로 여유가 크면 1단계 올린다
+   · 한 번에 ±1단계(0~상급 범위)만 움직여 급변을 막고, 입력하지 않으면 기존 추천 그대로 */
+const CARDIO_HR_LSKEY = 'setarc_cardio_hr_v1';
+const CARDIO_HR_MIN_SAMPLES = 3;
+const CARDIO_HR_HIGH_DELTA = 10;
+const CARDIO_HR_LOW_DELTA = -15;
+
+function getCardioHrStore() {
+  try {
+    const raw = localStorage.getItem(CARDIO_HR_LSKEY);
+    const d = raw ? JSON.parse(raw) : {};
+    return (d && typeof d === 'object') ? d : {};
+  } catch (e) { return {}; }
+}
+function saveCardioHrStore(store) {
+  try { localStorage.setItem(CARDIO_HR_LSKEY, JSON.stringify(store || {})); } catch (e) {}
+}
+function getCardioHrInfo(name) {
+  const key = cardioMachineKey(name);
+  const rec = getCardioHrStore()[key] || null;
+  const samples = rec && Array.isArray(rec.deltas) ? rec.deltas.length : 0;
+  let off = 0;
+  if (samples >= CARDIO_HR_MIN_SAMPLES) {
+    const med = medianOfNumbers(rec.deltas);
+    off = (med >= CARDIO_HR_HIGH_DELTA) ? -1 : (med <= CARDIO_HR_LOW_DELTA ? 1 : 0);
   }
-  return { m1: a1, m2: a2 };
+  return { key, samples, offset: off, median: (samples ? medianOfNumbers(rec.deltas) : 0) };
+}
+function getCardioHrOffset(name) { return getCardioHrInfo(name).offset; }
+function recordCardioHrSample(name, hr, targetBpm) {
+  const h = Math.round(Number(hr) || 0);
+  const t = Math.round(Number(targetBpm) || 0);
+  if (h < 60 || h > 220 || t <= 0) return null;
+  const delta = Math.max(-40, Math.min(40, h - t));
+  const store = getCardioHrStore();
+  const key = cardioMachineKey(name);
+  const prev = store[key] || {};
+  const hist = Array.isArray(prev.deltas) ? prev.deltas.slice(-8) : [];
+  hist.push(Math.round(delta));
+  const rec = { deltas: hist.slice(-9), n: hist.length, target: t };
+  store[key] = rec;
+  saveCardioHrStore(store);
+  return rec;
+}
+function setCardioHrManual(v) {
+  if (!activeSession) return;
+  const n = Math.round(Number(v) || 0);
+  activeSession.cardioAvgHr = (n >= 60 && n <= 220) ? n : 0;
+  saveActiveSession();
+}
+/* 경력 단계 + 심박 학습 오프셋 (0~2 범위로 클램프) */
+function effectiveCardioLevelIdx(name) {
+  const k = getCardioLevelIdx() + getCardioHrOffset(name);
+  return Math.max(0, Math.min(2, k));
 }
 
 /* ② 유산소 칼로리 직접 입력 */
@@ -6462,6 +6570,7 @@ function getCardioRecommendations(routineTitle = '', isCardioOnly = false) {
   const isLegDay = !isCardioOnly && (routineTitle.includes('하체'));
 
   const cp = strat.cardioPlan;
+  const maf = getCardioMafTarget();
   const adj = (m, minFloor = 10) => Math.max(minFloor, tired ? m - 5 : m);
   const soloWalkMin = adj(cp.soloMin, 15);
   const soloIntMin = adj(Math.max(15, cp.soloMin - 5), 15);
@@ -6489,7 +6598,7 @@ function getCardioRecommendations(routineTitle = '', isCardioOnly = false) {
           : `체지방률 ${bfp}%(린매스 구간) 기준으로 ${postWalkMin}분 회복 유산소를 제안합니다.`)
       : `신체 프로필(BMI ${strat.bmi})과 목표에 맞춰 웨이트 후 ${postWalkMin}분(단독 ${soloWalkMin}분)을 제안합니다.`),
     '간섭 효과 최소화: 웨이트 전 유산소는 중추신경계 피로를 유발하므로 반드시 웨이트 후 수행하거나 가능하면 별도 날(24시간 분리)을 권장합니다.',
-    isCardioOnly ? '' : `마무리 유산소는 웨이트로 지친 상태를 감안해 추천 강도를 1단계 낮췄습니다(스텝밀 Lv -1 · 트레드밀 -0.5km/h · 사이클·일립티컬 저항 -1).`,
+    `유산소 강도는 현재 경력(${EXP_LEVEL_LABELS[maf.level] || '입문'})에 맞췄고, 마페톤 180 공식 기준 목표 심박은 ~${maf.bpm}bpm입니다. 경력이 쌓일수록 같은 시간에 조금씩 강도가 올라갑니다.`,
     strat.mode === 'protect' ? `최근 ${strat.hasInbody ? '체성분·체중' : '체중'} 추이에서 근손실 방어가 필요해 유산소 시간을 5분 단축했습니다.` : '',
     ecgSafe ? `심폐 지구력이 올라가면 세트 간 회복 속도도 빨라집니다(Zone 2 중심).` : `컨디션에 맞춰 속도와 경사를 점진적으로 올려보세요.`,
     tired ? `컨디션 저하 모드가 켜져 있어 시간과 충격을 줄인 옵션을 우선 배치했습니다.` : `시간 대비 효율 1순위 스텝밀(천국의 계단)과 트레드밀 경사 걷기를 우선 추천합니다.`
@@ -6519,13 +6628,11 @@ function getCardioRecommendations(routineTitle = '', isCardioOnly = false) {
       { label: `실내 사이클 ${postWalkMin}분`, name: '실내 사이클 (입식/스핀)', min: postWalkMin, m1: 6, m2: 75 }
     ];
   }
-  /* v5.52 — 웨이트 후(마무리) 유산소만 추천 강도를 1단계 낮춘다. 유산소 단독 세션은 종전 그대로. */
-  if (!isCardioOnly) {
-    presets = presets.map(p => {
-      const a = adjustCardioPostWeightIntensity(p.name, p.m1, p.m2);
-      return Object.assign({}, p, { m1: a.m1, m2: a.m2 });
-    });
-  }
+  /* v5.52 — 경력 단계(입문·중급·상급)에 맞춰 유산소 강도를 조정 (MAF 180 목표 심박 기준) */
+  presets = presets.map(p => {
+    const a = scaleCardioIntensity(p.name, p.m1, p.m2);
+    return Object.assign({}, p, { m1: a.m1, m2: a.m2 });
+  });
   return { summary, detail, zone2Short, presets, strat };
 }
 
@@ -16080,6 +16187,10 @@ function renderSessionCardioCard() {
   const kcalAuto = estimateCardioKcal(curName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline);
   const kcal = kcalManual > 0 ? kcalManual : kcalAuto;
   const calInfo = getCardioCalInfo(curName);
+  const maf = getCardioMafTarget();
+  const hrAvg = Math.round(Number(activeSession.cardioAvgHr) || 0);
+  const hrOff = getCardioHrOffset(curName);
+  const hrInfo = getCardioHrInfo(curName);
   const cats = ['런닝머신', '야외 유산소', '머신 · 사이클'];
   const optGroups = cats.map(cat => {
     const items = Object.entries(CARDIO_DB).filter(([, v]) => v.cat === cat);
@@ -16095,6 +16206,7 @@ function renderSessionCardioCard() {
     cardioVals.push(Number(activeSession.cardioMin) + '분');
     if (Number(activeSession.cardioSpeed) > 0) cardioVals.push(calCardioVal(meta, activeSession.cardioSpeed, 1));
     if (Number(activeSession.cardioIncline) > 0) cardioVals.push(calCardioVal(meta, activeSession.cardioIncline, 2));
+    if (Number(activeSession.cardioAvgHr) > 0) cardioVals.push(Math.round(Number(activeSession.cardioAvgHr)) + 'bpm');
     cardioVals.push((kcalManual > 0 ? '' : '~') + kcal + 'kcal');
   }
   const summary = hasMin ? cardioVals.join(' · ') : '기기·시간을 골라 추가';
@@ -16122,6 +16234,7 @@ function renderSessionCardioCard() {
 
   return '<div class="ex-card ex-open' + (cardioDone ? ' all-done' : '') + '" id="session-cardio-card">' + headRow
     + '<div class="ex-open-body">'
+    + '<div class="cap" style="margin:0 0 6px;">목표 ~' + maf.bpm + 'bpm · ' + (EXP_LEVEL_LABELS[maf.level] || '입문') + ' 기준</div>'
     + '<div class="cardio-preset-grid">'
     + cRec.presets.map(p => {
         const isOn = activeSession.cardioMin === p.min && curName === p.name;
@@ -16141,10 +16254,12 @@ function renderSessionCardioCard() {
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:end;">'
     + '<div><div class="cap" style="margin-bottom:4px;">칼로리(kcal)' + (calInfo.applied ? ' <span style="color:var(--volt-text);">· 보정 ×' + calInfo.factor + '</span>' : '') + '</div>'
     + '<input class="num-in" type="number" min="0" step="1" inputmode="numeric" placeholder="자동 ~' + kcalAuto + '" value="' + (kcalManual > 0 ? kcalManual : '') + '" oninput="setCardioKcalManual(this.value)" onchange="renderSessionStudio();updateStickyActionBar();"/></div>'
-    + (kcalManual > 0
-        ? '<button type="button" class="btn-ghost" style="width:100%;" onclick="clearCardioKcalManual()">자동 추정 사용</button>'
-        : '<div class="cap" style="padding-bottom:9px;line-height:1.35;">머신 표시값을 넣으면 그대로 저장' + (calInfo.samples > 0 && !calInfo.applied ? ' · ' + calInfo.samples + '/3회 학습' : '') + '</div>')
+    + '<div><div class="cap" style="margin-bottom:4px;">평균 심박(bpm)' + (hrOff ? ' <span style="color:var(--volt-text);">· ' + (hrOff < 0 ? '-1' : '+1') + '단계</span>' : '') + '</div>'
+    + '<input class="num-in" type="number" min="0" step="1" inputmode="numeric" placeholder="선택" value="' + (hrAvg > 0 ? hrAvg : '') + '" oninput="setCardioHrManual(this.value)" onchange="renderSessionStudio();updateStickyActionBar();"/></div>'
     + '</div>'
+    + (kcalManual > 0
+        ? '<button type="button" class="btn-ghost" style="width:100%;margin-top:8px;" onclick="clearCardioKcalManual()">칼로리 자동 추정 사용</button>'
+        : '<div class="cap" style="margin-top:6px;line-height:1.35;">칼로리·심박은 비워도 됩니다. 넣으면 그대로 저장' + (calInfo.samples > 0 && !calInfo.applied ? ' · 칼로리 ' + calInfo.samples + '/3회 학습' : '') + (hrInfo.samples > 0 && !hrInfo.applied ? ' · 심박 ' + hrInfo.samples + '/3회 학습' : '') + '</div>')
     + '</div></div>';
 
   if (!activeSession) return;
@@ -16189,6 +16304,7 @@ function applyCardioPreset(name, min, m1, m2) {
   activeSession.cardioIncline = m2;
   activeSession.cardioKcalManual = 0;
   activeSession.cardioFloorsManual = false;
+  activeSession.cardioAvgHr = 0;
   saveActiveSession();
   renderSessionStudio();
   updateStickyActionBar();
@@ -16200,14 +16316,13 @@ function selectCardioExercise(name) {
   const meta = getCardioMeta(name);
   activeSession.cardioName = name;
   if (!activeSession.cardioMin || activeSession.cardioMin <= 0) activeSession.cardioMin = meta.defMin;
-  /* v5.52 — 웨이트 후 세션이면 종목 기본값도 1단계 낮춰 시작 (유산소 단독은 그대로) */
-  const base = activeSession.isCardioOnly
-    ? { m1: meta.defM1, m2: meta.defM2 }
-    : adjustCardioPostWeightIntensity(name, meta.defM1, meta.defM2);
-  activeSession.cardioSpeed = base.m1;
-  activeSession.cardioIncline = base.m2;
+  /* v5.52 — 종목을 바꿔도 경력 단계에 맞는 강도로 시작 */
+  const cBase = scaleCardioIntensity(name, meta.defM1, meta.defM2);
+  activeSession.cardioSpeed = cBase.m1;
+  activeSession.cardioIncline = cBase.m2;
   activeSession.cardioKcalManual = 0;
   activeSession.cardioFloorsManual = false;
+  activeSession.cardioAvgHr = 0;
   saveActiveSession();
   renderSessionStudio();
   updateStickyActionBar();
@@ -17145,7 +17260,8 @@ function saveFinishedSession() {
     speed: Number(activeSession.cardioSpeed) || 0,
     incline: Number(activeSession.cardioIncline) || 0,
     kcal: 0,
-    kcalManual: false
+    kcalManual: false,
+    hr: Math.round(Number(activeSession.cardioAvgHr) || 0)
   } : null;
   /* v5.52 — 직접 입력한 칼로리는 그대로 저장하고, 같은 기구 보정 표본으로 쌓는다 */
   if (cObj) {
@@ -17157,6 +17273,10 @@ function saveFinishedSession() {
       try { recordCardioCalSample(cName, manualK, autoK); } catch (e) {}
     } else {
       cObj.kcal = estimateCardioKcal(cName, activeSession.cardioMin, activeSession.cardioSpeed, activeSession.cardioIncline);
+    }
+    /* 평균 심박을 적었으면 같은 기구 강도 보정 표본으로 쌓는다 (목표는 MAF) */
+    if (cObj.hr > 0) {
+      try { recordCardioHrSample(cName, cObj.hr, getCardioMafTarget().bpm); } catch (e) {}
     }
   }
   const liveSec = getCurrentElapsedSec();
@@ -18237,6 +18357,7 @@ function calCardioRowHtml(w, cal) {
   if (Number(c.speed) > 0) parts.push(calCardioVal(cm, c.speed, 1));
   if (Number(c.incline) > 0) parts.push(calCardioVal(cm, c.incline, 2));
   if (ck > 0) parts.push((c.kcalManual ? '' : '~') + ck.toLocaleString() + 'kcal');
+  if (Number(c.hr) > 0) parts.push(Math.round(Number(c.hr)) + 'bpm');
   return '<div class="cal-ex-row" style="cursor:default;">'
     + '<div class="rep-ex-thumb" style="cursor:default;"><svg class="ico-xs" viewBox="0 0 24 24" style="width:17px;height:17px;color:var(--warn);stroke:var(--warn);"><path d="M12 2c.5 4-2.5 6-2.5 9.5a4.5 4.5 0 0 0 9 0C18.5 8 15 5 12 2z"/><path d="M10.5 14.5a2 2 0 0 0 4 0c0-1.5-1.5-2.5-2-4-.5 1.5-2 2.5-2 4z"/></svg></div>'
     + '<div class="cal-ex-main"><div class="cal-ex-name">' + c.name + '</div><div class="cal-ex-sum">' + parts.join(' · ') + '</div></div>'
