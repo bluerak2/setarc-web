@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.62</title>
+  <title>SETARC v5.63</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -829,6 +829,17 @@
     .chip-row::-webkit-scrollbar { display: none; }
     .chip { padding: 7px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font-size: 13.8px; font-weight: 700; color: var(--ink-2); white-space: nowrap; flex-shrink: 0; }
     .chip.active { background: var(--volt); border-color: var(--volt); color: var(--on-brand); font-weight: 600; }
+    /* v5.63 — 종목 피커 2단 세부 근육 칩(대분류 → 세부 근육, 제미나이 03_바이브코딩 협의안) */
+    .p-sub-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 8px; margin: -2px 0 2px; }
+    .p-sub-row:empty { display: none; }
+    .p-sub-chip { flex-shrink: 0; padding: 5px 11px; border-radius: 999px; min-height: 30px; font-size: 13.2px; font-weight: 600; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--border); white-space: nowrap; }
+    .p-sub-chip.active { background: var(--teal-soft); color: var(--teal-text); border-color: var(--teal-border); font-weight: 700; }
+    #p-sub-row:not(:empty) ~ #p-list { max-height: 38vh !important; }
+    #free-sub-row:not(:empty) ~ #free-pick-list { max-height: 34vh !important; }
+    .p-empty { padding: 24px 6px 18px; text-align: center; }
+    .p-empty-t { font-size: 15.4px; font-weight: 700; color: var(--ink); }
+    .p-empty-s { margin-top: 4px; font-size: 13.2px; color: var(--ink-3); line-height: 1.45; }
+    .p-empty .btn-out { width: auto; display: inline-flex; min-height: 36px; padding: 0 16px; margin-top: 12px; font-size: 13.2px; }
 
     /* SETARC v5.10 — 전 종목 미리보기 시트 (설정 하단 진입 버튼은 제거됨) */
     .allex-top { position: sticky; top: -12px; z-index: 3; background: var(--bg-2); padding: 2px 0 8px; }
@@ -4738,11 +4749,12 @@
     .cal-tag, .cal-kcal { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cal-wcount {
       display: flex; align-items: center; justify-content: center; align-self: stretch;
-      font-size: 11.4px; font-weight: 700; color: var(--ink-2);
+      font-size: 11.4px; font-weight: 700; color: var(--teal-text);
+      border-left: 1px solid var(--border-strong);
       font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.2px;
     }
     .cal-wcount.zero { color: var(--ink-2); opacity: 0.55; font-weight: 600; }
-    .cal-wcount-lbl { display: flex; align-items: center; justify-content: center; font-size: 10.8px; font-weight: 700; color: var(--ink-2); }
+    .cal-wcount-lbl { display: flex; align-items: center; justify-content: center; font-size: 10.8px; font-weight: 700; color: var(--teal-text); border-left: 1px solid var(--border-strong); }
     @media (max-width: 359px) {
       .cal-card { padding-left: 12px; padding-right: 12px; }
       .cal-grid { gap: 2px; grid-template-columns: repeat(7, minmax(0, 1fr)) 24px; }
@@ -5145,7 +5157,6 @@
         </div>
         <div class="ai-rep-entry-row">
           <button type="button" class="ai-rep-chip" onclick="openAiReportSheet()" aria-label="AI 분석용 운동 리포트 열기"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI 리포트</button>
-          <span class="ai-rep-entry-cap">기간 골라 복사 → AI 분석</span>
         </div>
         <div id="cal-dow-row" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 28px;text-align:center;font-size:13.2px;font-weight:600;color:var(--ink-3);margin-bottom:6px;">
           <span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span><span class="cal-wcount-lbl" aria-label="주간 운동 횟수">회</span>
@@ -5599,15 +5610,15 @@
     <div class="card">
       <div class="h2" style="margin-bottom:10px;">데이터 · 백업</div>
       <div id="set-backup-status" class="cap" style="margin:-4px 0 10px;line-height:1.45;"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button class="btn-out" style="font-size:14.3px;" onclick="exportBackup()">JSON 백업</button>
-        <button class="btn-out" style="font-size:14.3px;" onclick="document.getElementById('import-file').click()">백업 복원</button>
+      <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+        <button class="btn-out" style="font-size:14.3px;min-height:44px;" onclick="exportBackup()">JSON 백업</button>
+        <button class="btn-out" style="font-size:14.3px;min-height:44px;" onclick="document.getElementById('import-file').click()">백업 복원</button>
         <input type="file" id="import-file" accept=".json,application/json,*/*" style="display:none;" onchange="importBackup(event)" />
-        <button class="btn-out" style="font-size:14.3px;" onclick="exportCSV()">CSV 내보내기</button>
-        <button class="btn-out" style="font-size:14.3px;grid-column:1/-1;color:var(--volt-text);border-color:var(--volt-border);" onclick="openAiReportSheet()">AI 분석 리포트 내보내기</button>
-        <button class="btn-out" style="font-size:14.3px;color:var(--volt-text);border-color:var(--volt-border);" onclick="openOnboardingTutorial(0)">튜토리얼</button>
-        <button class="btn-out" style="font-size:14.3px;" onclick="openSamplePickerSheet()">샘플 불러오기</button>
-        <button class="btn-danger" style="font-size:14.3px;" onclick="resetFreshUserData()">전체 초기화</button>
+        <button class="btn-out" style="font-size:14.3px;min-height:44px;" onclick="exportCSV()">CSV 내보내기</button>
+        <button class="btn-out" style="font-size:14.3px;min-height:44px;color:var(--volt-text);border-color:var(--volt-border);" onclick="openAiReportSheet()">AI 분석 리포트 내보내기</button>
+        <button class="btn-out" style="font-size:14.3px;min-height:44px;color:var(--volt-text);border-color:var(--volt-border);" onclick="openOnboardingTutorial(0)">튜토리얼</button>
+        <button class="btn-out" style="font-size:14.3px;min-height:44px;" onclick="openSamplePickerSheet()">샘플 불러오기</button>
+        <button class="btn-danger" style="font-size:14.3px;min-height:44px;" onclick="resetFreshUserData()">전체 초기화</button>
       </div>
     </div>
 
@@ -5618,7 +5629,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.62 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.63 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5702,7 +5713,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.62';
+const APP_VERSION = '5.63';
 const APP_BUILD_DATE = '2026.12.19';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -6545,7 +6556,7 @@ document.addEventListener('focusin', function (e) {
   };
   const inList = function (el) {
     if (!el || !el.closest) return false;
-    return !!el.closest('#lib-list, #free-pick-list, #pick-list, .allex-list, .pick-list, .allex-chips, .chip-row, .equip-chip-row');
+    return !!el.closest('#lib-list, #free-pick-list, #pick-list, .allex-list, .pick-list, .allex-chips, .chip-row, .equip-chip-row, .p-sub-row');
   };
   ['scroll'].forEach(function (ev) {
     document.addEventListener(ev, function (e) {
@@ -16044,7 +16055,7 @@ function buildRecommendedWorkout() {
   };
 }
 
-let freePickSelected = [], freePickFilter = '전체', freePickDate = null;
+let freePickSelected = [], freePickFilter = '전체', freePickSub = '', freePickDate = null;
 
 let freePickTab = 'all';
 let recPlan = null;
@@ -16057,6 +16068,7 @@ function previewFreeWorkout(dateISO = null) {
   }
   freePickSelected = [];
   freePickFilter = '전체';
+  freePickSub = '';
   window.freePickEquip = 'all';
   freePickTab = 'all';
   freePickDate = dateISO || todayISO();
@@ -16066,7 +16078,7 @@ function previewFreeWorkout(dateISO = null) {
   } catch (e) {
     recPlan = null; recPickSelected = [];
   }
-  const filters = ['전체','★ 즐겨찾기','라운드숄더','가슴','등','하체','어깨','팔','복근'];
+  const filters = ['전체','★ 즐겨찾기','라운드숄더','가슴','등','하체','어깨','팔','코어'];
   openSheet(`
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
       <h3 style="margin:0;font-size:20.9px;font-weight:700;">운동 구성</h3>
@@ -16077,10 +16089,11 @@ function previewFreeWorkout(dateISO = null) {
       <button type="button" class="seg-b" id="fc-tab-rec" onclick="setFreePickTab('rec')">✨ 추천 운동</button>
     </div>
     <div id="fc-pane-all">
-      <input id="free-search" placeholder="종목 검색 (예: 벤치, 랫풀다운, 스쿼트)..." oninput="renderFreePickerList()"
+      <input id="free-search" placeholder="종목 검색 (예: 벤치, 랫풀다운, 스쿼트)..." oninput="onFreeSearchInput()"
         style="width:100%;height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:14.9px;margin-bottom:9px;"/>
-      <div class="chip-row">${filters.map(f => `<button class="chip ${f==='전체'?'active':''}" onclick="setFreePickFilter('${f}', this)">${f}</button>`).join('')}</div>
-      <div class="equip-chip-row">${[['all','전체 기구'],['machine','머신'],['dumbbell','덤벨'],['barbell','바벨'],['cable','케이블'],['bodyweight','맨몸']].map(([k,lbl]) => `<button type="button" class="equip-chip ${k==='all'?'active':''}" onclick="setFreePickEquip('${k}', this)">${lbl}</button>`).join('')}</div>
+      <div class="chip-row">${filters.map(f => `<button class="chip ${f==='전체'?'active':''}" data-ff="${f}" onclick="setFreePickFilter('${f}', this)">${f}</button>`).join('')}</div>
+      <div id="free-sub-row" class="p-sub-row" aria-label="세부 근육 필터">${pickerSubHtml(freePickFilter, freePickSub, 'setFreePickSub')}</div>
+      <div class="equip-chip-row">${[['all','전체 기구'],['machine','머신'],['dumbbell','덤벨'],['barbell','바벨'],['cable','케이블'],['bodyweight','맨몸']].map(([k,lbl]) => `<button type="button" class="equip-chip ${k==='all'?'active':''}" data-eq="${k}" onclick="setFreePickEquip('${k}', this)">${lbl}</button>`).join('')}</div>
       <div id="free-pick-list" style="max-height:40vh;overflow-y:auto;background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:0 10px;margin-bottom:12px;"></div>
     </div>
     <div id="fc-pane-rec" style="display:none;">
@@ -16256,18 +16269,33 @@ function launchRecommendedWorkout() {
   showToast('추천 종목으로 구성했습니다 · 무게·세트 확인 후 시작하세요');
 }
 
+function onFreeSearchInput() { renderFreePickerList(); const el = document.getElementById('free-pick-list'); if (el) el.scrollTop = 0; }
 function setFreePickFilter(f, btn) {
-  freePickFilter = f;
+  freePickFilter = f; freePickSub = '';
   btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   btn.classList.add('active');
-  renderFreePickerList();
+  try { btn.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+  const sr = document.getElementById('free-sub-row'); if (sr) sr.innerHTML = pickerSubHtml(freePickFilter, freePickSub, 'setFreePickSub');
+  renderFreePickerList(); const fl = document.getElementById('free-pick-list'); if (fl) fl.scrollTop = 0;
 }
-
+function setFreePickSub(m, btn) {
+  freePickSub = m;
+  btn.parentElement.querySelectorAll('.p-sub-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderFreePickerList(); const fl = document.getElementById('free-pick-list'); if (fl) fl.scrollTop = 0;
+}
 function setFreePickEquip(eq, btn) {
   window.freePickEquip = eq;
   btn.parentElement.querySelectorAll('.equip-chip').forEach(c => c.classList.remove('active'));
   btn.classList.add('active');
-  renderFreePickerList();
+  renderFreePickerList(); const fl = document.getElementById('free-pick-list'); if (fl) fl.scrollTop = 0;
+}
+function resetFreePickerFilters() {
+  freePickFilter = '전체'; freePickSub = ''; window.freePickEquip = 'all';
+  document.querySelectorAll('#sheet-bg .chip-row .chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-ff') === '전체'));
+  document.querySelectorAll('#sheet-bg .equip-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-eq') === 'all'));
+  const sr = document.getElementById('free-sub-row'); if (sr) sr.innerHTML = '';
+  renderFreePickerList(); const fl = document.getElementById('free-pick-list'); if (fl) fl.scrollTop = 0;
 }
 
 function toggleFreePickEx(name) {
@@ -16283,7 +16311,9 @@ function renderFreePickerList() {
   const list = Object.keys(EXERCISE_DB).filter(n => {
     if (HIDDEN_DUPLICATE_EX.has(n)) return false;
     if (eqF !== 'all' && getExerciseEquipType(n) !== eqF) return false;
-    if (q) return matchesExerciseSearch(n, q) && (freePickFilter === '★ 즐겨찾기' ? isFavoriteExercise(n) : true);
+    if (freePickSub && !(EXERCISE_DB[n].primary || []).includes(freePickSub)) return false;
+    /* v5.63 — 검색어(q)가 있어도 부위·기구 필터를 항상 함께 적용(AND) */
+    if (q) return matchesExerciseSearch(n, q) && matchesFilter(n, freePickFilter, []);
     return matchesFilter(n, freePickFilter, []);
   }).sort((a, b) => {
     /* v5.8 — 즐겨찾기 우선 정렬과 점수 정렬을 한 비교기로 합쳐, 점수 정렬이 즐겨찾기 고정을 덮어쓰지 않게 */
@@ -16306,7 +16336,13 @@ function renderFreePickerList() {
         </div>
         <div class="free-chk ${isOn?'on':''}">${isOn?'✓':''}</div>
       </div>`;
-  }).join('') : `<div class="sub" style="text-align:center;padding:24px 0;">일치하는 종목이 없습니다.</div>`;
+  }).join('') : (() => {
+    const filterNarrowed = !!(freePickFilter !== '전체' || freePickSub || eqF !== 'all');
+    return `<div class="p-empty"><div class="p-empty-t">조건에 맞는 종목이 없습니다</div>`
+      + `<div class="p-empty-s">${filterNarrowed ? '필터를 초기화하거나 검색어를 바꿔보세요' : '검색어를 바꿔보세요'}</div>`
+      + (filterNarrowed ? `<button type="button" class="btn-out" onclick="resetFreePickerFilters()">필터 초기화</button>` : '')
+      + `</div>`;
+  })();
 
   updateFreeCta();
 }
@@ -18550,19 +18586,31 @@ function stopRest() {
 /* =========================================================================
    14. EXERCISE PICKER (SUPPORTS SESSION ADD / SWAP & ROUTINE EDITOR ADD)
    ========================================================================= */
-let pMode = 'add', pSwapIdx = -1, pFilter = '추천', pEquip = 'all';
+let pMode = 'add', pSwapIdx = -1, pFilter = '추천', pEquip = 'all', pSub = '';
+/* v5.63 — 근육 회복 탭(MUSCLE_GUIDE 14개)과 1:1인 2단 세부 근육 칩 (제미나이 03_바이브코딩 협의안: 복근+척추기립근 = 코어) */
+const PICKER_PART_SUBS = {
+  '가슴': ['가슴'], '등': ['광배', '승모'], '하체': ['대퇴사두', '햄스트링', '엉덩이', '내전근', '종아리'],
+  '어깨': ['어깨'], '팔': ['이두', '삼두', '전완'], '코어': ['복근', '척추기립근']
+};
+function pickerSubHtml(filter, sub, setter) {
+  const subs = PICKER_PART_SUBS[filter] || [];
+  if (subs.length < 2) return '';
+  return `<button type="button" class="p-sub-chip ${!sub ? 'active' : ''}" onclick="${setter}('', this)">${filter} 전체</button>`
+    + subs.map(m => `<button type="button" class="p-sub-chip ${sub === m ? 'active' : ''}" onclick="${setter}('${m}', this)">${m}</button>`).join('');
+}
 function openExercisePickerSheet(mode, idx = -1) {
-  pMode = mode; pSwapIdx = idx; pEquip = 'all';
+  pMode = mode; pSwapIdx = idx; pEquip = 'all'; pSub = '';
   const cur = (mode === 'swap' && activeSession) ? activeSession.exercises[idx] : null;
   pFilter = cur ? '추천' : '전체';
-  const filters = cur ? ['추천','전체','★ 즐겨찾기','라운드숄더','가슴','등','하체','어깨','팔','복근'] : ['전체','★ 즐겨찾기','라운드숄더','가슴','등','하체','어깨','팔','복근'];
+  const filters = cur ? ['추천','전체','★ 즐겨찾기','라운드숄더','가슴','등','하체','어깨','팔','코어'] : ['전체','★ 즐겨찾기','라운드숄더','가슴','등','하체','어깨','팔','코어'];
   openSheet(`
     <h3 style="margin:0 0 4px;font-size:20.9px;font-weight:700;">${cur ? '종목 교체' : (mode==='routine_add' ? '루틴에 종목 추가' : '종목 추가')}</h3>
     <div class="cap" style="margin-bottom:12px;">${cur ? `${cur.name} 자리에 넣을 대체 종목을 고르세요` : '추가할 종목을 고르거나 직접 입력하세요'}</div>
-    <input id="p-search" placeholder="종목 검색 또는 직접 입력..." oninput="renderPickerList()"
+    <input id="p-search" placeholder="종목 검색 또는 직접 입력..." oninput="onPickerSearchInput()"
       style="width:100%;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:15.4px;margin-bottom:10px;"/>
-    <div class="chip-row">${filters.map(f => `<button class="chip ${f===pFilter?'active':''}" onclick="setPFilter('${f}', this)">${f==='추천'?'같은 부위 추천':f}</button>`).join('')}</div>
-    <div class="equip-chip-row">${[['all','전체 기구'],['machine','머신'],['dumbbell','덤벨'],['barbell','바벨'],['cable','케이블'],['bodyweight','맨몸']].map(([k,lbl]) => `<button type="button" class="equip-chip ${k===pEquip?'active':''}" onclick="setPEquip('${k}', this)">${lbl}</button>`).join('')}</div>
+    <div class="chip-row">${filters.map(f => `<button class="chip ${f===pFilter?'active':''}" data-pf="${f}" onclick="setPFilter('${f}', this)">${f==='추천'?'같은 부위 추천':f}</button>`).join('')}</div>
+    <div id="p-sub-row" class="p-sub-row" aria-label="세부 근육 필터">${pickerSubHtml(pFilter, pSub, 'setPSub')}</div>
+    <div class="equip-chip-row">${[['all','전체 기구'],['machine','머신'],['dumbbell','덤벨'],['barbell','바벨'],['cable','케이블'],['bodyweight','맨몸']].map(([k,lbl]) => `<button type="button" class="equip-chip ${k===pEquip?'active':''}" data-eq="${k}" onclick="setPEquip('${k}', this)">${lbl}</button>`).join('')}</div>
     <div id="p-list" style="max-height:44vh;overflow-y:auto;background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:0 12px;"></div>
     <div style="display:flex;gap:8px;margin-top:10px;">
       ${mode==='routine_add' ? `<button class="btn-out" style="width:92px;" onclick="renderRoutineEditorSheet()">뒤로</button>` : ''}
@@ -18571,8 +18619,31 @@ function openExercisePickerSheet(mode, idx = -1) {
   `);
   renderPickerList();
 }
-function setPFilter(f, btn) { pFilter = f; btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active')); btn.classList.add('active'); renderPickerList(); }
-function setPEquip(eq, btn) { pEquip = eq; btn.parentElement.querySelectorAll('.equip-chip').forEach(c => c.classList.remove('active')); btn.classList.add('active'); renderPickerList(); }
+function onPickerSearchInput() { renderPickerList(); const el = document.getElementById('p-list'); if (el) el.scrollTop = 0; }
+function setPFilter(f, btn) {
+  pFilter = f; pSub = '';
+  btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active')); btn.classList.add('active');
+  try { btn.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+  const sr = document.getElementById('p-sub-row'); if (sr) sr.innerHTML = pickerSubHtml(pFilter, pSub, 'setPSub');
+  renderPickerList(); const el = document.getElementById('p-list'); if (el) el.scrollTop = 0;
+}
+function setPSub(m, btn) {
+  pSub = m;
+  btn.parentElement.querySelectorAll('.p-sub-chip').forEach(c => c.classList.remove('active')); btn.classList.add('active');
+  renderPickerList(); const el = document.getElementById('p-list'); if (el) el.scrollTop = 0;
+}
+function setPEquip(eq, btn) {
+  pEquip = eq;
+  btn.parentElement.querySelectorAll('.equip-chip').forEach(c => c.classList.remove('active')); btn.classList.add('active');
+  renderPickerList(); const el = document.getElementById('p-list'); if (el) el.scrollTop = 0;
+}
+function resetPickerFilters() {
+  pFilter = '전체'; pSub = ''; pEquip = 'all';
+  document.querySelectorAll('#sheet-bg .chip-row .chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-pf') === '전체'));
+  document.querySelectorAll('#sheet-bg .equip-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-eq') === 'all'));
+  const sr = document.getElementById('p-sub-row'); if (sr) sr.innerHTML = '';
+  renderPickerList(); const el = document.getElementById('p-list'); if (el) el.scrollTop = 0;
+}
 function matchesFilter(name, f, tm) {
   const i = EXERCISE_DB[name]; if (!i) return false;
   const targetMuscles = Array.isArray(tm) ? tm : [];
@@ -18588,7 +18659,7 @@ function matchesFilter(name, f, tm) {
   if (f === '등') return i.primary.some(m => ['광배','승모'].includes(m));
   if (f === '하체') return i.primary.some(m => ['대퇴사두','햄스트링','엉덩이','종아리','내전근'].includes(m));
   if (f === '팔') return i.primary.some(m => ['이두','삼두','전완'].includes(m));
-  if (f === '복근') return i.primary.some(m => ['복근','척추기립근'].includes(m));
+  if (f === '코어' || f === '복근') return i.primary.some(m => ['복근','척추기립근'].includes(m));
   return i.primary.includes(f);
 }
 const SWAP_PATTERN_RELATED = {
@@ -19039,7 +19110,10 @@ function renderPickerList() {
     if (HIDDEN_DUPLICATE_EX.has(n)) return false;
     if (cur && n === cur.name) return false;
     if (pEquip !== 'all' && getExerciseEquipType(n) !== pEquip) return false;
-    if (q) return matchesExerciseSearch(n, q) && (pFilter === '★ 즐겨찾기' ? isFavoriteExercise(n) : true);
+    /* v5.63 — 세부 근육(2단)은 primary에 그 근육을 포함하는 종목만 */
+    if (pSub && !(EXERCISE_DB[n].primary || []).includes(pSub)) return false;
+    /* v5.63 — 검색어(q)·부위(대분류/세부)·기구를 항상 함께 적용(AND). q 분기에서 matchesFilter를 건너뛰던 버그 수정 */
+    if (q) return matchesExerciseSearch(n, q) && matchesFilter(n, pFilter, tm);
     return matchesFilter(n, pFilter, tm);
   });
   if (!q && pFilter === '추천' && !list.length && cur) {
@@ -19058,7 +19132,14 @@ function renderPickerList() {
 
   const el = document.getElementById('p-list');
   if (!el) return;
-  if (!ranked.length) { el.innerHTML = `<div class="sub" style="text-align:center;padding:24px 0;">일치하는 종목이 없습니다.</div>`; return; }
+  if (!ranked.length) {
+    const filterNarrowed = !!(pFilter !== '전체' || pSub || pEquip !== 'all');
+    el.innerHTML = `<div class="p-empty"><div class="p-empty-t">조건에 맞는 종목이 없습니다</div>`
+      + `<div class="p-empty-s">${filterNarrowed ? '필터를 초기화하거나 아래 버튼으로 직접 추가하세요' : '검색어를 바꾸거나 아래 버튼으로 직접 추가하세요'}</div>`
+      + (filterNarrowed ? `<button type="button" class="btn-out" onclick="resetPickerFilters()">필터 초기화</button>` : '')
+      + `</div>`;
+    return;
+  }
   el.innerHTML = ranked.map(({ name: n, meta }) => {
     const info = EXERCISE_DB[n], rirRec = getRirRecommendation(n);
     const tier = getExerciseTier(n);
