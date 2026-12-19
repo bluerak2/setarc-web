@@ -1,5 +1,5 @@
-// build 2026-12-19 · SETARC v5.61 (body/goal reference: gender·age·height based target values)
-const CACHE_NAME = 'setarc-v5.61';
+// build 2026-12-19 · SETARC v5.62 (AI analysis range report export · weekly workout count · volume 4w/3m/6m · dumbbell wrist curls)
+const CACHE_NAME = 'setarc-v5.62';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png'];
 
 self.addEventListener('install', e => {
