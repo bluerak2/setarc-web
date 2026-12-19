@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "SETARC",
-  "short_name": "SETARC",
-  "version": "5.66",
-  "description": "다크 모드 기본 · 근육 회복 히트맵 정밀 path · 운동 전 스트레칭 · 241종목 2프레임 일러스트 · AI 분석용 기간 리포트 내보내기 + AI 개선안(setarc-apply) 왕복 적용 · 인바디 앱/InBody270 결과지 OCR 자동 입력 · 순수 JSON(setarc-apply 복사 버튼) 인식 · 최근 1달 세트 상세 리포트 · 유산소만 하기(30~45분 Zone 2) · 종목별 성장 1RM 기록 접기 · 달력 주별 운동 횟수 · 종목 추가 세부 근육 2단 필터 · 최근 4주/3개월/6개월 볼륨 비교 · 2×2 홈 위젯 · 주4일 완주 판정·성별·나이·키 기준 목표 수치 (SETARC v5.66)",
+  "name": "락핏",
+  "short_name": "락핏",
+  "version": "1.0.4",
+  "description": "락핏(RAKFIT) 1.0.4 — 다크 차콜 배경 + 자극부위 레드 241종 일러스트 · 6색 포인트 테마(블루 기본·에메랄드·오렌지·핑크·레드·옐로) · 근육 회복 히트맵 · PubMed 검증 23편 근거 바텀시트 · 기구 세팅·흔한 실수 교정 · 한 줄 식단 내 식단(오전·운동 후·점심 고정 + 간식·저녁 자동) · 체성분 사진 OCR · AI 분석 리포트 + setarc-apply 왕복 적용 · 유산소만 하기 · 큰 글씨 2×2 홈 위젯 · 종목별 성장 1RM",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -12,8 +12,8 @@
     "fullscreen"
   ],
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#101318",
+  "background_color": "#0E0F12",
+  "theme_color": "#5091FA",
   "lang": "ko",
   "icons": [
     {

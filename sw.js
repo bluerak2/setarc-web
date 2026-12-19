@@ -1,11 +1,14 @@
-// SETARC(old setarc-web) → FITCODEX 1.0 이전 안내용 서비스워커 정리 스크립트
-// 예전 캐시(setarc-v5.*)를 전부 지우고 스스로 등록 해제한다. 네트워크 요청은 항상 최신을 받는다.
+// 락핏(RAKFIT) 1.0.4 이전 주소 정리용 서비스워커
+// 예전 캐시(setarc-* · fitcodex-*)만 지우고 스스로 등록 해제한다. 락핏 캐시(rakfit-*)는 건드리지 않는다.
 self.addEventListener('install', function () { self.skipWaiting(); });
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys()
-      .then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })
+      .then(function (ks) {
+        return Promise.all(ks.filter(function (k) { return /^(setarc|fitcodex)/i.test(k); })
+          .map(function (k) { return caches.delete(k); }));
+      })
       .then(function () { return self.registration.unregister(); })
       .then(function () { return self.clients.claim(); })
   );

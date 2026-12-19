@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0E0F12" />
   <meta name="robots" content="noindex" />
-  <title>핏코덱스 1.0 (FITCODEX)으로 이동했어요</title>
+  <meta http-equiv="refresh" content="0; url=https://bluerak2.github.io/rakfit/" />
+  <title>락핏(RAKFIT)으로 이동했어요</title>
   <style>
-    :root { --bg:#0E0F12; --surface:#16181D; --surface-2:#1D2026; --ink:#F2F3F5; --ink-2:#A6ABB4; --ink-3:#8B919B; --line:rgba(255,255,255,.09); --volt:#10B981; --volt-text:#6EE7B7; --on-brand:#04231A; --warn:#F5A524; }
+    :root { --bg:#0E0F12; --surface:#16181D; --surface-2:#1D2026; --ink:#F2F3F5; --ink-2:#A6ABB4; --ink-3:#8B919B; --line:rgba(255,255,255,.09); --volt:#5091FA; --volt-text:#8AB4FF; --on-brand:#071A3A; --warn:#F5A524; }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     body { margin:0; font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; padding:28px 16px 56px; word-break:keep-all; overflow-wrap:break-word; }
     .wrap { max-width:460px; margin:0 auto; }
@@ -18,74 +19,45 @@
     h1 { font-size:21px; font-weight:800; margin:0 0 8px; letter-spacing:-.3px; }
     p { margin:0 0 10px; font-size:14px; color:var(--ink-2); }
     b { color:var(--ink); }
-    .stat { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0 4px; }
-    .stat div { background:var(--surface-2); border:1px solid var(--line); border-radius:6px; padding:10px 6px; text-align:center; }
-    .stat b { display:block; font-size:18px; font-variant-numeric:tabular-nums; }
-    .stat span { font-size:11.5px; color:var(--ink-3); font-weight:600; }
-    .note { background:rgba(16,185,129,.12); border:1px solid rgba(110,231,183,.32); border-radius:6px; padding:10px 12px; font-size:13px; color:var(--ink); margin:10px 0; }
+    .note { background:rgba(80,145,250,.12); border:1px solid rgba(138,180,255,.32); border-radius:6px; padding:10px 12px; font-size:13px; color:var(--ink); margin:10px 0; }
     .warn { background:rgba(245,165,36,.10); border:1px solid rgba(245,165,36,.30); border-radius:6px; padding:10px 12px; font-size:12.5px; color:var(--ink-2); margin:10px 0; }
     .btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:50px; border-radius:6px; font-size:16px; font-weight:700; text-decoration:none; border:1px solid transparent; cursor:pointer; }
-    .btn-primary { background:var(--volt); color:var(--on-brand); }
+    .btn-primary { background:var(--volt); color:var(--on-brand); margin-top:12px; }
     .btn-out { background:var(--surface-2); color:var(--ink); border-color:rgba(255,255,255,.15); margin-top:8px; font-size:14px; min-height:44px; }
-    .muted { font-size:12px; color:var(--ink-3); text-align:center; margin-top:14px; }
-    .muted a { color:var(--ink-2); }
     footer { margin-top:22px; text-align:center; font-size:11.5px; color:var(--ink-3); }
     footer a { color:var(--ink-2); }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="brand">FIT<span>CODEX</span> <small>1.0</small></div>
+    <div class="brand">RAK<span>FIT</span> <small>1.0.4</small></div>
 
     <div class="card">
       <h1>새 주소로 이동했어요</h1>
-      <p><b>SETARC</b>가 <b>핏코덱스(FITCODEX) 1.0</b>으로 이름을 바꾸고 새 주소로 옮겼습니다.</p>
+      <p>운동 앱이 <b>락핏(RAKFIT) 1.0.4</b>로 이름을 바꾸고 새 주소로 옮겼습니다.</p>
       <div class="note">
         새 주소와 이 주소는 <b>같은 도메인(bluerak2.github.io)</b>이라 브라우저에 저장된 기록·루틴·설정이 그대로 이어집니다. 따로 백업하지 않아도 새 사이트에서 바로 보여요.
       </div>
-      <div class="stat" id="stats">
-        <div><b id="st-w">—</b><span>운동 기록</span></div>
-        <div><b id="st-r">—</b><span>루틴</span></div>
-        <div><b id="st-d">—</b><span>마지막 운동</span></div>
-      </div>
-      <a class="btn btn-primary" style="margin-top:12px;" id="go-new" href="https://bluerak2.github.io/fitcodex/">FITCODEX 열기 →</a>
+      <a class="btn btn-primary" id="go-new" href="https://bluerak2.github.io/rakfit/">락핏 열기 →</a>
       <button type="button" class="btn btn-out" id="dl-backup">혹시 모르니 백업 JSON 받기</button>
-      <div class="warn">휴대폰 홈 화면에 <b>SETARC</b>를 설치해 쓰셨다면, 새 주소에서 한 번 더 <b>홈 화면에 추가</b>하면 핏코덱스 아이콘으로 최신 버전을 쓸 수 있어요. 안드로이드 앱(APK)은 같은 앱으로 덮어쓰기 업데이트되어 기록이 그대로 남습니다.</div>
-      <div class="muted" id="auto-note"><span id="count">6</span>초 뒤 자동으로 이동합니다 · <a href="#" id="stay">여기 남기</a></div>
+      <div class="warn">휴대폰 홈 화면에 예전 앱을 설치해 쓰셨다면, 새 주소에서 한 번 더 <b>홈 화면에 추가</b>하면 <b>락핏</b> 아이콘으로 최신 버전을 쓸 수 있어요. 안드로이드 앱(APK)은 같은 앱으로 덮어쓰기 업데이트되어 기록이 그대로 남습니다.</div>
+      <div style="text-align:center;font-size:12px;color:var(--ink-3);margin-top:8px;">자동으로 이동하지 않으면 <a href="https://bluerak2.github.io/rakfit/" style="color:var(--volt-text);">여기를 눌러 주세요</a>.</div>
     </div>
 
     <footer>
-      © 2026 FITCODEX · <a href="https://bluerak2.github.io/fitcodex/privacy.html">개인정보처리방침</a> · <a href="https://bluerak2.github.io/fitcodex/terms.html">이용약관</a>
+      © 2026 RAKFIT (락핏) · <a href="https://bluerak2.github.io/rakfit/privacy.html">개인정보처리방침</a> · <a href="https://bluerak2.github.io/rakfit/terms.html">이용약관</a>
     </footer>
   </div>
   <script>
     (function () {
-      var NEW_URL = 'https://bluerak2.github.io/fitcodex/';
+      var NEW_URL = 'https://bluerak2.github.io/rakfit/';
+      try { location.replace(NEW_URL); } catch (e) {}
       var KEY = 'setarc_app_v1';
-      function readState() {
-        try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
-      }
       function readLS(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
-      var st = readState();
-      if (st && typeof st === 'object') {
-        var wk = Array.isArray(st.workouts) ? st.workouts.length : 0;
-        var rt = Array.isArray(st.routines) ? st.routines.length : 0;
-        var dates = (st.workouts || []).map(function (w) { return w && w.date; }).filter(Boolean).sort();
-        document.getElementById('st-w').textContent = wk + '건';
-        document.getElementById('st-r').textContent = rt + '개';
-        if (dates.length) {
-          var d = dates[dates.length - 1];
-          document.getElementById('st-d').textContent = d.slice(5).replace('-', '.');
-        } else {
-          document.getElementById('st-d').textContent = '없음';
-        }
-      } else {
-        document.getElementById('st-w').textContent = '0건';
-        document.getElementById('st-r').textContent = '0개';
-        document.getElementById('st-d').textContent = '—';
-      }
-      document.getElementById('dl-backup').addEventListener('click', function () {
-        var cur = readState() || {};
+      var btn = document.getElementById('dl-backup');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var cur = readLS(KEY) || {};
         var payload = Object.assign({}, cur, {
           cardioLearn: { v: 1, cal: readLS('setarc_cardio_cal_v1') || {}, hr: readLS('setarc_cardio_hr_v1') || {} }
         });
@@ -94,26 +66,12 @@
         var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'FITCODEX_backup_' + iso + '.json';
+        a.download = 'RAKFIT_backup_' + iso + '.json';
         document.body.appendChild(a);
         a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
-        document.getElementById('dl-backup').textContent = '백업 파일을 저장했어요';
-        cancelAuto();
+        btn.textContent = '백업 파일을 저장했어요';
       });
-      var timer = null, left = 6;
-      function cancelAuto() {
-        if (timer) { clearInterval(timer); timer = null; }
-        var n = document.getElementById('auto-note');
-        if (n) n.innerHTML = '자동 이동을 멈췄어요 · <a href="' + NEW_URL + '">FITCODEX로 이동 →</a>';
-      }
-      document.getElementById('stay').addEventListener('click', function (e) { e.preventDefault(); cancelAuto(); });
-      timer = setInterval(function () {
-        left -= 1;
-        var c = document.getElementById('count');
-        if (c) c.textContent = String(Math.max(0, left));
-        if (left <= 0) { clearInterval(timer); timer = null; location.href = NEW_URL; }
-      }, 1000);
     })();
   </script>
 </body>
