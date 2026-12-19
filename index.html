@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.63</title>
+  <title>SETARC v5.64</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4876,6 +4876,95 @@
     .vol-range-seg .seg-b { min-height: 28px; padding: 0 8px; font-size: 11.8px; border-radius: 8px; white-space: nowrap; }
     @media (max-width: 359px) { .vol-range-seg .seg-b { padding: 0 6px; font-size: 11px; } }
 
+    /* =========================================================================
+       SETARC v5.64 — ① AI 개선안 적용 시트(탭 · 미리보기 체크박스 · 대안 라디오)
+                        ② 인바디 사진 OCR 버튼 · 진행률 · 확인/수정 시트
+       기존 CSS 토큰만 사용해 다크/라이트 대비를 유지한다.
+       ========================================================================= */
+    .ai-sheet-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; margin: 0 0 10px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0; }
+    .ai-tab { min-height: 36px; border-radius: 9px; font-size: 13.2px; font-weight: 700; color: var(--ink-2); background: transparent; padding: 0 6px; white-space: nowrap; }
+    .ai-tab.active { background: var(--volt); color: var(--on-brand); }
+    .ai-apply-input { width: 100%; min-height: 84px; max-height: 168px; resize: vertical; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--ink); font-size: 12.2px; line-height: 1.5; padding: 9px 11px; font-family: inherit; }
+    .ai-apply-input::placeholder { color: var(--ink-3); }
+    .ai-apply-btnrow { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; margin-top: 8px; }
+    .ai-apply-btnrow .btn-out, .ai-apply-btnrow .btn-volt { min-height: 44px; font-size: 14.3px; }
+    .ai-apply-error { margin-top: 8px; padding: 10px 11px; border-radius: 12px; background: var(--red-soft); border: 1px solid rgba(220,76,76,0.34); color: var(--red-text); font-size: 12.4px; font-weight: 600; line-height: 1.5; word-break: break-word; }
+    .ai-ap-sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 9px 11px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.2px; font-weight: 600; color: var(--ink-2); margin-bottom: 8px; }
+    .ai-ap-sum b { color: var(--ink); }
+    .ai-ap-counts b { color: var(--volt-text); }
+    .ai-ap-banner { padding: 9px 11px; border-radius: 12px; font-size: 12.2px; font-weight: 600; line-height: 1.5; margin-bottom: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-2); word-break: break-word; }
+    .ai-ap-banner b { color: var(--ink); }
+    .ai-ap-banner.warn { background: rgba(229,161,59,0.12); border-color: rgba(229,161,59,0.34); color: var(--warn); }
+    .ai-ap-banner.warn b { color: var(--warn); }
+    .ai-ap-banner.ok { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal-text); }
+    .ai-ap-banner.ok b { color: var(--teal-text); }
+    .ai-ap-banner.ok .cap { color: var(--ink-2); }
+    .ai-ap-list { display: flex; flex-direction: column; gap: 8px; }
+    .ai-ap-item { display: flex; align-items: flex-start; gap: 9px; padding: 10px 11px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--border); }
+    .ai-ap-item.is-on { border-color: var(--volt-border); }
+    .ai-ap-item.is-same { opacity: 0.62; }
+    .ai-ap-check { flex-shrink: 0; padding-top: 1px; }
+    .ai-ap-check input { width: 20px; height: 20px; accent-color: var(--volt); margin: 0; }
+    .ai-ap-main { min-width: 0; flex: 1; }
+    .ai-ap-title { font-size: 13.2px; font-weight: 700; color: var(--ink); line-height: 1.4; word-break: break-word; }
+    .ai-ap-same { margin-left: 6px; font-size: 11.2px; font-weight: 700; color: var(--ink-3); border: 1px solid var(--border); border-radius: 99px; padding: 1px 7px; white-space: nowrap; }
+    .ai-ap-diffs { margin-top: 5px; display: flex; flex-direction: column; gap: 4px; }
+    .ai-ap-diff { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; font-size: 12.4px; line-height: 1.45; }
+    .ai-ap-lbl { color: var(--ink-3); font-weight: 600; font-size: 11.6px; }
+    .ai-ap-before { color: var(--ink-2); text-decoration: line-through; text-decoration-color: rgba(148,163,184,0.7); word-break: break-word; overflow-wrap: anywhere; }
+    .ai-ap-arrow { color: var(--ink-3); font-weight: 700; }
+    .ai-ap-after { color: var(--volt-text); font-weight: 700; word-break: break-word; overflow-wrap: anywhere; }
+    .ai-ap-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .ai-ap-opt { min-height: 32px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-2); font-size: 12.4px; font-weight: 700; white-space: nowrap; }
+    .ai-ap-opt.active { background: var(--teal-soft); border-color: var(--teal-border); color: var(--teal-text); }
+    .ai-ap-opt:disabled { opacity: 0.45; }
+    .ai-ap-note { margin-top: 5px; font-size: 11.8px; color: var(--ink-3); font-weight: 600; line-height: 1.45; word-break: break-word; }
+    .ai-ap-reason { margin-top: 5px; font-size: 12px; color: var(--ink-2); line-height: 1.45; word-break: break-word; }
+    .ai-ap-reason::before { content: '이유 · '; color: var(--ink-3); font-weight: 700; }
+    .ai-ap-ref { padding: 9px 11px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.2px; line-height: 1.5; color: var(--ink-2); margin-bottom: 6px; word-break: break-word; }
+    .ai-ap-ref-t { font-size: 12.4px; font-weight: 700; color: var(--ink); }
+    .ai-ap-ref-d { margin-top: 2px; }
+    .ai-ap-ref ul { margin: 4px 0 0; padding-left: 16px; }
+    .ai-ap-ref li { margin: 2px 0; }
+    .ai-ap-plan-row { padding: 5px 0; border-top: 1px solid var(--border); margin-top: 5px; }
+    .ai-ap-plan-row:first-of-type { border-top: none; margin-top: 2px; padding-top: 2px; }
+    .ai-ap-plan-row b { color: var(--ink); }
+    .ai-ap-skip { padding: 8px 11px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--border-strong); font-size: 12.2px; line-height: 1.45; color: var(--ink-2); margin-bottom: 6px; word-break: break-word; }
+    .ai-ap-skip b { color: var(--ink); font-weight: 700; }
+    .ai-ap-empty { padding: 11px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.4px; color: var(--ink-2); text-align: center; line-height: 1.5; }
+    .ai-sheet-foot button:disabled { opacity: 0.45; }
+
+    /* ② 인바디 사진 OCR */
+    .ib-ocr-btn { margin-top: 8px; min-height: 44px; font-size: 14.3px; gap: 7px; white-space: nowrap; }
+    .ib-ocr-btn svg { flex-shrink: 0; }
+    .ib-ocr-hint { margin-top: 6px; text-align: center; line-height: 1.45; font-size: 11.6px; color: var(--ink-3); }
+    .ib-ocr-progress { margin-top: 8px; padding: 10px 11px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+    .ib-ocr-prog-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ib-ocr-prog-txt { min-width: 0; font-size: 12.8px; font-weight: 700; color: var(--ink); line-height: 1.4; word-break: break-word; }
+    .ib-ocr-prog-sub { margin-top: 2px; font-size: 11.6px; font-weight: 600; color: var(--ink-3); line-height: 1.4; word-break: break-word; }
+    .ib-ocr-prog-bar { height: 4px; border-radius: 99px; background: var(--border-strong); overflow: hidden; margin-top: 7px; }
+    .ib-ocr-prog-fill { height: 100%; background: var(--volt); width: 0%; transition: width 0.2s linear; }
+    .ib-ocr-cancel { min-height: 36px; padding: 0 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--ink); font-size: 12.6px; font-weight: 700; flex-shrink: 0; white-space: nowrap; }
+    .ib-ocr-sheet { display: flex; flex-direction: column; max-height: calc(88vh - 98px); min-height: 0; }
+    .ib-ocr-top { display: flex; gap: 10px; align-items: stretch; margin-bottom: 10px; }
+    .ib-ocr-thumb { width: 78px; height: 78px; flex-shrink: 0; object-fit: cover; object-position: top; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-2); cursor: zoom-in; }
+    .ib-ocr-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 5px; justify-content: center; }
+    .ib-ocr-meta .cap { line-height: 1.45; }
+    .ib-ocr-badge-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ib-ocr-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .ib-ocr-fields .ib-field input { font-size: 16.5px; }
+    .ib-ocr-fields .ib-field.is-missing { border-color: var(--volt-border); box-shadow: inset 0 0 0 1px var(--volt-border); }
+    .ib-ocr-fields .ib-field input::placeholder { color: var(--volt-text); opacity: 0.85; font-size: 13.2px; font-weight: 600; }
+    .ib-ocr-dup { margin-bottom: 10px; padding: 10px 11px; border-radius: 12px; background: rgba(229,161,59,0.12); border: 1px solid rgba(229,161,59,0.34); }
+    .ib-ocr-dup-t { font-size: 12.6px; font-weight: 700; color: var(--warn); line-height: 1.45; word-break: break-word; }
+    .ib-ocr-dup-sub { font-size: 11.8px; font-weight: 600; color: var(--ink-2); line-height: 1.45; margin-top: 2px; }
+    .ib-ocr-dup .seg { margin-top: 8px; margin-bottom: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ib-ocr-dup .seg-b { min-height: 38px; font-size: 13.2px; }
+    @media (max-width: 359px) { .ib-ocr-thumb { width: 64px; height: 64px; } .ib-ocr-fields .ib-field { padding: 8px 10px; } .ib-ocr-fields .ib-field input { font-size: 15.4px; } .ai-sheet-foot .btn-volt, .ai-sheet-foot .btn-out { font-size: 13.2px; padding-left: 8px; padding-right: 8px; } .ai-sheet-foot .btn-volt { flex: 1.25; } }
+    .ib-ocr-err { margin-bottom: 8px; padding: 9px 11px; border-radius: 12px; background: var(--red-soft); border: 1px solid rgba(220,76,76,0.34); color: var(--red-text); font-size: 12.4px; font-weight: 600; line-height: 1.5; }
+    .ib-ocr-zoom-bg { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.88); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .ib-ocr-zoom-bg img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+
 </style>
 </head>
 <body class="accent-cobalt">
@@ -5335,6 +5424,13 @@
         </div>
       </div>
       <button id="ib-save-btn" class="btn-volt" style="margin-top:12px;" onclick="saveInbodyProfile()">체중 저장</button>
+      <button type="button" id="ib-ocr-btn" class="btn-out ib-ocr-btn" onclick="openInbodyOcrPicker()">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>
+        인바디 사진 불러오기
+      </button>
+      <input type="file" id="ib-ocr-file" accept="image/*" style="display:none;" onchange="onInbodyOcrFileChange(event)" />
+      <div id="ib-ocr-progress" class="ib-ocr-progress" style="display:none;" aria-live="polite"></div>
+      <div id="ib-ocr-hint" class="cap ib-ocr-hint">인바디 앱 캡처 · InBody 결과지(사진) 모두 인식 · 잘못 읽힌 값은 다음 화면에서 수정</div>
     </div>
 
     <!-- 3. 운동 전략 (단일 설정 위치) -->
@@ -5616,6 +5712,7 @@
         <input type="file" id="import-file" accept=".json,application/json,*/*" style="display:none;" onchange="importBackup(event)" />
         <button class="btn-out" style="font-size:14.3px;min-height:44px;" onclick="exportCSV()">CSV 내보내기</button>
         <button class="btn-out" style="font-size:14.3px;min-height:44px;color:var(--volt-text);border-color:var(--volt-border);" onclick="openAiReportSheet()">AI 분석 리포트 내보내기</button>
+        <button class="btn-out" style="font-size:14.3px;min-height:44px;color:var(--volt-text);border-color:var(--volt-border);" onclick="openAiApplySheet()">AI 개선안 적용</button>
         <button class="btn-out" style="font-size:14.3px;min-height:44px;color:var(--volt-text);border-color:var(--volt-border);" onclick="openOnboardingTutorial(0)">튜토리얼</button>
         <button class="btn-out" style="font-size:14.3px;min-height:44px;" onclick="openSamplePickerSheet()">샘플 불러오기</button>
         <button class="btn-danger" style="font-size:14.3px;min-height:44px;" onclick="resetFreshUserData()">전체 초기화</button>
@@ -5629,7 +5726,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.63 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.64 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5713,7 +5810,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.63';
+const APP_VERSION = '5.64';
 const APP_BUILD_DATE = '2026.12.19';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -10161,6 +10258,7 @@ let state = {
   inbody: JSON.parse(JSON.stringify(DEFAULT_INBODY)),
   profile: { birthDate: '', age: null },
   lastOptimizedWeek: null,
+  aiApply: { lastHash: '', reportPeriod: null, appliedAt: 0 },
   prefs: { defaultRest: 90, autoRest: true, trainingGoal: 'auto', roundShoulderCare: true, alertMode: 'both', duckAudio: true, preWarn10: true, targetRir: 2, autoNextReps: true, theme: 'dark', accent: 'cobalt', accentMigratedV09: true, ecgZone2Safe: true, focusArea: 'balanced', machineStep: 2.5, weekStart: 'mon' }
 };
 
@@ -10368,6 +10466,7 @@ function loadState() {
       state.lastOptimizedWeek = p.lastOptimizedWeek || null;
       state.lastBlockRotation = p.lastBlockRotation || null;
       state.pro = Object.assign({ active: false, plan: null, trialEndsAt: null, trialUsed: false }, p.pro || {});
+      state.aiApply = Object.assign(aiApplyDefault(), (p.aiApply && typeof p.aiApply === 'object') ? p.aiApply : {});
       state.prefs = Object.assign({
         defaultRest: 90, autoRest: true, trainingGoal: 'auto', roundShoulderCare: true,
         alertMode: 'both', duckAudio: true, preWarn10: true, targetRir: 2, autoNextReps: true,
@@ -10469,6 +10568,7 @@ function loadState() {
     lastOptimizedWeek: null,
     lastBlockRotation: null,
     pro: { active: false, plan: null, trialEndsAt: null, trialUsed: false },
+    aiApply: { lastHash: '', reportPeriod: null, appliedAt: 0 },
     prefs: {
       defaultRest: 90, autoRest: true, trainingGoal: 'auto', roundShoulderCare: true,
       alertMode: 'both', duckAudio: true, preWarn10: true, targetRir: 2, autoNextReps: true,
@@ -10592,6 +10692,7 @@ function applyBackupSnapshotToState(snap) {
     try { migrateV52CablePinWeights(state.routines, state.prefs); } catch (e) {}
     try { migrateV44CanonicalNames(state); } catch (e) {}
     try { healRoutineNamesToWeeklySplit(); } catch (e) {}
+    state.aiApply = Object.assign(aiApplyDefault(), (state.aiApply && typeof state.aiApply === 'object') ? state.aiApply : {});
     saveState();
     return true;
   } catch (e) { return false; }
@@ -20580,6 +20681,7 @@ try { migrateV52CablePinWeights(state.routines, state.prefs); } catch (e) {}
           try { if (learn.hr && typeof learn.hr === 'object') saveCardioHrStore(learn.hr); } catch (e2) {}
         }
         try { healRoutineNamesToWeeklySplit(); } catch (e) {}
+        state.aiApply = Object.assign(aiApplyDefault(), (state.aiApply && typeof state.aiApply === 'object') ? state.aiApply : {});
         saveState();
         applyTheme(state.prefs.theme, state.prefs.accent);
         closeOnboardingTutorial(true);
@@ -20609,6 +20711,7 @@ function resetFreshUserData() {
   state.profile = { birthDate: '', age: null };
   state.lastOptimizedWeek = null;
   state.lastBlockRotation = null;
+  state.aiApply = aiApplyDefault();
   state.prefs.onboardingDone = false;
   /* v5.56 — 전체 초기화 뒤 홈은 이번 주 뷰로 */
   uiState.homeWeek = 0; uiState.nwSelRtId = null; window.__nwPrevCache = null;
@@ -25059,6 +25162,12 @@ function aiRepSectionRequest() {
   lines.push('아래 기록과 체성분 추세를 근거로 지금 훈련에서 잘하고 있는 점과 개선할 점, 앞으로의 운동 방식·강도·볼륨·종목 조정안을 제안해 주세요. 목표(' + aiRepGoalPhrase() + ') 달성을 위한 다음 4주 우선순위도 날짜와 수치 근거와 함께 정리해 주세요. 기록에 없는 내용은 추측하지 말고, 근거가 부족하면 판단하기 어렵다고 알려 주세요.');
   const q = String(a.q || '').replace(/\s+/g, ' ').trim();
   if (q) lines.push('- 추가 질문: ' + q);
+  lines.push('');
+  lines.push('### SETARC 적용용 블록 (응답 맨 마지막에 정확히 1개)');
+  lines.push('답변 맨 마지막에 ```setarc-apply 코드펜스 1개만 출력하세요. 펜스 안에는 아래 형식의 유효한 JSON만 넣고, 펜스 앞뒤에 설명·태그를 넣지 마세요.');
+  lines.push('{"schema":"setarc.apply/v1","reportPeriod":{"from":"YYYY-MM-DD","to":"YYYY-MM-DD"},"baseState":{"routineNames":["루틴명"],"targetRir":2},"actions":[{"id":"a1","type":"…","reason":"…"}],"plan":[],"cautions":[],"questions":[],"unknowns":[]}');
+  lines.push('- actions[].type 허용 목록(괄호는 필드): rir(value) · rest(auto,seconds) · session_cap(maxWorkSets,weightMinutes,cardioAfterMinutes,maxTotalMinutes) · swap_exercise(day,from,to,options[]) · remove_exercise(day,exercise) · add_exercise(day,exercise,sets,reps,weightKg,rir) · set_scheme(day,exercise,sets,reps,weightKg,rir) · move_exercise(day,exercise,toIndex) · exercise_order(day,order[]) · body_part_target(part,weeklySets) · focus_area(value: balanced|upper|arms|lower, parts[]) · cardio_target(weeklyMinutes,sessionsPerWeek,afterWorkoutMinutes,nonWorkoutDays) · goal(targetWeightKg,proteinG,fourWeekTargetKg,smmMinKg,bfpTargetPct,waterMl,calorieAdjustKcal) · progression(parts,step,weekWindow)');
+  lines.push('- day·exercise·from·to는 위 리포트에 적힌 글자 그대로 사용(새 이름·임의 축약 금지). 대안이 여러 개면 options 배열로 제시하세요. 확신이 없거나 기록에 없는 항목은 actions에 넣지 말고 cautions·questions·unknowns로 분리하고, 바꿀 것이 없으면 actions는 빈 배열로 두세요. plan에는 다음 4주 주차별 목표(from,to,goal,checks[])를 넣으세요.');
   return lines.join('\n');
 }
 function aiRepCompute() {
@@ -25115,6 +25224,7 @@ function aiRepSheetHtml() {
         </div>
         <button type="button" class="ai-sheet-close" onclick="closeSheet()" aria-label="닫기">✕</button>
       </div>
+      ${aiApplyTabsHtml('report')}
       <div class="ai-sheet-body">
         <div class="ai-sec">
           <div class="ai-sec-lbl">기간</div>
@@ -25404,6 +25514,1463 @@ function trendPickValueLabelIdx(coords, minGapX, maxLabels) {
 function setVolRange(v) {
   uiState.volRange = (v === '3m' || v === '6m') ? v : '4w';
   try { renderVolumeView(); } catch (e) {}
+}
+
+/* =========================================================================
+   SETARC v5.64 — 기능 A · AI 개선안(setarc-apply) 왕복 적용
+   · AI 리포트 끝의 ```setarc-apply JSON 블록을 붙여넣어 검증 → 항목별
+     적용 전 → 후 미리보기(체크박스 · 대안 라디오) → 선택 적용 → 되돌리기(Undo)
+   · state.aiApply = { lastHash, reportPeriod, appliedAt } (메타만 저장)
+   · 되돌리기 스냅샷은 메모리 전용(세션 변수) — localStorage·백업 크기 증가 없음.
+   ========================================================================= */
+const AI_APPLY_SCHEMA = 'setarc.apply/v1';
+let aiApplyUndoSnapshot = null; // { parts:{routines,prefs,inbody}, aiApply, at } — 메모리 전용(되돌리기 1회)
+
+function aiApplyDefault() { return { lastHash: '', reportPeriod: null, appliedAt: 0 }; }
+function aiApplyStateParts() {
+  return {
+    routines: JSON.parse(JSON.stringify(state.routines || [])),
+    prefs: JSON.parse(JSON.stringify(state.prefs || {})),
+    inbody: JSON.parse(JSON.stringify(state.inbody || {}))
+  };
+}
+function aiApplyEnsure() {
+  if (!uiState.aiApply) uiState.aiApply = { text: '', plan: null, sel: {}, picks: {}, error: '', applied: null };
+  const a = uiState.aiApply;
+  if (!a.sel || typeof a.sel !== 'object') a.sel = {};
+  if (!a.picks || typeof a.picks !== 'object') a.picks = {};
+  return a;
+}
+function aiApplyEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function aiApplyNorm(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
+function aiApplyStripParen(s) { return String(s == null ? '' : s).replace(/\([^)]*\)/g, '').replace(/\s+/g, '').toLowerCase(); }
+function aiApplyHash(str) {
+  let h1 = 0x811c9dc5, h2 = 0x9e3779b1;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+    h2 = Math.imul((h2 + c * (i + 1)) >>> 0, 2654435761) >>> 0;
+  }
+  return ('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
+}
+function aiApplyNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : NaN;
+  if (typeof v === 'string') {
+    const t = v.trim().replace(/,/g, '');
+    if (/^[-+]?\d*\.?\d+$/.test(t)) return Number(t);
+  }
+  return NaN;
+}
+function aiApplyInt(v) {
+  const n = aiApplyNum(v);
+  return (isFinite(n) && Math.abs(n - Math.round(n)) < 1e-9) ? Math.round(n) : NaN;
+}
+function aiApplyIn(v, lo, hi) { return typeof v === 'number' && isFinite(v) && v >= lo && v <= hi; }
+function aiApplyTypeLabel(t) {
+  return ({
+    rir: '목표 RIR', rest: '휴식 시간', session_cap: '세션 상한', swap_exercise: '종목 교체',
+    remove_exercise: '종목 삭제', add_exercise: '종목 추가', set_scheme: '세트 구성',
+    move_exercise: '종목 순서 이동', exercise_order: '루틴 순서', body_part_target: '부위별 주간 세트',
+    focus_area: '집중 부위', cardio_target: '유산소 목표', goal: '목표 수치', progression: '점진적 과부하'
+  })[t] || (t || '알 수 없는 항목');
+}
+function aiApplyRestTxt(sec) {
+  const s = Number(sec) || 90;
+  try { return formatRestKor(s); } catch (e) {}
+  const m = Math.floor(s / 60), r = s % 60;
+  return m > 0 ? (m + '분' + (r ? ' ' + r + '초' : '')) : (r + '초');
+}
+
+/* ---------- 펜스 블록 추출 & JSON 파싱 ---------- */
+function aiApplyExtractBlocks(text) {
+  const src = String(text || '');
+  const out = [];
+  const re = /```[ \t]*setarc-apply[ \t]*\r?\n?([\s\S]*?)```/g;
+  let m;
+  while ((m = re.exec(src))) out.push(m[1]);
+  if (!out.length) {
+    /* 닫는 펜스가 잘려 붙여넣어진 경우: 시작 펜스 뒤부터 끝까지 */
+    const re2 = /```[ \t]*setarc-apply[ \t]*\r?\n?([\s\S]*)$/;
+    const m2 = re2.exec(src);
+    if (m2) out.push(m2[1]);
+  }
+  return out;
+}
+function aiApplyParseText(text) {
+  const blocks = aiApplyExtractBlocks(text);
+  if (!blocks.length) return { ok: false, error: 'setarc-apply 블록을 찾지 못했습니다. AI 답변 끝의 ```setarc-apply … ``` 블록이 들어 있는 전체 답변을 붙여넣어 주세요.' };
+  let parseErr = '';
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    const b = String(blocks[i] || '');
+    const s = b.indexOf('{'), e = b.lastIndexOf('}');
+    if (s < 0 || e <= s) { parseErr = '블록 안에 JSON 객체가 없습니다'; continue; }
+    let obj;
+    try { obj = JSON.parse(b.slice(s, e + 1)); } catch (err) { parseErr = 'JSON 문법 오류 — ' + (err && err.message ? err.message : '읽기 실패'); continue; }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) { parseErr = 'JSON 최상위가 객체가 아닙니다'; continue; }
+    if (String(obj.schema || '') !== AI_APPLY_SCHEMA) { parseErr = '스키마가 "' + AI_APPLY_SCHEMA + '"가 아닙니다' + (obj.schema ? ' (' + obj.schema + ')' : ''); continue; }
+    return { ok: true, obj: obj, hash: aiApplyHash(JSON.stringify(obj)) };
+  }
+  return { ok: false, error: 'setarc-apply 블록을 읽지 못했습니다 — ' + (parseErr || '내용을 확인해 주세요') };
+}
+
+/* ---------- 루틴·종목 이름 매칭 ---------- */
+function aiApplyFindRoutine(day, routines) {
+  const list = Array.isArray(routines) ? routines : [];
+  const d = String(day == null ? '' : day).trim();
+  if (!d) return { rt: null, reason: '루틴 이름이 비어 있음' };
+  const dn = aiApplyNorm(d), dp = aiApplyStripParen(d);
+  const pick = function(arr) {
+    const u = [];
+    arr.forEach(function(r) { if (r && u.indexOf(r) < 0) u.push(r); });
+    if (u.length === 1) return { rt: u[0] };
+    if (u.length > 1) return { rt: null, reason: '루틴 이름이 여러 개와 일치: ' + d };
+    return null;
+  };
+  let res = pick(list.filter(function(r) { return r && (r.name === d || r.short === d || r.id === d); }));
+  if (res) return res;
+  res = pick(list.filter(function(r) { return r && Array.isArray(r.legacyAliases) && r.legacyAliases.some(function(a) { return String(a) === d || aiApplyNorm(a) === dn; }); }));
+  if (res) return res;
+  res = pick(list.filter(function(r) { return r && (aiApplyNorm(r.name) === dn || aiApplyNorm(r.short) === dn || (dp && aiApplyStripParen(r.name) === dp)); }));
+  if (res) return res;
+  if (dp.length >= 2) {
+    res = pick(list.filter(function(r) { return r && (aiApplyStripParen(r.name).indexOf(dp) === 0 || aiApplyStripParen(r.short).indexOf(dp) === 0); }));
+    if (res) return res;
+  }
+  return { rt: null, reason: '일치하는 루틴이 없습니다: ' + d };
+}
+function aiApplyFindExIdx(rt, exName) {
+  const list = (rt && Array.isArray(rt.exercises)) ? rt.exercises : [];
+  const raw = String(exName == null ? '' : exName).trim();
+  if (!raw) return -1;
+  const n = aiApplyNorm(raw);
+  let idx = list.findIndex(function(e) { return e && (e.name === raw || aiApplyNorm(e.name) === n); });
+  if (idx >= 0) return idx;
+  try {
+    const cn = getCanonicalExName(raw), cnn = aiApplyNorm(cn);
+    idx = list.findIndex(function(e) { return e && (getCanonicalExName(e.name) === cn || aiApplyNorm(getCanonicalExName(e.name)) === cnn); });
+  } catch (e) {}
+  return idx;
+}
+function aiApplyCatalogName(name) {
+  const raw = String(name == null ? '' : name).trim();
+  if (!raw || typeof EXERCISE_DB === 'undefined') return null;
+  if (EXERCISE_DB[raw]) return raw;
+  try { const cn = getCanonicalExName(raw); if (cn && EXERCISE_DB[cn]) return cn; } catch (e) {}
+  const n = aiApplyNorm(raw);
+  const hit = Object.keys(EXERCISE_DB).find(function(k) { return aiApplyNorm(k) === n; });
+  return hit || null;
+}
+function aiApplyFindExEverywhere(exName, routines) {
+  const hits = [];
+  (routines || []).forEach(function(rt) { const i = aiApplyFindExIdx(rt, exName); if (i >= 0) hits.push({ rt: rt, idx: i }); });
+  return hits;
+}
+function aiApplyParseReps(a) {
+  if (Array.isArray(a.reps)) {
+    const lo = aiApplyInt(a.reps[0]), hi = aiApplyInt(a.reps.length > 1 ? a.reps[1] : a.reps[0]);
+    if (!aiApplyIn(lo, 1, 50) || !aiApplyIn(hi, 1, 50)) return NaN;
+    return Math.round((lo + hi) / 2);
+  }
+  if (typeof a.reps === 'string' && /[~\-–]/.test(a.reps)) {
+    const mm = a.reps.match(/(\d+)\s*[~\-–]\s*(\d+)/);
+    if (!mm) return NaN;
+    const lo = Number(mm[1]), hi = Number(mm[2]);
+    if (!aiApplyIn(lo, 1, 50) || !aiApplyIn(hi, 1, 50)) return NaN;
+    return Math.round((lo + hi) / 2);
+  }
+  return aiApplyInt(a.reps);
+}
+function aiApplyOptName(o, fields) {
+  if (typeof o === 'string') return o.trim();
+  if (o && typeof o === 'object') {
+    for (let i = 0; i < fields.length; i++) { if (o[fields[i]] !== undefined && o[fields[i]] !== null && String(o[fields[i]]).trim()) return String(o[fields[i]]).trim(); }
+  }
+  return '';
+}
+
+/* ---------- action 1개 준비(+적용) ---------- */
+function aiApplyPrepareAction(type, a, draft, pickIdx, doCommit) {
+  const prefs = draft.prefs || (draft.prefs = {});
+  const inbody = draft.inbody || (draft.inbody = {});
+  const routines = Array.isArray(draft.routines) ? draft.routines : (draft.routines = []);
+  const reason = (a.reason === undefined || a.reason === null) ? '' : String(a.reason).trim();
+  const L = function(label, before, after, changed) { return { label: String(label), before: String(before), after: String(after), changed: !!changed }; };
+
+  if (type === 'rir') {
+    const v = aiApplyNum(a.value);
+    if (!aiApplyIn(v, 0, 5)) return { skip: '목표 RIR 값이 범위(0~5)를 벗어남' };
+    const before = Number(prefs.targetRir) || 2;
+    const changed = before !== v;
+    if (doCommit) prefs.targetRir = v;
+    return { actionable: true, group: 'setting', title: '목표 RIR', lines: [L('목표 RIR', before, v, changed)], reason: reason, changed: changed };
+  }
+
+  if (type === 'rest') {
+    const auto = (a.auto === undefined || a.auto === null) ? (prefs.autoRest !== false) : !!a.auto;
+    const secsRaw = (a.seconds !== undefined) ? a.seconds : a.value;
+    const secs = (secsRaw === undefined || secsRaw === null || secsRaw === '') ? (Number(prefs.defaultRest) || 90) : aiApplyInt(secsRaw);
+    if (!aiApplyIn(secs, 15, 600)) return { skip: '휴식 시간이 범위(15~600초)를 벗어남' };
+    const prevAuto = prefs.autoRest !== false, prevSec = Number(prefs.defaultRest) || 90;
+    const bTxt = (prevAuto ? '자동 · 기본 ' : '고정 ') + aiApplyRestTxt(prevSec);
+    const aTxt = (auto ? '자동 · 기본 ' : '고정 ') + aiApplyRestTxt(secs);
+    const changed = (prevAuto !== auto) || (prevSec !== secs);
+    if (doCommit) { prefs.autoRest = auto; prefs.defaultRest = secs; }
+    return { actionable: true, group: 'setting', title: '휴식 시간', lines: [L('휴식', bTxt, aTxt, changed)], reason: reason, changed: changed };
+  }
+
+  if (type === 'focus_area') {
+    let v = String(a.value || '').trim();
+    if (!FOCUS_AREAS[v]) {
+      const parts = Array.isArray(a.parts) ? a.parts.map(String) : [];
+      const has = function(arr) { return parts.some(function(p) { return arr.indexOf(p) >= 0; }); };
+      if (has(['이두', '삼두', '어깨', '전완'])) v = 'arms';
+      else if (has(['가슴', '광배', '승모'])) v = 'upper';
+      else if (has(['대퇴사두', '햄스트링', '엉덩이', '내전근'])) v = 'lower';
+      else v = '';
+    }
+    if (!FOCUS_AREAS[v]) return { skip: '집중 부위 값이 올바르지 않음: ' + (a.value || '') };
+    const beforeKey = FOCUS_AREAS[prefs.focusArea] ? prefs.focusArea : 'balanced';
+    const changed = beforeKey !== v;
+    if (doCommit) prefs.focusArea = v;
+    return { actionable: true, group: 'setting', title: '집중 부위', lines: [L('우선 보강 부위', FOCUS_AREAS[beforeKey].label, FOCUS_AREAS[v].label, changed)], reason: reason, changed: changed };
+  }
+
+  if (type === 'goal') {
+    const lines = [], notes = [];
+    let changed = false, anyApplied = false;
+    if (a.targetWeightKg !== undefined && a.targetWeightKg !== null && a.targetWeightKg !== '') {
+      const tw = aiApplyNum(a.targetWeightKg);
+      if (!aiApplyIn(tw, 30, 250)) return { skip: '목표 체중(targetWeightKg)이 범위(30~250kg)를 벗어남' };
+      anyApplied = true;
+      const before = (inbody.targetWeight !== null && inbody.targetWeight !== undefined && Number(inbody.targetWeight) > 0) ? Number(inbody.targetWeight) : null;
+      const ch = before !== tw;
+      changed = changed || ch;
+      if (doCommit) inbody.targetWeight = tw;
+      lines.push(L('목표 체중', before === null ? '미설정' : before + 'kg', tw + 'kg', ch));
+    }
+    if (a.proteinG !== undefined && a.proteinG !== null && a.proteinG !== '') {
+      const pg = aiApplyInt(a.proteinG);
+      if (!aiApplyIn(pg, 30, 300)) return { skip: '단백질 목표(proteinG)가 범위(30~300g)를 벗어남' };
+      anyApplied = true;
+      let cur = null;
+      try { cur = Number(calcBodyTargets().protGoal) || null; } catch (e) { cur = null; }
+      const before = Number(inbody.customProtGoal) >= 30 ? Number(inbody.customProtGoal) : cur;
+      const realCh = Number(inbody.customProtGoal) !== pg;
+      changed = changed || realCh;
+      if (doCommit) inbody.customProtGoal = pg;
+      lines.push(L('단백질 목표', before === null ? '자동' : before + 'g', pg + 'g', realCh));
+    }
+    if (a.fourWeekTargetKg || a.smmMinKg !== undefined || a.bfpTargetPct !== undefined || a.waterMl !== undefined || a.calorieAdjustKcal !== undefined) {
+      const bits = [];
+      if (a.fourWeekTargetKg) bits.push('4주 목표 ' + (Array.isArray(a.fourWeekTargetKg) ? a.fourWeekTargetKg.join('~') : a.fourWeekTargetKg) + 'kg');
+      if (a.smmMinKg !== undefined) bits.push('골격근 ≥ ' + a.smmMinKg + 'kg');
+      if (a.bfpTargetPct !== undefined) bits.push('체지방률 ' + a.bfpTargetPct + '%대');
+      if (a.waterMl !== undefined) bits.push('수분 ' + Number(a.waterMl).toLocaleString() + 'ml');
+      if (a.calorieAdjustKcal !== undefined) bits.push('칼로리 조정 ' + a.calorieAdjustKcal + 'kcal');
+      if (bits.length) notes.push(bits.join(' · '));
+    }
+    if (!anyApplied && !notes.length) return { skip: '적용할 목표 값이 없음' };
+    if (!anyApplied) return { guidance: { type: type, title: aiApplyTypeLabel(type), detail: notes.join(' · ') } };
+    return { actionable: true, group: 'setting', title: aiApplyTypeLabel(type), lines: lines, notes: notes, reason: reason, changed: changed };
+  }
+
+  if (type === 'swap_exercise') {
+    const rr = aiApplyFindRoutine(a.day, routines);
+    if (!rr.rt) return { skip: rr.reason || '루틴을 찾을 수 없음' };
+    const rt = rr.rt;
+    const idx = aiApplyFindExIdx(rt, a.from);
+    if (idx < 0) return { skip: '루틴에 없는 종목: ' + (a.from || '(비어 있음)') };
+    const beforeName = rt.exercises[idx].name;
+    const optNames = [];
+    if (a.to !== undefined && a.to !== null && String(a.to).trim()) optNames.push(String(a.to).trim());
+    if (Array.isArray(a.options)) a.options.forEach(function(o) { const nm = aiApplyOptName(o, ['to', 'exercise', 'name']); if (nm && optNames.indexOf(nm) < 0) optNames.push(nm); });
+    if (!optNames.length) return { skip: '교체할 종목(to/options)이 없음' };
+    const cands = [];
+    optNames.forEach(function(nm) {
+      const cn = aiApplyCatalogName(nm);
+      if (!cn) return;
+      const dupIdx = aiApplyFindExIdx(rt, cn);
+      if (dupIdx >= 0 && dupIdx !== idx) return; /* 이미 포함된 종목 */
+      if (cands.indexOf(cn) < 0) cands.push(cn);
+    });
+    if (!cands.length) return { skip: '교체할 종목이 카탈로그에 없거나 이미 루틴에 포함됨: ' + optNames.join(' / ') };
+    let pk = Number(pickIdx);
+    if (!isFinite(pk) || pk < 0 || pk >= cands.length) pk = 0;
+    pk = Math.floor(pk);
+    const chosen = cands[pk];
+    const changed = aiApplyNorm(beforeName) !== aiApplyNorm(chosen);
+    if (doCommit) rt.exercises[idx].name = chosen;
+    return { actionable: true, group: 'routine', title: aiApplyTypeLabel(type) + ' · ' + (rt.short || rt.name), lines: [L(rt.short || rt.name, beforeName, chosen, changed)], options: cands, reason: reason, changed: changed };
+  }
+
+  if (type === 'remove_exercise') {
+    const rr = aiApplyFindRoutine(a.day, routines);
+    if (!rr.rt) return { skip: rr.reason || '루틴을 찾을 수 없음' };
+    const rt = rr.rt;
+    const arr = Array.isArray(rt.exercises) ? rt.exercises : [];
+    const idx = aiApplyFindExIdx(rt, a.exercise);
+    if (idx < 0) return { skip: '루틴에 없는 종목: ' + (a.exercise || '(비어 있음)') };
+    if (arr.length <= 1) return { skip: '루틴의 마지막 종목은 삭제할 수 없음(빈 루틴 방지)' };
+    const nm = arr[idx].name;
+    if (doCommit) arr.splice(idx, 1);
+    return { actionable: true, group: 'routine', title: aiApplyTypeLabel(type) + ' · ' + (rt.short || rt.name), lines: [L(rt.short || rt.name, nm, '삭제', true)], reason: reason, changed: true };
+  }
+
+  if (type === 'add_exercise') {
+    const rr = aiApplyFindRoutine(a.day, routines);
+    if (!rr.rt) return { skip: rr.reason || '루틴을 찾을 수 없음' };
+    const rt = rr.rt;
+    const optNames = [];
+    if (a.exercise !== undefined && a.exercise !== null && String(a.exercise).trim()) optNames.push(String(a.exercise).trim());
+    if (Array.isArray(a.options)) a.options.forEach(function(o) { const nm = aiApplyOptName(o, ['exercise', 'name', 'to']); if (nm && optNames.indexOf(nm) < 0) optNames.push(nm); });
+    if (!optNames.length) return { skip: '추가할 종목 이름이 없음' };
+    const cands = [];
+    optNames.forEach(function(nm) {
+      const cn = aiApplyCatalogName(nm);
+      if (!cn) return;
+      if (aiApplyFindExIdx(rt, cn) >= 0) return; /* 이미 포함된 종목 */
+      if (cands.indexOf(cn) < 0) cands.push(cn);
+    });
+    if (!cands.length) return { skip: '추가할 종목이 카탈로그에 없거나 이미 루틴에 포함됨: ' + optNames.join(' / ') };
+    let pk = Number(pickIdx);
+    if (!isFinite(pk) || pk < 0 || pk >= cands.length) pk = 0;
+    pk = Math.floor(pk);
+    const chosen = cands[pk];
+    const sets = (a.sets === undefined || a.sets === null) ? 3 : aiApplyInt(a.sets);
+    if (!aiApplyIn(sets, 1, 8)) return { skip: '세트 수(sets)가 범위(1~8)를 벗어남' };
+    const reps = aiApplyParseReps(a);
+    if (!aiApplyIn(reps, 1, 50)) return { skip: '횟수(reps)가 범위(1~50)를 벗어남' };
+    const wRaw = (a.weightKg !== undefined) ? a.weightKg : (a.weight !== undefined ? a.weight : 0);
+    const w = aiApplyNum(wRaw);
+    if (!aiApplyIn(w, -50, 500)) return { skip: '무게(weightKg)가 범위(-50~500kg)를 벗어남' };
+    const rir = (a.rir === undefined || a.rir === null) ? (Number(prefs.targetRir) || 2) : aiApplyNum(a.rir);
+    if (!aiApplyIn(rir, 0, 5)) return { skip: 'RIR이 범위(0~5)를 벗어남' };
+    const desc = chosen + ' · ' + sets + '세트 × ' + reps + '회 · ' + w + 'kg · RIR ' + rir;
+    if (doCommit) {
+      const ns = [];
+      for (let i = 0; i < sets; i++) ns.push({ w: w, r: reps, warm: false, rir: rir });
+      rt.exercises = Array.isArray(rt.exercises) ? rt.exercises : [];
+      rt.exercises.push({ name: chosen, sets: ns });
+    }
+    return { actionable: true, group: 'routine', title: aiApplyTypeLabel(type) + ' · ' + (rt.short || rt.name), lines: [L(rt.short || rt.name, '없음', desc, true)], options: cands, reason: reason, changed: true };
+  }
+
+  if (type === 'set_scheme') {
+    let rt = null, idx = -1;
+    const rr = aiApplyFindRoutine(a.day, routines);
+    if (rr.rt) {
+      rt = rr.rt;
+      idx = aiApplyFindExIdx(rt, a.exercise);
+      if (idx < 0) return { skip: '루틴에 없는 종목: ' + (a.exercise || '(비어 있음)') };
+    } else {
+      const hits = aiApplyFindExEverywhere(a.exercise, routines);
+      if (hits.length === 1) { rt = hits[0].rt; idx = hits[0].idx; }
+      else if (hits.length > 1) return { skip: '대상 모호 — 여러 루틴에 같은 종목이 있음: ' + a.exercise };
+      else return { skip: '루틴·종목을 찾을 수 없음: ' + (a.exercise || '') + (rr.reason ? ' (' + rr.reason + ')' : '') };
+    }
+    const ex = rt.exercises[idx];
+    const sets = aiApplyInt(a.sets);
+    if (!aiApplyIn(sets, 1, 8)) return { skip: '세트 수(sets)가 범위(1~8)를 벗어남' };
+    const reps = aiApplyParseReps(a);
+    if (!aiApplyIn(reps, 1, 50)) return { skip: '횟수(reps)가 범위(1~50)를 벗어남' };
+    const w = aiApplyNum(a.weightKg !== undefined ? a.weightKg : a.weight);
+    if (!aiApplyIn(w, -50, 500)) return { skip: '무게(weightKg)가 범위(-50~500kg)를 벗어남' };
+    const rir = (a.rir === undefined || a.rir === null) ? (Number(prefs.targetRir) || 2) : aiApplyNum(a.rir);
+    if (!aiApplyIn(rir, 0, 5)) return { skip: 'RIR이 범위(0~5)를 벗어남' };
+    const curWork = (ex.sets || []).filter(function(s) { return s && !s.warm; });
+    let beforeTxt = '세트 없음';
+    if (curWork.length) {
+      const f = curWork[0] || {};
+      beforeTxt = curWork.length + '세트 × ' + (Number(f.r) || 0) + '회 · ' + (Number(f.w) || 0) + 'kg' + (typeof f.rir === 'number' ? ' · RIR ' + f.rir : '');
+    }
+    const afterTxt = sets + '세트 × ' + reps + '회 · ' + w + 'kg · RIR ' + rir;
+    if (doCommit) {
+      const warm = (ex.sets || []).filter(function(s) { return s && s.warm; });
+      const ns = [];
+      for (let i = 0; i < sets; i++) ns.push({ w: w, r: reps, warm: false, rir: rir });
+      ex.sets = warm.concat(ns);
+    }
+    return { actionable: true, group: 'routine', title: aiApplyTypeLabel(type) + ' · ' + (rt.short || rt.name) + ' · ' + ex.name, lines: [L(ex.name, beforeTxt, afterTxt, true)], reason: reason, changed: true };
+  }
+
+  if (type === 'move_exercise') {
+    const rr = aiApplyFindRoutine(a.day, routines);
+    if (!rr.rt) return { skip: rr.reason || '루틴을 찾을 수 없음' };
+    const rt = rr.rt;
+    const arr = Array.isArray(rt.exercises) ? rt.exercises : [];
+    const idx = aiApplyFindExIdx(rt, a.exercise);
+    if (idx < 0) return { skip: '루틴에 없는 종목: ' + (a.exercise || '(비어 있음)') };
+    const ti = aiApplyInt(a.toIndex);
+    if (!aiApplyIn(ti, 0, arr.length - 1)) return { skip: '이동 위치(toIndex)가 루틴 범위(0~' + (arr.length - 1) + ')를 벗어남' };
+    const nm = arr[idx].name;
+    const changed = ti !== idx;
+    if (doCommit && changed) { const ex = arr.splice(idx, 1)[0]; arr.splice(ti, 0, ex); }
+    return { actionable: true, group: 'routine', title: aiApplyTypeLabel(type) + ' · ' + (rt.short || rt.name), lines: [L(nm, (idx + 1) + '번째', (ti + 1) + '번째', changed)], reason: reason, changed: changed };
+  }
+
+  if (type === 'exercise_order') {
+    const rr = aiApplyFindRoutine(a.day, routines);
+    if (!rr.rt) return { skip: rr.reason || '루틴을 찾을 수 없음' };
+    const rt = rr.rt;
+    const arr = Array.isArray(rt.exercises) ? rt.exercises : [];
+    const order = Array.isArray(a.order) ? a.order : [];
+    if (!order.length) return { skip: '순서(order) 목록이 비어 있음' };
+    const used = [], next = [];
+    order.forEach(function(nm) {
+      for (let i = 0; i < arr.length; i++) {
+        if (used.indexOf(i) >= 0) continue;
+        let same = aiApplyNorm(arr[i].name) === aiApplyNorm(nm);
+        if (!same) { try { same = getCanonicalExName(arr[i].name) === getCanonicalExName(String(nm)); } catch (e) {} }
+        if (same) { used.push(i); next.push(arr[i]); break; }
+      }
+    });
+    if (!used.length) return { skip: 'order의 종목이 루틴과 하나도 일치하지 않음' };
+    arr.forEach(function(ex, i) { if (used.indexOf(i) < 0) next.push(ex); });
+    const beforeTxt = arr.map(function(e) { return e.name; }).join(' → ');
+    const afterTxt = next.map(function(e) { return e.name; }).join(' → ');
+    const changed = beforeTxt !== afterTxt;
+    if (doCommit) rt.exercises = next;
+    return { actionable: true, group: 'routine', title: aiApplyTypeLabel(type) + ' · ' + (rt.short || rt.name), lines: [L('루틴 순서', beforeTxt, afterTxt, changed)], reason: reason, changed: changed };
+  }
+
+  /* ---- 참고 항목(표시 전용 — 저장 필드 없음) ---- */
+  if (type === 'session_cap') {
+    const bits = [];
+    if (a.maxWorkSets !== undefined) bits.push('본세트 ≤ ' + a.maxWorkSets + '세트');
+    if (Array.isArray(a.weightMinutes)) bits.push('웨이트 ' + a.weightMinutes.join('~') + '분');
+    if (Array.isArray(a.cardioAfterMinutes)) bits.push('유산소 ' + a.cardioAfterMinutes.join('~') + '분');
+    if (a.maxTotalMinutes !== undefined) bits.push('총 ' + a.maxTotalMinutes + '분 이내');
+    if (!bits.length) return { skip: '세션 상한 값이 비어 있음' };
+    return { guidance: { type: type, title: aiApplyTypeLabel(type), detail: bits.join(' · ') } };
+  }
+  if (type === 'body_part_target') {
+    const part = String(a.part || '').trim();
+    const ws = a.weeklySets;
+    let txt = '';
+    if (Array.isArray(ws)) {
+      const lo = aiApplyNum(ws[0]), hi = aiApplyNum(ws[1]);
+      if (isFinite(lo) && isFinite(hi)) txt = '주 ' + lo + '~' + hi + '세트';
+      else if (isFinite(lo)) txt = '주 ' + lo + '세트 이상';
+      else if (isFinite(hi)) txt = '주 ' + hi + '세트 이하';
+    } else if (isFinite(aiApplyNum(ws))) txt = '주 ' + aiApplyNum(ws) + '세트';
+    if (!part && !txt) return { skip: '부위별 세트 목표 값이 비어 있음' };
+    return { guidance: { type: type, title: aiApplyTypeLabel(type) + (part ? ' · ' + part : ''), detail: txt } };
+  }
+  if (type === 'cardio_target') {
+    const bits = [];
+    if (Array.isArray(a.weeklyMinutes)) bits.push('주간 ' + a.weeklyMinutes.join('~') + '분');
+    else if (a.weeklyMinutes !== undefined) bits.push('주간 ' + a.weeklyMinutes + '분');
+    if (a.sessionsPerWeek !== undefined) bits.push('주 ' + a.sessionsPerWeek + '회');
+    if (Array.isArray(a.afterWorkoutMinutes)) bits.push('웨이트 후 ' + a.afterWorkoutMinutes.join('~') + '분');
+    if (Array.isArray(a.nonWorkoutDays) && a.nonWorkoutDays.length) {
+      const nd = a.nonWorkoutDays[0];
+      if (nd && typeof nd === 'object') bits.push('비운동일 ' + (nd.sessions || 1) + '회 ' + (Array.isArray(nd.minutes) ? nd.minutes.join('~') + '분' : '') + (nd.mode ? ' ' + nd.mode : ''));
+    }
+    if (a.hrRef) bits.push(String(a.hrRef));
+    if (!bits.length) return { skip: '유산소 목표 값이 비어 있음' };
+    return { guidance: { type: type, title: aiApplyTypeLabel(type), detail: bits.join(' · ') } };
+  }
+  if (type === 'progression') {
+    const bits = [];
+    if (Array.isArray(a.parts) && a.parts.length) bits.push(a.parts.join('·'));
+    if (a.step) bits.push(String(a.step));
+    if (a.weekWindow) bits.push(String(a.weekWindow));
+    if (!bits.length) return { skip: '점진적 과부하 내용이 비어 있음' };
+    return { guidance: { type: type, title: aiApplyTypeLabel(type), detail: bits.join(' · ') } };
+  }
+  return { skip: '알 수 없는 항목 유형: ' + (type || '(비어 있음)') };
+}
+
+/* ---------- 전체 계획 만들기 (미리보기: 모두 commit / 적용: 선택 항목만 commit) ---------- */
+function aiApplyBuildPlan(obj, opt) {
+  opt = opt || {};
+  const picks = opt.picks || {};
+  const onlySel = !!opt.onlySelected;
+  const sel = opt.sel || {};
+  const draft = opt.draft || aiApplyStateParts();
+  const items = [], skipped = [], guidance = [];
+  const rawActions = Array.isArray(obj && obj.actions) ? obj.actions : [];
+  rawActions.forEach(function(raw, idx) {
+    const a = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    const type = String(a.type || '').trim();
+    const key = (a.id !== undefined && a.id !== null && String(a.id).trim() ? String(a.id).trim() : ('a' + (idx + 1))) + '#' + idx;
+    const commit = onlySel ? !!sel[key] : true;
+    let res;
+    try { res = aiApplyPrepareAction(type, a, draft, picks[key], commit); }
+    catch (err) { res = { skip: '처리 중 오류: ' + (err && err.message ? err.message : String(err)) }; }
+    if (!res) { skipped.push({ key: key, type: type, title: aiApplyTypeLabel(type), reason: '알 수 없는 항목' }); return; }
+    if (res.guidance) { res.guidance.key = key; guidance.push(res.guidance); return; }
+    if (res.skip) { skipped.push({ key: key, type: type, title: aiApplyTypeLabel(type), reason: res.skip }); return; }
+    res.key = key; res.type = type;
+    res.checked = onlySel ? commit : (sel[key] !== false);
+    res.committed = !!commit;
+    res.pickVal = (res.options && res.options.length) ? Math.max(0, Math.min(res.options.length - 1, Number(picks[key]) || 0)) : 0;
+    items.push(res);
+  });
+  const period = (obj && obj.reportPeriod && typeof obj.reportPeriod === 'object')
+    ? { from: String(obj.reportPeriod.from || ''), to: String(obj.reportPeriod.to || '') } : null;
+  const baseState = (obj && obj.baseState && typeof obj.baseState === 'object') ? obj.baseState : null;
+  let baseMismatch = false, baseMismatchNote = '';
+  if (baseState && Array.isArray(baseState.routineNames) && baseState.routineNames.length) {
+    const cur = (state.routines || []).map(function(r) { return aiApplyNorm(r.name); }).sort().join('|');
+    const got = baseState.routineNames.map(function(n) { return aiApplyNorm(n); }).sort().join('|');
+    if (cur !== got) { baseMismatch = true; baseMismatchNote = '리포트를 만들 때의 루틴 구성과 지금 루틴이 다릅니다 — 루틴 이름 자동 매칭으로 최대한 적용합니다.'; }
+  }
+  const toStrArr = function(v) {
+    if (!Array.isArray(v)) return [];
+    return v.map(function(x) { return (typeof x === 'string') ? x : (x && typeof x === 'object' ? JSON.stringify(x) : String(x || '')); }).filter(function(s) { return s && s.trim(); });
+  };
+  const planArr = Array.isArray(obj && obj.plan) ? obj.plan.filter(function(p) { return p && typeof p === 'object'; }) : [];
+  return {
+    obj: obj, hash: opt.hash || aiApplyHash(JSON.stringify(obj)), period: period, baseState: baseState,
+    baseMismatch: baseMismatch, baseMismatchNote: baseMismatchNote,
+    items: items, skipped: skipped, guidance: guidance,
+    plan: planArr, cautions: toStrArr(obj && obj.cautions), questions: toStrArr(obj && obj.questions), unknowns: toStrArr(obj && obj.unknowns),
+    draft: draft
+  };
+}
+
+/* ---------- 바텀시트 UI ---------- */
+function aiApplyTabsHtml(active) {
+  return '<div class="ai-sheet-tabs" role="tablist">'
+    + '<button type="button" class="ai-tab' + (active === 'report' ? ' active' : '') + '" role="tab" aria-selected="' + (active === 'report' ? 'true' : 'false') + '" onclick="openAiReportSheet()">리포트 만들기</button>'
+    + '<button type="button" class="ai-tab' + (active === 'apply' ? ' active' : '') + '" role="tab" aria-selected="' + (active === 'apply' ? 'true' : 'false') + '" onclick="openAiApplySheet()">AI 개선안 적용</button>'
+    + '</div>';
+}
+function aiApplySheetHtml() {
+  const a = aiApplyEnsure();
+  const text = aiApplyEsc(a.text || '');
+  return `
+    <div class="ai-sheet" role="dialog" aria-modal="true" aria-label="AI 개선안 적용">
+      <div class="ai-sheet-head">
+        <div style="min-width:0;">
+          <h3 class="ai-sheet-title">AI 개선안 적용</h3>
+          <div class="ai-sheet-sub">AI가 준 setarc-apply 블록을 붙여넣으면 적용 전 → 후를 미리 보여줍니다</div>
+        </div>
+        <button type="button" class="ai-sheet-close" onclick="closeSheet()" aria-label="닫기">✕</button>
+      </div>
+      ${aiApplyTabsHtml('apply')}
+      <div class="ai-sheet-body">
+        <div class="ai-sec">
+          <div class="ai-sec-lbl">AI 답변 붙여넣기 <span class="ai-sec-hint">setarc-apply 블록이 들어 있는 답변 전체</span></div>
+          <textarea id="ai-apply-input" class="ai-apply-input" spellcheck="false" placeholder="AI 답변에서 \`\`\`setarc-apply 블록이 들어 있는 전체 내용을 붙여넣으세요" oninput="aiApplyOnInput(this.value)">${text}</textarea>
+          <div class="ai-apply-btnrow">
+            <button type="button" class="btn-out" id="ai-apply-paste-btn" onclick="aiApplyPaste()">붙여넣기</button>
+            <button type="button" class="btn-volt" id="ai-apply-go-btn" onclick="aiApplyAnalyze()">분석</button>
+          </div>
+          <div id="ai-apply-error" class="ai-apply-error" style="display:none;" role="alert"></div>
+        </div>
+        <div id="ai-apply-result"></div>
+      </div>
+      <div class="ai-sheet-foot" id="ai-apply-foot" style="display:none;"></div>
+    </div>`;
+}
+function openAiApplySheet() {
+  aiApplyEnsure();
+  openSheet(aiApplySheetHtml());
+  aiApplyRenderResult();
+}
+function aiApplyOnInput(v) {
+  const a = aiApplyEnsure();
+  a.text = String(v || '').slice(0, 200000);
+}
+async function aiApplyPaste() {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+      const t = await navigator.clipboard.readText();
+      if (t && t.trim()) {
+        const a = aiApplyEnsure();
+        a.text = t;
+        const ta = document.getElementById('ai-apply-input'); if (ta) ta.value = t;
+        showToast('클립보드에서 붙여넣었습니다');
+        aiApplyAnalyze();
+        return;
+      }
+    }
+  } catch (e) {}
+  showToast('클립보드에 접근할 수 없습니다. 입력칸을 길게 눌러 붙여넣어 주세요');
+}
+function aiApplyAnalyze() {
+  const a = aiApplyEnsure();
+  const ta = document.getElementById('ai-apply-input');
+  const text = ta ? ta.value : (a.text || '');
+  a.text = text;
+  const errEl = document.getElementById('ai-apply-error');
+  const parsed = aiApplyParseText(text);
+  if (!parsed.ok) {
+    a.plan = null; a.applied = null;
+    if (errEl) { errEl.textContent = parsed.error; errEl.style.display = 'block'; }
+    aiApplyRenderResult();
+    return;
+  }
+  if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+  const plan = aiApplyBuildPlan(parsed.obj, { hash: parsed.hash });
+  const sel = {};
+  plan.items.forEach(function(it) { sel[it.key] = !!it.changed; });
+  a.plan = plan; a.sel = sel; a.picks = {}; a.applied = null;
+  aiApplyRenderResult();
+  showToast(plan.items.length ? ('개선안 ' + plan.items.length + '개 항목을 해석했습니다') : '적용할 변경 항목이 없습니다');
+}
+function aiApplyToggleSel(key, on) {
+  const a = aiApplyEnsure();
+  if (!a.plan) return;
+  a.sel[key] = !!on;
+  if (a.applied) a.applied = null; /* 적용 뒤 항목을 다시 고르면 다시 적용할 수 있게 */
+  aiApplyRenderResult();
+}
+function aiApplyPickOpt(key, idx) {
+  const a = aiApplyEnsure();
+  if (!a.plan) return;
+  a.picks[key] = idx;
+  if (a.applied) a.applied = null;
+  const plan = aiApplyBuildPlan(a.plan.obj, { hash: a.plan.hash, picks: a.picks, sel: a.sel });
+  plan.items.forEach(function(it) { if (!(it.key in a.sel)) a.sel[it.key] = !!it.changed; });
+  a.plan = plan;
+  aiApplyRenderResult();
+}
+function aiApplyWhenText(ts) {
+  try {
+    const d = new Date(ts);
+    const p = function(n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  } catch (e) { return ''; }
+}
+function aiApplyRenderResult() {
+  const a = uiState.aiApply || {};
+  const resEl = document.getElementById('ai-apply-result');
+  const footEl = document.getElementById('ai-apply-foot');
+  if (!resEl || !footEl) return;
+  const plan = a.plan;
+  if (!plan) { resEl.innerHTML = ''; footEl.style.display = 'none'; footEl.innerHTML = ''; return; }
+  const esc = aiApplyEsc;
+  const items = plan.items || [];
+  const changedItems = items.filter(function(it) { return it.changed; });
+  const selected = changedItems.filter(function(it) { return a.sel && a.sel[it.key] === true; });
+  const prevApplied = !!(state.aiApply && state.aiApply.lastHash && state.aiApply.lastHash === plan.hash);
+  const activeSessionOn = (typeof activeSession !== 'undefined' && activeSession && activeSession.started);
+
+  let h = '';
+  /* 요약 */
+  const periodTxt = (plan.period && (plan.period.from || plan.period.to))
+    ? (esc(plan.period.from || '?') + ' ~ ' + esc(plan.period.to || '?')) : '기간 미기재';
+  h += '<div class="ai-ap-sum"><span>리포트 기간 <b>' + periodTxt + '</b></span> '
+    + '<span class="ai-ap-counts"><b>' + changedItems.length + '</b>개 적용 가능 · 건너뜀 ' + (plan.skipped || []).length + '개</span></div>';
+
+  /* 적용 완료 배너 */
+  if (a.applied) {
+    h += '<div class="ai-ap-banner ok" role="status"><b>' + a.applied.count + '개 항목을 적용했습니다.</b>'
+      + (activeSessionOn ? ' 진행 중인 운동에는 영향이 없으며 다음 운동부터 반영됩니다.' : ' 다음 운동·루틴 추천부터 반영됩니다.')
+      + '<br><span class="cap">잘못 반영됐다면 아래 <b>되돌리기</b>로 적용 전 상태로 되돌릴 수 있습니다.</span></div>';
+  } else if (prevApplied) {
+    h += '<div class="ai-ap-banner warn"><b>이미 ' + esc(aiApplyWhenText(state.aiApply.appliedAt)) + '에 적용한 개선안과 같습니다.</b><br>일부만 적용했다면 나머지를 다시 골라 적용할 수 있습니다.</div>';
+  }
+  if (plan.baseMismatch) h += '<div class="ai-ap-banner warn">' + esc(plan.baseMismatchNote) + '</div>';
+  if (activeSessionOn && !a.applied) h += '<div class="ai-ap-banner">운동을 진행 중입니다 — 적용해도 진행 중인 운동에는 영향이 없고 <b>다음 운동부터</b> 반영됩니다.</div>';
+
+  /* 적용 항목 */
+  if (items.length) {
+    h += '<div class="ai-sec"><div class="ai-sec-lbl">적용 항목 <span class="ai-sec-hint">체크한 항목만 적용 · 적용 전 → 후</span></div><div class="ai-ap-list">';
+    items.forEach(function(it) {
+      const checked = a.sel && a.sel[it.key] === true;
+      const onCls = (checked && it.changed) ? ' is-on' : '';
+      const sameCls = it.changed ? '' : ' is-same';
+      const keyArg = esc(it.key).replace(/'/g, '&#39;');
+      let lines = '';
+      (it.lines || []).forEach(function(l) {
+        lines += '<div class="ai-ap-diff"><span class="ai-ap-lbl">' + esc(l.label) + '</span>'
+          + '<span class="ai-ap-before">' + esc(l.before) + '</span>'
+          + '<span class="ai-ap-arrow" aria-hidden="true">→</span>'
+          + '<span class="ai-ap-after">' + esc(l.after) + '</span></div>';
+      });
+      let opts = '';
+      if (it.options && it.options.length > 1) {
+        opts = '<div class="ai-ap-opts" role="radiogroup" aria-label="대안 선택">';
+        it.options.forEach(function(o, i) {
+          opts += '<button type="button" class="ai-ap-opt' + (i === it.pickVal ? ' active' : '') + '" role="radio" aria-checked="' + (i === it.pickVal ? 'true' : 'false') + '"'
+            + (checked ? '' : ' disabled') + ' onclick="aiApplyPickOpt(\'' + keyArg + '\',' + i + ')">' + esc(o) + '</button>';
+        });
+        opts += '</div>';
+      }
+      h += '<div class="ai-ap-item' + onCls + sameCls + '">'
+        + '<label class="ai-ap-check"><input type="checkbox"' + (checked ? ' checked' : '') + (it.changed ? '' : ' disabled')
+        + ' onchange="aiApplyToggleSel(\'' + keyArg + '\', this.checked)" aria-label="' + esc(it.title) + ' 적용"></label>'
+        + '<div class="ai-ap-main">'
+        + '<div class="ai-ap-title">' + esc(it.title) + (it.changed ? '' : '<span class="ai-ap-same">변경 없음</span>') + '</div>'
+        + '<div class="ai-ap-diffs">' + lines + '</div>'
+        + opts
+        + ((it.notes && it.notes.length) ? '<div class="ai-ap-note">' + esc(it.notes.join(' · ')) + '</div>' : '')
+        + (it.reason ? '<div class="ai-ap-reason">' + esc(it.reason) + '</div>' : '')
+        + '</div></div>';
+    });
+    h += '</div></div>';
+  } else {
+    h += '<div class="ai-ap-empty">적용할 수 있는 항목이 없습니다' + ((plan.skipped || []).length ? ' — 아래 건너뜀 사유를 확인해 주세요' : '') + '</div>';
+  }
+
+  /* 참고 항목 (표시 전용) */
+  const hasRef = (plan.guidance && plan.guidance.length) || (plan.plan && plan.plan.length) || (plan.cautions && plan.cautions.length) || (plan.questions && plan.questions.length) || (plan.unknowns && plan.unknowns.length);
+  if (hasRef) {
+    h += '<div class="ai-sec" style="margin-top:12px;"><div class="ai-sec-lbl">참고 항목 <span class="ai-sec-hint">자동 적용 없음 · 읽어보기</span></div>';
+    if (plan.guidance && plan.guidance.length) {
+      plan.guidance.forEach(function(g) {
+        h += '<div class="ai-ap-ref"><div class="ai-ap-ref-t">' + esc(g.title) + '</div><div class="ai-ap-ref-d">' + esc(g.detail || '') + '</div></div>';
+      });
+    }
+    if (plan.plan && plan.plan.length) {
+      h += '<div class="ai-ap-ref"><div class="ai-ap-ref-t">4주 계획</div>';
+      plan.plan.forEach(function(p) {
+        const range = (p.from || p.to) ? (esc(p.from || '') + ' ~ ' + esc(p.to || '')) : '';
+        const checks = Array.isArray(p.checks) ? p.checks.map(function(c) { return '<li>' + esc(c) + '</li>'; }).join('') : '';
+        h += '<div class="ai-ap-plan-row">' + (range ? '<b>' + range + '</b> ' : '') + esc(p.goal || '')
+          + (checks ? '<ul>' + checks + '</ul>' : '') + '</div>';
+      });
+      h += '</div>';
+    }
+    const refList = function(title, arr) {
+      if (!arr || !arr.length) return '';
+      return '<div class="ai-ap-ref"><div class="ai-ap-ref-t">' + title + '</div><ul>' + arr.map(function(t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+    };
+    h += refList('주의사항', plan.cautions);
+    h += refList('추가 질문', plan.questions);
+    h += refList('판단 불가 · 기록 부족', plan.unknowns);
+    h += '</div>';
+  }
+
+  /* 건너뜀 */
+  if (plan.skipped && plan.skipped.length) {
+    h += '<div class="ai-sec" style="margin-top:12px;"><div class="ai-sec-lbl">건너뜀 <span class="ai-sec-hint">적용하지 않음 · 사유</span></div>';
+    plan.skipped.forEach(function(s) {
+      h += '<div class="ai-ap-skip"><b>' + esc(s.title) + '</b> — ' + esc(s.reason) + '</div>';
+    });
+    h += '</div>';
+  }
+
+  resEl.innerHTML = h;
+
+  /* 푸터 */
+  if (a.applied) {
+    footEl.style.display = 'flex';
+    footEl.innerHTML = '<button type="button" class="btn-out" id="ai-apply-undo" onclick="aiApplyUndo()">되돌리기</button>'
+      + '<button type="button" class="btn-volt" onclick="closeSheet()">닫기</button>';
+  } else if (selected.length) {
+    footEl.style.display = 'flex';
+    footEl.innerHTML = '<button type="button" class="btn-volt" id="ai-apply-commit" onclick="aiApplyApplySelected()">선택 항목 적용 (' + selected.length + '개)</button>'
+      + '<button type="button" class="btn-out" onclick="closeSheet()">닫기</button>';
+  } else {
+    footEl.style.display = 'flex';
+    footEl.innerHTML = '<button type="button" class="btn-volt" disabled>적용할 항목 선택</button>'
+      + '<button type="button" class="btn-out" onclick="closeSheet()">닫기</button>';
+  }
+}
+
+function aiApplyApplySelected() {
+  const a = aiApplyEnsure();
+  if (!a.plan) return;
+  const plan0 = a.plan;
+  const draft = aiApplyStateParts();
+  const plan = aiApplyBuildPlan(plan0.obj, { hash: plan0.hash, picks: a.picks, sel: a.sel, onlySelected: true, draft: draft });
+  const appliedItems = plan.items.filter(function(it) { return it.committed && it.changed; });
+  if (!appliedItems.length) { showToast('적용할 항목을 선택해 주세요'); return; }
+
+  /* 적용 직전 스냅샷(메모리 전용) */
+  aiApplyUndoSnapshot = { parts: aiApplyStateParts(), aiApply: JSON.parse(JSON.stringify(state.aiApply || aiApplyDefault())), at: Date.now() };
+
+  state.routines = draft.routines;
+  state.prefs = draft.prefs;
+  state.inbody = draft.inbody;
+  state.aiApply = Object.assign(aiApplyDefault(), { lastHash: plan.hash, reportPeriod: plan.period || null, appliedAt: Date.now() });
+  try { saveState(); } catch (e) {}
+  try { renderToday(); } catch (e) {}
+  try { syncSetupUI(); } catch (e) {}
+  try { renderReportTab(); } catch (e) {}
+
+  a.applied = { count: appliedItems.length, skipped: (plan.skipped || []).length, at: Date.now() };
+  a.plan = plan; /* 적용 직전 기준의 미리보기(전 → 후)를 그대로 보여 준다 */
+  aiApplyRenderResult();
+  const activeSessionOn = (typeof activeSession !== 'undefined' && activeSession && activeSession.started);
+  showToast(appliedItems.length + '개 항목을 적용했습니다' + (activeSessionOn ? ' · 진행 중인 운동에는 영향 없음(다음 운동부터 반영)' : ''));
+}
+
+function aiApplyUndo() {
+  const snap = aiApplyUndoSnapshot;
+  if (!snap) { showToast('되돌릴 적용 기록이 없습니다'); return; }
+  state.routines = JSON.parse(JSON.stringify(snap.parts.routines));
+  state.prefs = JSON.parse(JSON.stringify(snap.parts.prefs));
+  state.inbody = JSON.parse(JSON.stringify(snap.parts.inbody));
+  state.aiApply = Object.assign(aiApplyDefault(), snap.aiApply || {});
+  try { saveState(); } catch (e) {}
+  try { renderToday(); } catch (e) {}
+  try { syncSetupUI(); } catch (e) {}
+  try { renderReportTab(); } catch (e) {}
+  aiApplyUndoSnapshot = null;
+  const a = uiState.aiApply;
+  if (a) {
+    const old = a.plan;
+    a.applied = null;
+    if (old) a.plan = aiApplyBuildPlan(old.obj, { hash: old.hash, picks: a.picks, sel: a.sel });
+    aiApplyRenderResult();
+  }
+  showToast('적용 전 상태로 되돌렸습니다');
+}
+
+/* =========================================================================
+   SETARC v5.64 — 기능 B · 인바디 캡처 OCR 자동 입력
+   · 인바디 앱 요약 캡처 / InBody270 결과지(실물 사진 포함) → Tesseract.js 온디맨드(무료)
+   · 전처리: EXIF 회전 보정 → 긴 변 ~2900px 스케일 → 그레이스케일 대비 스트레치 → Otsu 이진화 1패스
+     (체중·골격근량·체지방률 중 하나라도 누락되면 그레이스케일 2패스)
+   · 인식 결과는 필수 확인·수정 시트에서 검토 후 날짜별 기록에 저장(중복 날짜 덮어쓰기/유지)
+   ========================================================================= */
+const IB_OCR_TESS_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const IB_OCR_LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0';
+const IB_OCR_TARGET_LONG = 2900; /* 실측: InBody270 결과지 작은 글자는 긴 변 ~2900px에서 정확(1800·2400 축소 시 32.4 누락) */
+let ibOcrLoaderPromise = null;
+let ibOcrWorker = null;
+let ibOcrProgressCb = null;
+let ibOcrJobId = 0;
+let ibOcrSheetState = null;
+
+function ibOcrLoadScript() {
+  if (typeof Tesseract !== 'undefined') return Promise.resolve();
+  if (ibOcrLoaderPromise) return ibOcrLoaderPromise;
+  ibOcrLoaderPromise = new Promise(function(resolve, reject) {
+    const sc = document.createElement('script');
+    sc.src = IB_OCR_TESS_JS;
+    sc.async = true;
+    sc.onload = function() {
+      if (typeof Tesseract !== 'undefined') resolve();
+      else { ibOcrLoaderPromise = null; reject(new Error('tesseract-load')); }
+    };
+    sc.onerror = function() { ibOcrLoaderPromise = null; reject(new Error('tesseract-load')); };
+    document.head.appendChild(sc);
+  });
+  return ibOcrLoaderPromise;
+}
+async function ibOcrGetWorker() {
+  if (ibOcrWorker) return ibOcrWorker;
+  await ibOcrLoadScript();
+  const worker = await Tesseract.createWorker('kor+eng', 1, {
+    langPath: IB_OCR_LANG_PATH,
+    logger: function(m) { try { if (ibOcrProgressCb) ibOcrProgressCb(m); } catch (e) {} }
+  });
+  ibOcrWorker = worker;
+  return worker;
+}
+
+/* ---------- 카드 내 진행 UI ---------- */
+function ibOcrProgressHtml() {
+  return '<div class="ib-ocr-prog-top"><div style="min-width:0;flex:1;">'
+    + '<div class="ib-ocr-prog-txt" id="ib-ocr-prog-main">사진 준비 중…</div>'
+    + '<div class="ib-ocr-prog-sub" id="ib-ocr-prog-sub"></div></div>'
+    + '<button type="button" class="ib-ocr-cancel" id="ib-ocr-cancel-btn" onclick="cancelInbodyOcr()">취소</button></div>'
+    + '<div class="ib-ocr-prog-bar"><div class="ib-ocr-prog-fill" id="ib-ocr-prog-fill"></div></div>';
+}
+function ibOcrSetBusy(busy, html) {
+  const btn = document.getElementById('ib-ocr-btn');
+  const hint = document.getElementById('ib-ocr-hint');
+  const prog = document.getElementById('ib-ocr-progress');
+  if (btn) btn.style.display = busy ? 'none' : '';
+  if (hint) hint.style.display = busy ? 'none' : '';
+  if (prog) {
+    if (busy) { prog.style.display = 'block'; prog.innerHTML = html || ''; }
+    else { prog.style.display = 'none'; prog.innerHTML = ''; }
+  }
+}
+function ibOcrUpdateProgress(mainTxt, subTxt, pct) {
+  const t = document.getElementById('ib-ocr-prog-main'); if (t) t.textContent = mainTxt;
+  const s = document.getElementById('ib-ocr-prog-sub'); if (s) { s.textContent = subTxt || ''; s.style.display = subTxt ? 'block' : 'none'; }
+  const f = document.getElementById('ib-ocr-prog-fill'); if (f) f.style.width = Math.max(0, Math.min(100, pct || 0)) + '%';
+}
+function openInbodyOcrPicker() {
+  const inp = document.getElementById('ib-ocr-file');
+  if (!inp) return;
+  try { inp.value = ''; } catch (e) {}
+  inp.click();
+}
+function ibOcrManualFallback() {
+  ibOcrSetBusy(false);
+  try { setIbEntryMode('inbody'); } catch (e) {}
+  try {
+    const w = document.getElementById('ib-weight');
+    if (w) { w.scrollIntoView({ block: 'center', behavior: 'smooth' }); w.focus(); }
+  } catch (e) {}
+}
+function cancelInbodyOcr() {
+  ibOcrJobId++;
+  const w = ibOcrWorker;
+  ibOcrWorker = null;
+  try { if (w && w.terminate) w.terminate(); } catch (e) {}
+  ibOcrSetBusy(false);
+  showToast('인식을 취소했습니다');
+}
+
+/* ---------- 이미지 디코드·전처리 ---------- */
+async function ibOcrDecodeImage(file) {
+  let src = null;
+  try {
+    if (typeof createImageBitmap === 'function') {
+      try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+      catch (e1) { src = await createImageBitmap(file); }
+    }
+  } catch (e2) { src = null; }
+  if (!src) {
+    src = await new Promise(function(resolve, reject) {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = function() { try { URL.revokeObjectURL(url); } catch (e0) {} resolve(img); };
+      img.onerror = function() { try { URL.revokeObjectURL(url); } catch (e0) {} reject(new Error('image-decode')); };
+      img.src = url;
+    });
+  }
+  const w = src.width || src.naturalWidth || 0, h = src.height || src.naturalHeight || 0;
+  if (!w || !h) { try { if (src.close) src.close(); } catch (e) {} throw new Error('image-size'); }
+  return { src: src, w: w, h: h };
+}
+async function ibOcrPrepareImages(file) {
+  const dec = await ibOcrDecodeImage(file);
+  const src = dec.src, w = dec.w, h = dec.h;
+  let scale = IB_OCR_TARGET_LONG / Math.max(w, h);
+  if (!isFinite(scale) || scale <= 0) scale = 1;
+  scale = Math.max(0.35, Math.min(2.0, scale));
+  const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true;
+  try { ctx.imageSmoothingQuality = 'high'; } catch (e0) {}
+  ctx.drawImage(src, 0, 0, cw, ch);
+  try { if (src.close) src.close(); } catch (e1) {}
+
+  /* 미리보기 썸네일(확대용 480px) */
+  let thumbUrl = '';
+  try {
+    const tw = 480, th = Math.max(1, Math.round(ch * tw / cw));
+    const tc = document.createElement('canvas'); tc.width = tw; tc.height = th;
+    const tctx = tc.getContext('2d'); tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
+    tctx.drawImage(c, 0, 0, tw, th);
+    thumbUrl = tc.toDataURL('image/jpeg', 0.85);
+  } catch (e2) {}
+
+  /* 그레이스케일(Rec.601) + 2% 컷오프 대비 스트레치 + Otsu 임계값 */
+  const img = ctx.getImageData(0, 0, cw, ch);
+  const d = img.data, n = cw * ch;
+  const g = new Uint8Array(n);
+  const hist = new Uint32Array(256);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    const v = Math.round(0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2]);
+    g[i] = v; hist[v]++;
+  }
+  let lo = 0, hi = 255, acc = 0;
+  const cut = Math.floor(n * 0.02);
+  for (let t = 0; t < 256; t++) { acc += hist[t]; if (acc >= cut) { lo = t; break; } }
+  acc = 0;
+  for (let t = 255; t >= 0; t--) { acc += hist[t]; if (acc >= cut) { hi = t; break; } }
+  if (hi - lo < 8) { lo = 0; hi = 255; }
+  const span = hi - lo;
+  const vArr = new Uint8Array(n);
+  const hist2 = new Uint32Array(256);
+  for (let i = 0; i < n; i++) {
+    const v = Math.max(0, Math.min(255, Math.round((g[i] - lo) * 255 / span)));
+    vArr[i] = v; hist2[v]++;
+  }
+  let sum = 0;
+  for (let t = 0; t < 256; t++) sum += t * hist2[t];
+  let sumB = 0, wB = 0, maxVar = -1, thr = 127;
+  for (let t = 0; t < 256; t++) {
+    wB += hist2[t]; if (!wB) continue;
+    const wF = n - wB; if (!wF) break;
+    sumB += t * hist2[t];
+    const mB = sumB / wB, mF = (sum - sumB) / wF;
+    const btw = wB * wF * (mB - mF) * (mB - mF);
+    if (btw > maxVar) { maxVar = btw; thr = t; }
+  }
+  const gc = document.createElement('canvas'); gc.width = cw; gc.height = ch;
+  const gctx = gc.getContext('2d'); const gimg = gctx.createImageData(cw, ch); const gd = gimg.data;
+  const oc = document.createElement('canvas'); oc.width = cw; oc.height = ch;
+  const octx = oc.getContext('2d'); const oimg = octx.createImageData(cw, ch); const od = oimg.data;
+  /* Otsu 이미지는 3×3 박스 블러로 잡음 제거 후 이진화 */
+  for (let y = 0; y < ch; y++) {
+    const y0 = y > 0 ? y - 1 : 0, y1 = y < ch - 1 ? y + 1 : ch - 1;
+    for (let x = 0; x < cw; x++) {
+      const i = y * cw + x, j = i * 4;
+      const v = vArr[i];
+      gd[j] = gd[j + 1] = gd[j + 2] = v; gd[j + 3] = 255;
+      const x0 = x > 0 ? x - 1 : 0, x1 = x < cw - 1 ? x + 1 : cw - 1;
+      let s = 0;
+      for (let yy = y0; yy <= y1; yy++) { const row = yy * cw; s += vArr[row + x0] + vArr[row + x] + vArr[row + x1]; }
+      const b = (s / 9) > thr ? 255 : 0;
+      od[j] = od[j + 1] = od[j + 2] = b; od[j + 3] = 255;
+    }
+  }
+  gctx.putImageData(gimg, 0, 0); octx.putImageData(oimg, 0, 0);
+  return { otsuUrl: oc.toDataURL('image/png'), grayUrl: gc.toDataURL('image/png'), thumbUrl: thumbUrl, w: cw, h: ch, scale: scale };
+}
+
+/* ---------- OCR 텍스트 파싱 (두 포맷 자동) ---------- */
+function ibOcrNormDate(y, m, d) {
+  y = Number(y); m = Number(m); d = Number(d);
+  if (!(y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return '';
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return '';
+  try { if (formatDate(dt) > todayISO()) return ''; } catch (e) {}
+  const p = function(n) { return (n < 10 ? '0' : '') + n; };
+  return y + '-' + p(m) + '-' + p(d);
+}
+function ibOcrDecimalsIn(line) {
+  /* 소수 한 자리 숫자만(예: 76.6, 32. 4). 괄호 안(참고 범위 59.9~81.1)과 날짜·정수 나열은 제외된다 */
+  const s = String(line || '');
+  const out = [];
+  const re = /(\d{1,3})\s*\.\s*(\d)(?!\d)/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const pre = s.slice(0, m.index);
+    const opens = (pre.match(/\(/g) || []).length, closes = (pre.match(/\)/g) || []).length;
+    if (opens > closes) continue; /* 괄호 안 숫자 */
+    out.push(Number(m[1] + '.' + m[2]));
+  }
+  return out;
+}
+function ibOcrFirstDecimal(line, lo, hi) {
+  const vals = ibOcrDecimalsIn(line).filter(function(v) { return aiApplyIn(v, lo, hi); });
+  return vals.length ? vals[0] : NaN;
+}
+/* 소수점이 빠진 3자리 정수(예: 766→76.6, 324→32.4)를 살려 읽는다. 숫자가 많은 스케일 줄·범위(992 ~)는 제외 */
+function ibOcrLooseDecimal(txt, lo, hi) {
+  const s = String(txt || '');
+  if ((s.match(/\d+/g) || []).length > 6) return [];
+  const out = [];
+  const toks = s.split(/\s+/).filter(Boolean);
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    const clean = t.replace(/[^\d.]/g, '');
+    if (!/^\d{3}$/.test(clean)) continue;
+    if (/[~\-–]/.test(t)) continue;
+    const nxt = toks[i + 1] || '';
+    if (/^[~\-–]/.test(nxt)) continue;
+    const v = Number(clean.slice(0, 2) + '.' + clean.slice(2));
+    if (aiApplyIn(v, lo, hi)) out.push(v);
+  }
+  return out;
+}
+function ibOcrStripParen(s) { return String(s || '').replace(/\([^)]*\)?/g, ' '); }
+function ibOcrTakeValue(txt, lo, hi) {
+  const clean = ibOcrStripParen(txt);
+  const v = ibOcrFirstDecimal(clean, lo, hi);
+  if (isFinite(v)) return v;
+  const lv = ibOcrLooseDecimal(clean, lo, hi);
+  return lv.length ? lv[0] : NaN;
+}
+/* 원문 줄에서 라벨(공백 무시) 뒤 ~ 다른 항목 라벨이 나오기 전까지의 원문 조각을 돌려준다 */
+function ibOcrSegmentAfterLabel(line, label, stops) {
+  const s = String(line || '');
+  const map = [];
+  for (let i = 0; i < s.length; i++) { if (!/\s/.test(s[i])) map.push(i); }
+  const c = map.map(function(i) { return s[i]; }).join('');
+  const pos = c.indexOf(label);
+  if (pos < 0) return null;
+  const rawEnd = map[pos + label.length - 1] + 1;
+  const rest = s.slice(rawEnd);
+  const rmap = [];
+  for (let i = 0; i < rest.length; i++) { if (!/\s/.test(rest[i])) rmap.push(i); }
+  const rc = rmap.map(function(i) { return rest[i]; }).join('');
+  let cut = rest.length;
+  (stops || []).forEach(function(k) { const p = rc.indexOf(k); if (p >= 0) cut = Math.min(cut, rmap[p]); });
+  return rest.slice(0, cut);
+}
+function ibOcrParseText(rawText) {
+  const text = String(rawText || '');
+  const rawLines = text.split(/\r?\n/).map(function(l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  const compAll = text.replace(/\s+/g, '');
+  const isSheet = /inbody270/i.test(compAll) || (/검사일시/.test(compAll) && /체성분분석/.test(compAll)) || /muscle-fatanalysis/i.test(compAll) || /skeletalmusclemass/i.test(compAll);
+  const isApp = /인바디검사요약/.test(compAll) || (/대시보드/.test(compAll) && /inbody/i.test(compAll)) || /헬스리포트/.test(compAll);
+  const format = isSheet ? 'sheet' : (isApp ? 'app' : 'unknown');
+
+  /* 결과지: 하단 신체변화(이력) 표 이후는 잘라낸다 — 과거 이력 숫자 혼입 방지 */
+  let lines = rawLines.slice();
+  if (format !== 'app') {
+    for (let i = 0; i < lines.length; i++) {
+      const c = lines[i].replace(/\s+/g, '');
+      if (/신체변화/.test(c) || /bodycompositionhistory/i.test(c)) { lines = lines.slice(0, i); break; }
+    }
+  }
+  const comp = lines.map(function(l) { return l.replace(/\s+/g, ''); });
+
+  let date = '', weight = NaN, smm = NaN, bfp = NaN;
+  let appRowOk = false;
+
+  /* 날짜 */
+  for (let i = 0; i < lines.length && !date; i++) {
+    let m = lines[i].match(/(20\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
+    if (m) { date = ibOcrNormDate(m[1], m[2], m[3]); if (date) break; }
+    m = lines[i].match(/(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\s*\+?\s*\d{1,2}\s*[:：]\s*\d{2}/);
+    if (m) { date = ibOcrNormDate(2000 + Number(m[1]), m[2], m[3]); if (date) break; }
+  }
+  if (!date) {
+    for (let i = 0; i < lines.length && !date; i++) {
+      const m = lines[i].match(/(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
+      if (m) date = ibOcrNormDate(2000 + Number(m[1]), m[2], m[3]);
+    }
+  }
+
+  const tryApp = function() {
+    /* 1) 차트 툴팁 "26.12.17 08:47 76.6kg" — 체중은 이 줄을 우선 신뢰 */
+    let kgW = NaN;
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      let m = l.match(/(\d{2,3})\s*\.\s*(\d)\d*\s*k\s*g/i);
+      if (m) { const v = Number(m[1] + '.' + m[2]); if (aiApplyIn(v, 20, 300)) { kgW = v; break; } }
+    }
+    if (!isFinite(kgW)) {
+      for (let i = 0; i < lines.length; i++) {
+        const m = lines[i].match(/\d{1,2}\s*[:：]\s*\d{2}\s+(\d{2,3})\s*\.\s*(\d)/);
+        if (m) { const v = Number(m[1] + '.' + m[2]); if (aiApplyIn(v, 20, 300)) { kgW = v; break; } }
+      }
+    }
+    if (isFinite(kgW)) weight = kgW;
+
+    /* 2) 카드 3칸: "체중 (kg) 골격근량 (kg) 체지방률 (%)" 다음 줄의 "76.6 32.4 24.8" (소수 한 자리 토큰 3개) */
+    let rowW = NaN;
+    for (let i = 0; i < lines.length - 1; i++) {
+      const c = comp[i];
+      if (/체중/.test(c) && /골격근량/.test(c) && /체지방률/.test(c)) {
+        const toks = lines[i + 1].split(/\s+/).map(function(t) { return t.replace(/[(),%]/g, ''); }).filter(function(t) { return /^\d{1,3}\.\d$/.test(t); }).map(Number);
+        if (toks.length >= 3 && aiApplyIn(toks[0], 20, 300) && aiApplyIn(toks[1], 5, 100) && aiApplyIn(toks[2], 3, 70)) {
+          rowW = toks[0];
+          if (!aiApplyIn(weight, 20, 300)) weight = toks[0];
+          if (!aiApplyIn(smm, 5, 100)) smm = toks[1];
+          if (!aiApplyIn(bfp, 3, 70)) bfp = toks[2];
+          appRowOk = true;
+          break;
+        }
+      }
+    }
+    /* 3) 골격근량·체지방률 두 라벨만 있는 줄 + 다음 줄 두 숫자 */
+    if (!aiApplyIn(smm, 5, 100) || !aiApplyIn(bfp, 3, 70)) {
+      for (let i = 0; i < lines.length - 1; i++) {
+        if (/골격근량/.test(comp[i]) && /체지방[률를릎]/.test(comp[i])) {
+          const next = ibOcrDecimalsIn(lines[i + 1]);
+          const a1 = next.find(function(v) { return aiApplyIn(v, 5, 100); });
+          const a2 = next.slice().reverse().find(function(v) { return aiApplyIn(v, 3, 70); });
+          if (!aiApplyIn(smm, 5, 100) && isFinite(a1)) smm = a1;
+          if (!aiApplyIn(bfp, 3, 70) && isFinite(a2) && a2 !== a1) bfp = a2;
+          if (aiApplyIn(smm, 5, 100) && aiApplyIn(bfp, 3, 70)) break;
+        }
+      }
+    }
+    /* 4) 라벨별 소수 찾기 */
+    const labelFind = function(re, lo, hi, preferLast) {
+      for (let i = 0; i < lines.length; i++) {
+        if (!re.test(comp[i])) continue;
+        let vals = ibOcrDecimalsIn(lines[i]).filter(function(v) { return aiApplyIn(v, lo, hi); });
+        if (!vals.length && i + 1 < lines.length) vals = ibOcrDecimalsIn(lines[i + 1]).filter(function(v) { return aiApplyIn(v, lo, hi); });
+        if (vals.length) return preferLast ? vals[vals.length - 1] : vals[0];
+      }
+      return NaN;
+    };
+    if (!aiApplyIn(smm, 5, 100)) smm = labelFind(/골격근량/, 5, 100, false);
+    if (!aiApplyIn(bfp, 3, 70)) bfp = labelFind(/체지방[률를릎]/, 3, 70, true);
+    if (!aiApplyIn(weight, 20, 300)) weight = labelFind(/체중/, 20, 300, false);
+
+    /* 카드 3칸 값이 온전하고 kg 줄 체중과 일치할 때만 1패스 결과를 신뢰 */
+    appRowOk = appRowOk && (!isFinite(kgW) || Math.abs(kgW - rowW) < 0.05);
+  };
+
+  const trySheet = function() {
+    /* 체중: '체중' 라벨 뒤 ~ 적정체중 등 다른 열 전까지. 없으면 다음 줄 */
+    if (!aiApplyIn(weight, 20, 300)) {
+      for (let i = 0; i < lines.length && !aiApplyIn(weight, 20, 300); i++) {
+        const c = comp[i];
+        const posC = c.indexOf('체중');
+        if (posC < 0) continue;
+        if (/체중조절|체중변화|표준체중|체중감량|현재체중/.test(c)) continue;
+        if (/적정$|표준$|현재$/.test(c.slice(0, posC))) continue; /* 적정체중·표준체중의 일부 */
+        const seg = ibOcrSegmentAfterLabel(lines[i], '체중', ['적정체중', '체중조절', '표준체중', '체수분', '골격근', '체지방']);
+        if (seg === null) continue;
+        let v = ibOcrTakeValue(seg, 20, 300);
+        if (!isFinite(v) && i + 1 < lines.length) v = ibOcrTakeValue(lines[i + 1], 20, 300);
+        if (isFinite(v)) { weight = v; break; }
+      }
+      if (!aiApplyIn(weight, 20, 300)) {
+        for (let i = 0; i < lines.length; i++) {
+          if (!/weight|werght/i.test(comp[i])) continue;
+          const v = ibOcrTakeValue(lines[i], 20, 300);
+          if (isFinite(v)) { weight = v; break; }
+        }
+      }
+    }
+    /* 골격근량: '골격근량'(OCR 골격근랑 등) 라벨 줄 뒤 ~ 다음 1~2줄 */
+    if (!aiApplyIn(smm, 5, 100)) {
+      for (let i = 0; i < lines.length; i++) {
+        if (!/골격근[량랑향]/.test(comp[i])) continue;
+        let v = ibOcrTakeValue(lines[i], 5, 100);
+        if (!isFinite(v)) {
+          for (let k = 1; k <= 2 && i + k < lines.length; k++) {
+            if (/체지방량|체중|체지방[률를릎]|골격근[량랑향]/.test(comp[i + k])) break;
+            v = ibOcrTakeValue(lines[i + k], 5, 100);
+            if (isFinite(v)) break;
+          }
+        }
+        if (isFinite(v)) { smm = v; break; }
+      }
+    }
+    /* 체지방률: '체지방률'(OCR 체지방를) 또는 Percent Body Fat 라벨 줄과 다음 1~2줄 */
+    if (!aiApplyIn(bfp, 3, 70)) {
+      for (let i = 0; i < lines.length; i++) {
+        const c = comp[i];
+        const kr = /체지방[률를릎]/.test(c);
+        const en = /percent[a-z]{0,10}fat/i.test(c);
+        if (!kr && !en) continue;
+        if (kr && /체지방량/.test(c) && !/체지방[률를릎]/.test(c.replace(/체지방량/g, ''))) continue;
+        let v = ibOcrTakeValue(lines[i], 3, 70);
+        if (!isFinite(v)) {
+          for (let k = 1; k <= 2 && i + k < lines.length; k++) {
+            if (/체지방량|골격근[량랑향]|체중/.test(comp[i + k])) break;
+            v = ibOcrTakeValue(lines[i + k], 3, 70);
+            if (isFinite(v)) break;
+          }
+        }
+        if (isFinite(v)) { bfp = v; break; }
+      }
+    }
+  };
+
+  if (format === 'app') tryApp();
+  else if (format === 'sheet') trySheet();
+  else { tryApp(); trySheet(); }
+
+  const all3 = aiApplyIn(weight, 20, 300) && aiApplyIn(smm, 5, 100) && aiApplyIn(bfp, 3, 70);
+  const reliable = (format === 'app') ? appRowOk : all3;
+  return { format: format, date: date, weight: weight, smm: smm, bfp: bfp, reliable: reliable, rawText: text };
+}
+function ibOcrMergeParsed(a, b, preferB) {
+  const pick = function(key, lo, hi) {
+    const va = a[key], vb = b[key];
+    const okA = aiApplyIn(va, lo, hi), okB = aiApplyIn(vb, lo, hi);
+    if (preferB) return okB ? vb : va;
+    return okA ? va : vb;
+  };
+  return {
+    format: (a.format && a.format !== 'unknown') ? a.format : (b.format || 'unknown'),
+    date: a.date || b.date || '',
+    weight: pick('weight', 20, 300),
+    smm: pick('smm', 5, 100),
+    bfp: pick('bfp', 3, 70),
+    reliable: !!(a.reliable || b.reliable),
+    rawText: (a.rawText || '') + (b.rawText ? '\n--- 2차 ---\n' + b.rawText : '')
+  };
+}
+
+/* ---------- 파일 선택 → OCR 실행 ---------- */
+async function onInbodyOcrFileChange(ev) {
+  const f = ev && ev.target && ev.target.files && ev.target.files[0];
+  try { if (ev && ev.target) ev.target.value = ''; } catch (e) {}
+  if (!f) return;
+  const okType = /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|bmp|heic|heif)$/i.test(f.name || '');
+  if (!okType) { showToast('이미지 파일을 선택해 주세요'); return; }
+  const jobId = ++ibOcrJobId;
+  const firstLoad = !ibOcrWorker;
+  ibOcrSetBusy(true, ibOcrProgressHtml());
+  ibOcrUpdateProgress('사진 준비 중…', '', 2);
+  ibOcrProgressCb = function(m) {
+    if (jobId !== ibOcrJobId) return;
+    const st = String((m && m.status) || '');
+    const p = Math.max(0, Math.min(1, Number(m && m.progress) || 0));
+    if (st === 'recognizing text') {
+      ibOcrUpdateProgress('사진 읽는 중… ' + Math.round(p * 100) + '%', '', 35 + p * 65);
+    } else if (/loading|initializ/i.test(st)) {
+      ibOcrUpdateProgress('인식 엔진 불러오는 중… ' + Math.round(p * 100) + '%',
+        firstLoad ? '처음 한 번만 내려받습니다 (약 20MB · 다음부터는 바로 실행됩니다)' : '잠시만 기다려 주세요', Math.max(1, p * 35));
+    }
+  };
+  try {
+    const images = await ibOcrPrepareImages(f);
+    if (jobId !== ibOcrJobId) return;
+    const worker = await ibOcrGetWorker();
+    if (jobId !== ibOcrJobId) return;
+    const r1 = await worker.recognize(images.otsuUrl);
+    if (jobId !== ibOcrJobId) return;
+    let parsed = ibOcrParseText(r1 && r1.data ? r1.data.text : '');
+    let pass = 1;
+    const missing3 = !aiApplyIn(parsed.weight, 20, 300) || !aiApplyIn(parsed.smm, 5, 100) || !aiApplyIn(parsed.bfp, 3, 70);
+    if (missing3 || !parsed.reliable) {
+      ibOcrUpdateProgress('사진 다시 읽는 중…', '일부 숫자를 놓쳐 다른 방식으로 한 번 더 읽습니다', 55);
+      ibOcrProgressCb = function(m) {
+        if (jobId !== ibOcrJobId) return;
+        const st = String((m && m.status) || '');
+        const p = Math.max(0, Math.min(1, Number(m && m.progress) || 0));
+        if (st === 'recognizing text') ibOcrUpdateProgress('사진 다시 읽는 중… ' + Math.round(p * 100) + '%', '일부 숫자를 놓쳐 다른 방식으로 한 번 더 읽습니다', 55 + p * 45);
+      };
+      const r2 = await worker.recognize(images.grayUrl);
+      if (jobId !== ibOcrJobId) return;
+      const parsed2 = ibOcrParseText(r2 && r2.data ? r2.data.text : '');
+      parsed = ibOcrMergeParsed(parsed, parsed2, !parsed.reliable);
+      pass = 2;
+    }
+    ibOcrSetBusy(false);
+    ibOcrSheetState = {
+      thumbUrl: images.thumbUrl || '',
+      format: parsed.format || 'unknown',
+      values: {
+        date: parsed.date || '',
+        weight: aiApplyIn(parsed.weight, 20, 300) ? String(parsed.weight) : '',
+        smm: aiApplyIn(parsed.smm, 5, 100) ? String(parsed.smm) : '',
+        bfp: aiApplyIn(parsed.bfp, 3, 70) ? String(parsed.bfp) : ''
+      },
+      rawText: parsed.rawText || '',
+      dupChoice: 'overwrite',
+      pass: pass
+    };
+    openSheet(ibOcrConfirmSheetHtml());
+    ibOcrOnFieldChange();
+    const got = ['date', 'weight', 'smm', 'bfp'].filter(function(k) { return ibOcrSheetState && ibOcrSheetState.values[k] !== ''; }).length;
+    if (got === 0) showToast('숫자를 읽지 못했습니다 · 직접 입력해 주세요');
+    else showToast('사진에서 ' + got + '개 항목을 읽었습니다 · 확인 후 저장하세요');
+  } catch (err) {
+    if (jobId !== ibOcrJobId) return; /* 취소됨 */
+    const offline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+    const title = offline ? '인터넷 연결이 필요합니다 · 직접 입력해 주세요' : '사진을 읽지 못했습니다 · 직접 입력해 주세요';
+    const sub = offline ? '인식 엔진은 처음 한 번만 내려받습니다 (약 20MB)' : ('다른 사진으로 다시 시도하거나 직접 입력해 주세요' + (err && err.message ? ' (' + String(err.message) + ')' : ''));
+    ibOcrSetBusy(true, '<div class="ib-ocr-prog-top"><div style="min-width:0;flex:1;"><div class="ib-ocr-prog-txt">' + aiApplyEsc(title) + '</div><div class="ib-ocr-prog-sub">' + aiApplyEsc(sub) + '</div></div>'
+      + '<button type="button" class="ib-ocr-cancel" onclick="ibOcrManualFallback()">직접 입력</button></div>');
+    showToast(title);
+  }
+}
+
+/* ---------- 확인·수정 시트 ---------- */
+function ibOcrFormatBadge(fmt) {
+  if (fmt === 'sheet') return '<span class="badge b-teal b-txt">InBody270 결과지</span>';
+  if (fmt === 'app') return '<span class="badge b-teal b-txt">인바디 앱 캡처</span>';
+  return '<span class="badge b-muted b-txt">형식 자동 감지</span>';
+}
+function ibOcrConfirmSheetHtml() {
+  const st = ibOcrSheetState || { values: {}, format: 'unknown', thumbUrl: '' };
+  const v = st.values || {};
+  const esc = aiApplyEsc;
+  const val = function(k) { return esc(v[k] === undefined || v[k] === null ? '' : v[k]); };
+  const miss = function(k) { return (v[k] === '' || v[k] === undefined || v[k] === null) ? ' is-missing' : ''; };
+  const found = ['date', 'weight', 'smm', 'bfp'].filter(function(k) { return v[k] !== '' && v[k] !== undefined && v[k] !== null; }).length;
+  return `
+    <div class="ib-ocr-sheet" role="dialog" aria-modal="true" aria-label="인바디 사진 인식 결과">
+      <div class="ai-sheet-head">
+        <div style="min-width:0;">
+          <h3 class="ai-sheet-title">인바디 사진 인식 결과</h3>
+          <div class="ai-sheet-sub">값을 확인하고 필요하면 고친 뒤 저장하세요 (${found}/4개 인식)</div>
+        </div>
+        <button type="button" class="ai-sheet-close" onclick="closeSheet()" aria-label="닫기">✕</button>
+      </div>
+      <div class="ai-sheet-body">
+        <div class="ib-ocr-top">
+          ${st.thumbUrl ? '<img class="ib-ocr-thumb" id="ib-ocr-thumb" src="' + st.thumbUrl + '" alt="첨부한 인바디 사진 (탭하면 크게 보기)" onclick="ibOcrZoom()">' : ''}
+          <div class="ib-ocr-meta">
+            <div class="ib-ocr-badge-row">${ibOcrFormatBadge(st.format)}${st.pass === 2 ? '<span class="badge b-muted b-txt">2회 인식 보정</span>' : ''}</div>
+            <div class="cap">글자가 수평이 되도록 정면에서 밝게 찍어 주세요 · 잘못 읽힌 값은 여기서 바로 수정할 수 있습니다.</div>
+          </div>
+        </div>
+        <div class="ib-ocr-fields">
+          <div class="ib-field${miss('date')}"><label>날짜</label><input type="date" id="ib-ocr-date" value="${val('date')}" max="${todayISO()}" onchange="ibOcrOnFieldChange()"></div>
+          <div class="ib-field${miss('weight')}"><label>체중 (kg)</label><input type="number" step="0.1" inputmode="decimal" id="ib-ocr-weight" value="${val('weight')}" placeholder="${v.weight ? '' : '직접 입력'}" oninput="ibOcrOnFieldChange()"></div>
+          <div class="ib-field${miss('smm')}"><label>골격근량 (kg)</label><input type="number" step="0.1" inputmode="decimal" id="ib-ocr-smm" value="${val('smm')}" placeholder="${v.smm ? '' : '직접 입력'}" oninput="ibOcrOnFieldChange()"></div>
+          <div class="ib-field${miss('bfp')}"><label>체지방률 (%)</label><input type="number" step="0.1" inputmode="decimal" id="ib-ocr-bfp" value="${val('bfp')}" placeholder="${v.bfp ? '' : '직접 입력'}" oninput="ibOcrOnFieldChange()"></div>
+        </div>
+        <div id="ib-ocr-dup" class="ib-ocr-dup" style="display:none;"></div>
+        <div id="ib-ocr-err" class="ib-ocr-err" style="display:none;" role="alert"></div>
+        <div class="cap" style="line-height:1.5;">체중·골격근량·체지방률이 함께 있으면 체성분 기록으로, 체중만 있으면 체중 기록으로 저장됩니다.</div>
+      </div>
+      <div class="ai-sheet-foot">
+        <button type="button" class="btn-volt" id="ib-ocr-save-btn" onclick="saveInbodyOcrRecord()">해당 날짜에 저장</button>
+        <button type="button" class="btn-out" onclick="openInbodyOcrPicker()">다시 선택</button>
+      </div>
+      ${st.thumbUrl ? '<div id="ib-ocr-zoom" class="ib-ocr-zoom-bg" style="display:none;" onclick="this.style.display=\'none\'"><img src="' + st.thumbUrl + '" alt="인바디 사진 크게 보기"></div>' : ''}
+    </div>`;
+}
+function ibOcrZoom() {
+  const z = document.getElementById('ib-ocr-zoom');
+  if (z) z.style.display = 'flex';
+}
+function ibOcrOnFieldChange() {
+  const st = ibOcrSheetState; if (!st) return;
+  const fieldPairs = [['ib-ocr-date', 'date'], ['ib-ocr-weight', 'weight'], ['ib-ocr-smm', 'smm'], ['ib-ocr-bfp', 'bfp']];
+  fieldPairs.forEach(function(pair) {
+    const el = document.getElementById(pair[0]); if (!el) return;
+    const f = el.closest ? el.closest('.ib-field') : null;
+    const empty = !String(el.value || '').trim();
+    if (f) f.classList.toggle('is-missing', empty);
+    if (empty) el.setAttribute('placeholder', '직접 입력');
+  });
+  const dtEl = document.getElementById('ib-ocr-date');
+  const dt = dtEl ? dtEl.value : '';
+  const ex = (dt && state.inbody && Array.isArray(state.inbody.history)) ? state.inbody.history.find(function(x) { return x && x.date === dt; }) : null;
+  const wrap = document.getElementById('ib-ocr-dup');
+  const saveBtn = document.getElementById('ib-ocr-save-btn');
+  if (wrap) {
+    if (!ex) { wrap.style.display = 'none'; wrap.innerHTML = ''; }
+    else {
+      const bits = [ex.weight + 'kg'];
+      if (Number(ex.smm) > 0) bits.push('골격근 ' + ex.smm + 'kg');
+      if (Number(ex.bfp) > 0) bits.push('체지방 ' + ex.bfp + '%');
+      const keep = st.dupChoice === 'keep';
+      wrap.style.display = 'block';
+      wrap.innerHTML = '<div class="ib-ocr-dup-t">' + aiApplyEsc(dt) + ' 기록이 이미 있습니다 · 현재 ' + aiApplyEsc(bits.join(' / ')) + '</div>'
+        + '<div class="ib-ocr-dup-sub">새로 읽은 값으로 덮어쓸지, 기존 기록을 유지할지 선택하세요.</div>'
+        + '<div class="seg" role="radiogroup" aria-label="중복 날짜 처리">'
+        + '<button type="button" class="seg-b' + (keep ? '' : ' active') + '" id="ib-ocr-dup-over" role="radio" aria-checked="' + (keep ? 'false' : 'true') + '" onclick="ibOcrSetDupChoice(\'overwrite\')">덮어쓰기</button>'
+        + '<button type="button" class="seg-b' + (keep ? ' active' : '') + '" id="ib-ocr-dup-keep" role="radio" aria-checked="' + (keep ? 'true' : 'false') + '" onclick="ibOcrSetDupChoice(\'keep\')">기존 유지</button>'
+        + '</div>';
+    }
+  }
+  if (saveBtn) {
+    const blocked = !!ex && st.dupChoice === 'keep';
+    saveBtn.disabled = blocked;
+    saveBtn.textContent = blocked ? '기존 기록 유지 중' : '해당 날짜에 저장';
+  }
+}
+function ibOcrSetDupChoice(c) {
+  if (ibOcrSheetState) ibOcrSheetState.dupChoice = (c === 'keep') ? 'keep' : 'overwrite';
+  ibOcrOnFieldChange();
+}
+function saveInbodyOcrRecord() {
+  const st = ibOcrSheetState; if (!st) return;
+  const errEl = document.getElementById('ib-ocr-err');
+  const showErr = function(msg) { if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; } };
+  const hideErr = function() { if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; } };
+  hideErr();
+  const dtEl = document.getElementById('ib-ocr-date');
+  const wEl = document.getElementById('ib-ocr-weight');
+  const sEl = document.getElementById('ib-ocr-smm');
+  const bEl = document.getElementById('ib-ocr-bfp');
+  const dt = dtEl ? String(dtEl.value || '') : '';
+  const w = wEl ? Number(wEl.value) : NaN;
+  const rawS = sEl ? String(sEl.value).trim() : '';
+  const rawB = bEl ? String(bEl.value).trim() : '';
+  const smm = rawS === '' ? null : Number(rawS);
+  const bfp = rawB === '' ? null : Number(rawB);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) { showErr('날짜를 입력해 주세요'); try { dtEl && dtEl.focus(); } catch (e) {} return; }
+  if (dt > todayISO()) { showErr('오늘 이후 날짜는 저장할 수 없습니다'); return; }
+  if (!isFinite(w) || w < 20 || w > 300) { showErr('체중은 20~300kg 사이로 입력해 주세요'); try { wEl && wEl.focus(); } catch (e) {} return; }
+  if (smm !== null && (!isFinite(smm) || smm < 5 || smm > 100)) { showErr('골격근량은 5~100kg 사이로 입력해 주세요'); try { sEl && sEl.focus(); } catch (e) {} return; }
+  if (bfp !== null && (!isFinite(bfp) || bfp < 3 || bfp > 70)) { showErr('체지방률은 3~70% 사이로 입력해 주세요'); try { bEl && bEl.focus(); } catch (e) {} return; }
+  if (!state.inbody || typeof state.inbody !== 'object') state.inbody = {};
+  const hist = state.inbody.history = Array.isArray(state.inbody.history) ? state.inbody.history : [];
+  const existing = hist.find(function(x) { return x && x.date === dt; });
+  if (existing && st.dupChoice === 'keep') { showErr('기존 기록을 유지하려면 다른 날짜를 선택하거나 "덮어쓰기"를 골라 주세요'); return; }
+  const isFull = (smm !== null) || (bfp !== null);
+  if (existing) {
+    existing.weight = w;
+    if (smm !== null) existing.smm = smm;
+    if (bfp !== null) existing.bfp = bfp;
+    existing.type = (Number(existing.smm) > 0 || Number(existing.bfp) > 0) ? 'inbody' : 'weight';
+  } else {
+    hist.push(isFull ? { date: dt, weight: w, smm: smm, bfp: bfp, type: 'inbody' } : { date: dt, weight: w, smm: null, bfp: null, type: 'weight' });
+  }
+  try { syncLatestInbodyFromHistory(); } catch (e) {}
+  try { saveState(); } catch (e) {}
+  ibOcrSheetState = null;
+  try { closeSheet(); } catch (e) {}
+  try { renderBodyTab(); } catch (e) {}
+  try { renderNutritionCard(); } catch (e) {}
+  try { renderToday(); } catch (e) {}
+  if (typeof activeSession !== 'undefined' && activeSession) { try { renderSessionStudio(); } catch (e) {} }
+  showToast(dt + (isFull ? ' 체성분 저장 완료' : ' 체중 저장 완료'));
 }
 
 /* v5.47 — 안드로이드 홈 화면 위젯 연결(웹/아이폰은 no-op) */

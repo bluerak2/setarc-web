@@ -1,5 +1,5 @@
-// build 2026-12-19 · SETARC v5.63 (data/backup single-column buttons · calendar weekly count color · exercise picker muscle sub-filters)
-const CACHE_NAME = 'setarc-v5.63';
+// build 2026-12-19 · SETARC v5.64 (AI apply round-trip setarc-apply · InBody OCR auto input)
+const CACHE_NAME = 'setarc-v5.64';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png'];
 
 self.addEventListener('install', e => {
