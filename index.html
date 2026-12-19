@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.64</title>
+  <title>SETARC v5.65</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -5726,7 +5726,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.64 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.65 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5810,7 +5810,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.64';
+const APP_VERSION = '5.65';
 const APP_BUILD_DATE = '2026.12.19';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -10239,16 +10239,18 @@ function hasInbodyData(ib = state.inbody) {
 }
 
 const PROTEIN_FOODS = [
-  { id: 'whey', name: '단백질 보충제 (1스쿱)', grams: 24, desc: '유청/분리유청 쉐이크 1회분' },
-  { id: 'chicken', name: '닭가슴살 (50g)', grams: 11, desc: '닭가슴살 50g 기준' },
-  { id: 'egg1', name: '삶은 계란 (1개)', grams: 6, desc: '전란 1알 기준' },
-  { id: 'nuts', name: '견과류 (1봉)', grams: 4, desc: '하루견과 20~25g 1봉 기준' },
-  { id: 'pbar', name: '단백질바 (1개)', grams: 15, desc: '시중 프로틴바 평균 함량' },
   { id: 'grill', name: '고기 구이 (1인분)', grams: 30, desc: '삼겹·목살·소고기 150~180g 기준' },
   { id: 'sashimi', name: '생선회 (1인분)', grams: 28, desc: '광어·연어 등 회 150g 기준' },
+  { id: 'whey', name: '단백질 보충제 (1스쿱)', grams: 24, desc: '유청/분리유청 쉐이크 1회분' },
+  { id: 'drink', name: '단백질 음료 (1팩)', grams: 20, desc: '편의점 RTD 음료 1팩 기준' },
+  { id: 'pbar', name: '단백질바 (1개)', grams: 20, desc: '시중 프로틴바 평균 함량' },
   { id: 'fish', name: '연어 · 참치캔 · 두부', grams: 20, desc: '참치 1캔 / 두부 반모 / 생선 1토막' },
   { id: 'pasta', name: '파스타 · 일반 한식 식사', grams: 16, desc: '면·밥+반찬 1끼 기본 단백질' },
-  { id: 'greek', name: '그릭요거트 · 우유 · 두유', grams: 10, desc: '그릭요거트 100g 또는 고단백 두유 1팩' }
+  { id: 'chicken', name: '닭가슴살 (50g)', grams: 11, desc: '닭가슴살 50g 기준' },
+  { id: 'greek', name: '그릭요거트 · 우유 · 두유', grams: 10, desc: '그릭요거트 100g 또는 고단백 두유 1팩' },
+  { id: 'egg1', name: '삶은 계란 (1개)', grams: 6, desc: '전란 1알 기준' },
+  { id: 'nuts', name: '견과류 (1봉)', grams: 4, desc: '하루견과 20~25g 1봉 기준' },
+  { id: 'creatine', name: '크레아틴 (1회분)', grams: 3, desc: '크레아틴 1회분 기준' }
 ];
 
 let state = {
@@ -10828,7 +10830,7 @@ function openProteinSheet() {
     </div>
 
     <div style="display:flex;gap:6px;margin-bottom:14px;">
-      <input id="custom-food-name" placeholder="음식명 (예: 제육덮밥)" style="flex:1;height:40px;padding:0 11px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:14.3px;" />
+      <input id="custom-food-name" placeholder="음식명 (예: 제육덮밥)" style="flex:1;min-width:0;height:40px;padding:0 11px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:14.3px;" />
       <input id="custom-food-g" type="number" placeholder="g" style="width:68px;height:40px;padding:0 8px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:14.9px;font-weight:600;text-align:center;" />
       <button onclick="addCustomFoodProtein()" style="padding:0 14px;height:40px;border-radius:10px;background:var(--teal);color:var(--on-brand);font-size:14.3px;font-weight:700;">추가</button>
     </div>
@@ -24897,6 +24899,7 @@ const AI_REP_OPTS = [
 ];
 const AI_REP_SUMMARY_THRESHOLD = 40;
 const AI_REP_LONG_CHARS = 15000;
+const AI_REP_DETAIL_DAYS = 30; /* v5.65 — 기준 종료일(to)부터 최근 1달(30일)은 세트 상세 기본 포함 */
 
 function aiRepShiftISO(iso, days) {
   const d = parseDate(iso); d.setDate(d.getDate() + days); return formatDate(d);
@@ -25160,6 +25163,12 @@ function aiRepSectionRequest() {
   const a = uiState.aiRep || {};
   const lines = ['## 분석 요청'];
   lines.push('아래 기록과 체성분 추세를 근거로 지금 훈련에서 잘하고 있는 점과 개선할 점, 앞으로의 운동 방식·강도·볼륨·종목 조정안을 제안해 주세요. 목표(' + aiRepGoalPhrase() + ') 달성을 위한 다음 4주 우선순위도 날짜와 수치 근거와 함께 정리해 주세요. 기록에 없는 내용은 추측하지 말고, 근거가 부족하면 판단하기 어렵다고 알려 주세요.');
+  const rEnd = a.end || todayISO(), rStart = a.start || todayISO();
+  const rDetailFrom = aiRepShiftISO(rEnd, -AI_REP_DETAIL_DAYS);
+  const rCount = aiRepWorkoutsIn(rStart, rEnd).length;
+  const rSummaryOn = (a.summaryPref === null || a.summaryPref === undefined) ? rCount > AI_REP_SUMMARY_THRESHOLD : !!a.summaryPref;
+  if (rSummaryOn && rDetailFrom > rStart) lines.push('- 기록 표기: 최근 30일(' + rDetailFrom + '~' + rEnd + ') 세션은 종목별 세트 상세(무게×횟수, RIR, 웜업 여부), 그 이전은 1줄 요약입니다.');
+  else lines.push('- 기록 표기: 모든 세션은 종목별 세트 상세(무게×횟수, RIR, 웜업 여부)입니다.');
   const q = String(a.q || '').replace(/\s+/g, ' ').trim();
   if (q) lines.push('- 추가 질문: ' + q);
   lines.push('');
@@ -25191,8 +25200,8 @@ function aiRepCompute() {
     if (hasDumbbell) legend += '; 덤벨 무게=한 손 기준, 볼륨=양손 합산';
     legend += ')*';
     lines.push(legend);
-    const detailFrom = aiRepShiftISO(end, -13);
-    if (summaryOn) lines.push('*(기록이 많아 기간의 최근 14일(' + detailFrom + '~' + end + ')만 세트 상세, 그 이전은 1줄 요약)*');
+    const detailFrom = aiRepShiftISO(end, -AI_REP_DETAIL_DAYS);
+    if (summaryOn) lines.push('*(기록이 많아 기간의 최근 30일(' + detailFrom + '~' + end + ')만 세트 상세, 그 이전은 1줄 요약)*');
     wl.forEach(function(w) {
       if (summaryOn && w.date < detailFrom) lines.push(aiRepSessionSummary(w));
       else lines.push(aiRepSessionFull(w));
@@ -25239,7 +25248,7 @@ function aiRepSheetHtml() {
           </button>
         </div>
         <div class="ai-sec">
-          <div class="ai-sec-lbl">포함 항목 <span class="ai-sec-hint">운동 기록은 항상 포함</span></div>
+          <div class="ai-sec-lbl">포함 항목 <span class="ai-sec-hint">운동 기록(최근 1달 세트 상세)은 항상 포함</span></div>
           <div class="ai-toggle-row">${optsHtml}</div>
           <input type="text" id="ai-rep-q" class="ai-q-input" maxlength="120" placeholder="추가 질문 (선택) — 예: 정체기 돌파나 종목 교체 추천해줘" value="${qesc}" oninput="aiRepOnQInput(this.value)">
         </div>
@@ -25254,7 +25263,7 @@ function aiRepSheetHtml() {
           </div>
           <div id="ai-rep-longnote" class="ai-longnote" style="display:none;"></div>
           <label id="ai-rep-sumrow" class="ai-sumrow" style="display:none;">
-            <input type="checkbox" id="ai-rep-summary" onchange="aiRepToggleSummary(this.checked)"> <span>세션 요약 모드 <span class="ai-sumrow-hint">— 최근 14일만 세트 상세, 이전은 1줄 요약</span></span>
+            <input type="checkbox" id="ai-rep-summary" onchange="aiRepToggleSummary(this.checked)"> <span>세션 요약 모드 <span class="ai-sumrow-hint">— 최근 30일만 세트 상세, 이전은 1줄 요약</span></span>
           </label>
           <div id="ai-rep-preview" class="ai-preview" style="display:${a.previewOpen ? 'block' : 'none'};"></div>
         </div>
@@ -25517,7 +25526,7 @@ function setVolRange(v) {
 }
 
 /* =========================================================================
-   SETARC v5.64 — 기능 A · AI 개선안(setarc-apply) 왕복 적용
+   SETARC v5.64 — 기능 A · AI 개선안(setarc-apply) 왕복 적용 (v5.65: 순수 JSON·json 펜스 인식, 최근 1달 세트 상세)
    · AI 리포트 끝의 ```setarc-apply JSON 블록을 붙여넣어 검증 → 항목별
      적용 전 → 후 미리보기(체크박스 · 대안 라디오) → 선택 적용 → 되돌리기(Undo)
    · state.aiApply = { lastHash, reportPeriod, appliedAt } (메타만 저장)
@@ -25583,8 +25592,9 @@ function aiApplyRestTxt(sec) {
   return m > 0 ? (m + '분' + (r ? ' ' + r + '초' : '')) : (r + '초');
 }
 
-/* ---------- 펜스 블록 추출 & JSON 파싱 ---------- */
+/* ---------- 펜스 블록 추출 & JSON 파싱 (v5.65: 순수 JSON·json 펜스 허용) ---------- */
 function aiApplyExtractBlocks(text) {
+  /* 1순위: ```setarc-apply 펜스 (기존 방식, 여러 개면 마지막 유효 블록) */
   const src = String(text || '');
   const out = [];
   const re = /```[ \t]*setarc-apply[ \t]*\r?\n?([\s\S]*?)```/g;
@@ -25598,21 +25608,118 @@ function aiApplyExtractBlocks(text) {
   }
   return out;
 }
-function aiApplyParseText(text) {
-  const blocks = aiApplyExtractBlocks(text);
-  if (!blocks.length) return { ok: false, error: 'setarc-apply 블록을 찾지 못했습니다. AI 답변 끝의 ```setarc-apply … ``` 블록이 들어 있는 전체 답변을 붙여넣어 주세요.' };
-  let parseErr = '';
+function aiApplyExtractJsonBlocks(text) {
+  /* 2순위: ```json · 무언어 ``` 펜스 중 setarc.apply/v1을 포함하는 블록 */
+  const src = String(text || '');
+  const out = [];
+  const re = /```[^\S\r\n]*([^\s`]*)[^\S\r\n]*\r?\n?([\s\S]*?)```/g;
+  let m, last = 0;
+  while ((m = re.exec(src))) {
+    last = re.lastIndex;
+    let lang = String(m[1] || '').toLowerCase();
+    let body = String(m[2] || '');
+    if (lang.charAt(0) === '{') { body = lang + body; lang = ''; }
+    if (lang !== '' && lang !== 'json') continue;
+    if (body.indexOf(AI_APPLY_SCHEMA) >= 0) out.push(body);
+  }
+  /* 닫는 펜스가 잘린 마지막 ```json · 무언어 블록 — 앞의 닫힌 다른 코드 펜스(python 등)에 가려지지 않도록 꼬리만 검사 */
+  const tail = src.slice(last);
+  const m2 = /```[^\S\r\n]*([^\s`]*)[^\S\r\n]*\r?\n?([\s\S]*)$/.exec(tail);
+  if (m2) {
+    let lang2 = String(m2[1] || '').toLowerCase();
+    let body2 = String(m2[2] || '');
+    if (lang2.charAt(0) === '{') { body2 = lang2 + body2; lang2 = ''; }
+    if ((lang2 === '' || lang2 === 'json') && body2.indexOf(AI_APPLY_SCHEMA) >= 0) out.push(body2);
+  }
+  return out;
+}
+function aiApplyIgnoredRanges(src) {
+  /* 3순위 스캔에서 제외할 코드 펜스(python 등 JSON·무언어·setarc-apply가 아닌 것) */
+  const ranges = [];
+  const re = /```[^\S\r\n]*([^\s`]*)[^\S\r\n]*\r?\n?[\s\S]*?```/g;
+  let m, last = 0;
+  while ((m = re.exec(src))) {
+    const lang = String(m[1] || '').toLowerCase();
+    if (lang !== '' && lang !== 'json' && lang !== 'setarc-apply') ranges.push([m.index, re.lastIndex]);
+    last = re.lastIndex;
+  }
+  const tail = src.slice(last);
+  const m2 = /```[^\S\r\n]*([^\s`]*)/.exec(tail);
+  if (m2) {
+    const lang2 = String(m2[1] || '').toLowerCase();
+    if (lang2 !== '' && lang2 !== 'json' && lang2 !== 'setarc-apply') ranges.push([last + m2.index, src.length]);
+  }
+  return ranges;
+}
+function aiApplyExtractBareJson(text) {
+  /* 3순위: 펜스 없이 붙여넣은 순수 JSON, 또는 본문 속 { ... } 균형 괄호 블록 */
+  const src = String(text || '');
+  const out = [];
+  const t = src.trim();
+  if (t && t.charAt(0) === '{' && t.charAt(t.length - 1) === '}') {
+    try {
+      const o = JSON.parse(t);
+      if (o && typeof o === 'object' && !Array.isArray(o)) return [t];
+    } catch (e) {}
+  }
+  let scan = src;
+  const ig = aiApplyIgnoredRanges(src);
+  if (ig.length) {
+    const arr = src.split('');
+    ig.forEach(function(r) { for (let i = r[0]; i < r[1] && i < arr.length; i++) arr[i] = ' '; });
+    scan = arr.join('');
+  }
+  const pairs = [];
+  const stack = [];
+  let inStr = false, esc = false;
+  for (let i = 0; i < scan.length; i++) {
+    const c = scan.charAt(i);
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') { inStr = true; continue; }
+    if (c === '{') stack.push(i);
+    else if (c === '}' && stack.length) pairs.push([stack.pop(), i]);
+  }
+  /* 문서 순서(시작 위치 오름차순)로 담는다 — aiApplyTryJsonBlocks가 뒤에서부터 시도해 "마지막 유효 JSON" 채택 */
+  pairs.sort(function(a, b) { return a[0] - b[0]; });
+  for (let k = 0; k < pairs.length; k++) {
+    const sub = src.slice(pairs[k][0], pairs[k][1] + 1);
+    if (sub.indexOf(AI_APPLY_SCHEMA) >= 0) out.push(sub);
+  }
+  return out;
+}
+function aiApplyTryJsonBlocks(blocks, st) {
   for (let i = blocks.length - 1; i >= 0; i--) {
     const b = String(blocks[i] || '');
     const s = b.indexOf('{'), e = b.lastIndexOf('}');
-    if (s < 0 || e <= s) { parseErr = '블록 안에 JSON 객체가 없습니다'; continue; }
+    if (s < 0 || e <= s) { st.parseErr = '블록 안에 JSON 객체가 없습니다'; continue; }
     let obj;
-    try { obj = JSON.parse(b.slice(s, e + 1)); } catch (err) { parseErr = 'JSON 문법 오류 — ' + (err && err.message ? err.message : '읽기 실패'); continue; }
-    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) { parseErr = 'JSON 최상위가 객체가 아닙니다'; continue; }
-    if (String(obj.schema || '') !== AI_APPLY_SCHEMA) { parseErr = '스키마가 "' + AI_APPLY_SCHEMA + '"가 아닙니다' + (obj.schema ? ' (' + obj.schema + ')' : ''); continue; }
+    try { obj = JSON.parse(b.slice(s, e + 1)); } catch (err) { st.parseErr = 'JSON 문법 오류 — ' + (err && err.message ? err.message : '읽기 실패'); continue; }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) { st.parseErr = 'JSON 최상위가 객체가 아닙니다'; continue; }
+    if (String(obj.schema || '') !== AI_APPLY_SCHEMA) { st.parseErr = '스키마가 "' + AI_APPLY_SCHEMA + '"가 아닙니다' + (obj.schema ? ' (' + obj.schema + ')' : ''); continue; }
     return { ok: true, obj: obj, hash: aiApplyHash(JSON.stringify(obj)) };
   }
-  return { ok: false, error: 'setarc-apply 블록을 읽지 못했습니다 — ' + (parseErr || '내용을 확인해 주세요') };
+  return null;
+}
+function aiApplyParseText(text) {
+  const st = { parseErr: '' };
+  const fence = aiApplyExtractBlocks(text);          /* 1순위: ```setarc-apply */
+  const jsonFence = aiApplyExtractJsonBlocks(text);  /* 2순위: ```json · 무언어 펜스 */
+  const bare = aiApplyExtractBareJson(text);         /* 3순위: 순수 JSON · 본문 속 균형 블록 */
+  const tiers = [fence, jsonFence, bare];
+  for (let t = 0; t < tiers.length; t++) {
+    if (!tiers[t].length) continue;
+    const res = aiApplyTryJsonBlocks(tiers[t], st);
+    if (res) return res;
+  }
+  if (!fence.length && !jsonFence.length && !bare.length) {
+    return { ok: false, error: 'setarc-apply 블록을 찾지 못했습니다. 답변 전체 또는 setarc-apply 코드 블록의 복사 버튼을 눌러 붙여넣어 주세요.' };
+  }
+  return { ok: false, error: 'setarc-apply 블록을 읽지 못했습니다 — ' + (st.parseErr || '내용을 확인해 주세요') };
 }
 
 /* ---------- 루틴·종목 이름 매칭 ---------- */
@@ -26047,15 +26154,15 @@ function aiApplySheetHtml() {
       <div class="ai-sheet-head">
         <div style="min-width:0;">
           <h3 class="ai-sheet-title">AI 개선안 적용</h3>
-          <div class="ai-sheet-sub">AI가 준 setarc-apply 블록을 붙여넣으면 적용 전 → 후를 미리 보여줍니다</div>
+          <div class="ai-sheet-sub">AI 답변 전체 또는 setarc-apply 코드 블록 복사본을 붙여넣으면 적용 전 → 후를 미리 보여줍니다</div>
         </div>
         <button type="button" class="ai-sheet-close" onclick="closeSheet()" aria-label="닫기">✕</button>
       </div>
       ${aiApplyTabsHtml('apply')}
       <div class="ai-sheet-body">
         <div class="ai-sec">
-          <div class="ai-sec-lbl">AI 답변 붙여넣기 <span class="ai-sec-hint">setarc-apply 블록이 들어 있는 답변 전체</span></div>
-          <textarea id="ai-apply-input" class="ai-apply-input" spellcheck="false" placeholder="AI 답변에서 \`\`\`setarc-apply 블록이 들어 있는 전체 내용을 붙여넣으세요" oninput="aiApplyOnInput(this.value)">${text}</textarea>
+          <div class="ai-sec-lbl">AI 답변 붙여넣기 <span class="ai-sec-hint">답변 전체 또는 코드 블록 복사본</span></div>
+          <textarea id="ai-apply-input" class="ai-apply-input" spellcheck="false" placeholder="답변 전체 또는 setarc-apply 코드 블록의 복사 버튼으로 복사한 내용을 붙여넣으세요" oninput="aiApplyOnInput(this.value)">${text}</textarea>
           <div class="ai-apply-btnrow">
             <button type="button" class="btn-out" id="ai-apply-paste-btn" onclick="aiApplyPaste()">붙여넣기</button>
             <button type="button" class="btn-volt" id="ai-apply-go-btn" onclick="aiApplyAnalyze()">분석</button>

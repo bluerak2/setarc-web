@@ -1,5 +1,5 @@
-// build 2026-12-19 · SETARC v5.64 (AI apply round-trip setarc-apply · InBody OCR auto input)
-const CACHE_NAME = 'setarc-v5.64';
+// build 2026-12-19 · SETARC v5.65 (pure JSON setarc-apply · 30-day set detail report)
+const CACHE_NAME = 'setarc-v5.65';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png'];
 
 self.addEventListener('install', e => {
