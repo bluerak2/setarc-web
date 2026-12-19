@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.59</title>
+  <title>SETARC v5.60</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -5412,7 +5412,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.59 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.60 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5494,7 +5494,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.59';
+const APP_VERSION = '5.60';
 const APP_BUILD_DATE = '2026.12.18';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -6629,19 +6629,59 @@ function buildRoundShoulderDefaultSets(exName, setCnt = 3) {
   }));
 }
 
+/* v5.60 — 루틴 이름 판정은 '괄호 앞 분할명' 을 우선한다.
+   기존 routineTitle.includes('등'/'가슴'/'어깨') 는 괄호 안 부위 설명까지 훑어
+   '상체 A (가슴·광배·어깨)' 에서 가슴·어깨가 동시에 걸리고 광배가 등으로 잡히지 않았다. */
+function getRoutineDayInfo(rt) {
+  const name = String((rt && rt.name) || '');
+  const head = workoutTitleKey(name).replace(/\s+/g, '');
+  const pm = name.match(/[\(\（]([^\)\）]*)[\)\）]/);
+  const paren = pm ? pm[1].replace(/\s+/g, '') : '';
+  const info = { chest: false, back: false, shoulder: false, legs: false, arms: false, full: false };
+  const upperSplit = /상체|밀기|당기기|전신/.test(head);
+  if (/가슴/.test(head)) info.chest = true;
+  if (/등|광배/.test(head)) info.back = true;
+  if (/어깨/.test(head)) info.shoulder = true;
+  if (/하체/.test(head)) info.legs = true;
+  if (/팔/.test(head)) info.arms = true;
+  if (/전신/.test(head)) info.full = true;
+  if (/밀기/.test(head)) { info.chest = true; info.shoulder = true; }
+  if (/당기기/.test(head)) info.back = true;
+  if (upperSplit) {
+    /* 상체·전신·밀기·당기기 루틴은 괄호 안 부위 설명으로 초점을 정한다(없으면 상체 전부). */
+    if (paren) {
+      if (/가슴/.test(paren)) info.chest = true;
+      if (/등|광배|승모/.test(paren)) info.back = true;
+      if (/어깨|후면/.test(paren)) info.shoulder = true;
+    } else if (/상체|전신/.test(head) && !info.legs) {
+      info.chest = true; info.back = true; info.shoulder = true;
+    }
+  } else if (!info.chest && !info.back && !info.shoulder && !info.legs && !info.arms && !info.full) {
+    /* 분할명이 없는 옛 이름('어깨', '가슴, 삼두', '체지방 연소 B (… 하체·등)')은 제목 전체에서 부위를 본다. */
+    const full = name.replace(/\s+/g, '');
+    if (/가슴/.test(full)) info.chest = true;
+    if (/등|광배/.test(full)) info.back = true;
+    if (/어깨|후면/.test(full)) info.shoulder = true;
+    if (/하체/.test(full)) info.legs = true;
+    if (/팔/.test(full)) info.arms = true;
+    if (/전신/.test(full)) info.full = true;
+  }
+  return info;
+}
+
 function getRoundShoulderAdditionForRoutine(rt) {
   if (!rt || state.prefs.roundShoulderCare === false) return null;
   const exNames = (rt.exercises || []).map(e => e.name);
   // Already contains a primary round-shoulder exercise -> no duplicate injection
   if (exNames.some(n => isRoundShoulderPrimary(n))) return null;
 
-  const title = String(rt.name || '');
-  const isPureLeg = title.includes('하체') && !title.includes('어깨') && !title.includes('등') && !title.includes('가슴');
-  if (isPureLeg) return null;
-
-  const isBackDay = title.includes('등') || rt.id === 'rt-back';
-  const isChestDay = title.includes('가슴') || rt.id === 'rt-chest';
-  const isShoulderDay = title.includes('어깨') || rt.id === 'rt-shoulder';
+  /* v5.60 — 괄호 앞 분할명 우선 판정(루틴 이름 전체 includes 로 생기던 괄호 부위 오판 제거). */
+  const dayInfo = getRoutineDayInfo(rt);
+  const isBackDay = dayInfo.back || rt.id === 'rt-back';
+  const isChestDay = dayInfo.chest || rt.id === 'rt-chest';
+  const isShoulderDay = dayInfo.shoulder || rt.id === 'rt-shoulder';
+  /* 하체 단독 루틴(팔·전완 선배치 포함)에는 후면 어깨 보강을 넣지 않는다. */
+  if (dayInfo.legs && !isBackDay && !isChestDay && !isShoulderDay) return null;
   if (!isBackDay && !isChestDay && !isShoulderDay) return null;
 
   const st = getRoundShoulderStatus();
@@ -6679,7 +6719,8 @@ function getCardioRecommendations(routineTitle = '', isCardioOnly = false) {
   const bfp = strat.bfp;
   const ecgSafe = state.prefs.ecgZone2Safe !== false;
   const tired = !!uiState.tiredMode;
-  const isLegDay = !isCardioOnly && (routineTitle.includes('하체'));
+  /* v5.60 — 루틴 이름 괄호 안이 아니라 분할명 기준으로 하체 여부를 본다. */
+  const isLegDay = !isCardioOnly && getRoutineDayInfo({ name: routineTitle }).legs;
 
   const cp = strat.cardioPlan;
   const maf = getCardioMafTarget();
@@ -12555,12 +12596,12 @@ function buildNextWeekOptimization() {
     }, 0);
     if (plannedPostureSets < 6) {
       const targetRt =
-        nextRoutines.find(function(r) { return (r.id === 'rt-back' || r.name.indexOf('등') >= 0) && !r.exercises.some(function(e) { return isRoundShoulderPrimary(e.name); }); }) ||
-        nextRoutines.find(function(r) { return (r.id === 'rt-shoulder' || r.name.indexOf('어깨') >= 0) && !r.exercises.some(function(e) { return isRoundShoulderPrimary(e.name); }); }) ||
-        nextRoutines.find(function(r) { return (r.id === 'rt-chest' || r.name.indexOf('가슴') >= 0) && !r.exercises.some(function(e) { return isRoundShoulderPrimary(e.name); }); });
+        nextRoutines.find(function(r) { const di = getRoutineDayInfo(r); return (r.id === 'rt-back' || di.back) && !r.exercises.some(function(e) { return isRoundShoulderPrimary(e.name); }); }) ||
+        nextRoutines.find(function(r) { const di = getRoutineDayInfo(r); return (r.id === 'rt-shoulder' || di.shoulder) && !r.exercises.some(function(e) { return isRoundShoulderPrimary(e.name); }); }) ||
+        nextRoutines.find(function(r) { const di = getRoutineDayInfo(r); return (r.id === 'rt-chest' || di.chest) && !r.exercises.some(function(e) { return isRoundShoulderPrimary(e.name); }); });
       if (targetRt) {
         const rsSt = getRoundShoulderStatus();
-        const picked = pickNextRoundShoulderExercise(targetRt.exercises.map(function(e) { return e.name; }), rsSt.lastExName, targetRt.name.indexOf('등') >= 0);
+        const picked = pickNextRoundShoulderExercise(targetRt.exercises.map(function(e) { return e.name; }), rsSt.lastExName, getRoutineDayInfo(targetRt).back);
         const newSets = buildRoundShoulderDefaultSets(picked, 3).map(function(x) {
           return { w: normalizeExerciseWeight(picked, x.w), r: x.r, warm: x.warm, rir: x.rir };
         });
@@ -18688,20 +18729,106 @@ function selectCalDate(iso) {
   renderCalendarView();
 }
 
+/* ===================== v5.60 — 달력 '운동 부위 태그' =====================
+   사용자 지적: 12/18 '상체 A (가슴·광배·어깨)' 가 달력에 '어깨' 로 표시됐다(괄호 안 '어깨' 가 먼저 걸림).
+   제미나이 사전 검토 결론(2026-12-19)을 반영한 2단계 규칙:
+   ① 괄호 앞 분할명(workoutTitleKey) 우선 — 팔+하체 → 전신 → 상체 → 하체 → 밀기 → 당기기 → 팔.
+      '밀기/당기기' 는 상체로 뭉개지 않고 원 분할명을 유지한다.
+   ② 옛 나열 제목('하체, 어깨, 전완')은 고정 우선순위 대신 '나열된 순서(첫 부위)' 를 쓴다.
+   ③ 자유/추천 운동은 괄호 안 부위, 제목 단서가 없으면 실제 본세트 최다 부위, 그래도 없으면 '운동'.
+   ④ 하루 2건 이상이면 유산소 전용보다 근력 세션이 있는 기록을 대표로 고른다.
+   ⑤ 원본 기록(제목·종목·세트·중량·날짜)은 건드리지 않고 표시 태그만 계산한다(과거 기록 소급 적용). */
+function _dayTagTokenPart(tok) {
+  const s = String(tok || '').replace(/\s+/g, '');
+  if (!s) return '';
+  if (/전신/.test(s)) return '전신';
+  if (/상체/.test(s)) return '상체';
+  if (/가슴/.test(s)) return '가슴';
+  if (/하체|둔근/.test(s)) return '하체';
+  if (/어깨/.test(s)) return '어깨';
+  if (/복근|코어/.test(s)) return '복근';
+  if (/전완/.test(s)) return '전완';
+  if (/이두/.test(s)) return '이두';
+  if (/삼두/.test(s)) return '삼두';
+  if (/등|광배|승모/.test(s)) return '등';
+  if (/팔/.test(s)) return '팔';
+  return '';
+}
+
+function _dayTagPartForMuscle(m) {
+  const s = String(m || '');
+  if (/가슴/.test(s)) return '가슴';
+  if (/대퇴사두|햄스트링|엉덩이|내전근|종아리|둔근/.test(s)) return '하체';
+  if (/어깨/.test(s)) return '어깨';
+  if (/광배|승모|등/.test(s)) return '등';
+  if (/이두|삼두|전완|팔/.test(s)) return '팔';
+  if (/복근|코어|척추/.test(s)) return '복근';
+  return '';
+}
+
+/* 제목에 부위 단서가 없을 때(빈 괄호·빈 제목 등) 실제 본세트 최다 부위 */
+function _dominantDayTag(workout) {
+  const counts = {};
+  ((workout && workout.exercises) || []).forEach(function (ex) {
+    const eff = ((ex.sets || []).filter(function (x) { return x && !x.warm && x.done !== false; }).length) || 1;
+    const info = getMuscleInfo(ex.name);
+    const seen = {};
+    (info.primary || []).forEach(function (m) {
+      const part = _dayTagPartForMuscle(m);
+      if (part && !seen[part]) { seen[part] = 1; counts[part] = (counts[part] || 0) + eff; }
+    });
+  });
+  const best = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
+  return best || '';
+}
+
 function shortDayWorkoutTag(dayWorkouts) {
   if (!dayWorkouts || !dayWorkouts.length) return '';
-  const first = dayWorkouts[0];
-  if ((!first.exercises || !first.exercises.length) && first.cardio) return '유산소';
-  const t = (first.title || '').replace(/\s+/g, '');
-  if (t.includes('가슴') && t.includes('삼두')) return '가슴·삼두';
-  if (t.includes('등') && t.includes('이두')) return '등·이두';
-  if (t.includes('어깨') && t.includes('하체')) return '어깨·하체';
-  if (t.includes('하체') && t.includes('복근')) return '하체·복근';
-  if (t.includes('하체')) return '하체';
-  if (t.includes('어깨')) return '어깨';
-  if (t.includes('가슴')) return '가슴';
-  if (t.includes('등')) return '등';
-  return t.replace(/,/g, '·').slice(0, 6);
+  const list = dayWorkouts.filter(Boolean);
+  if (!list.length) return '';
+  /* 하루 2건 이상이면 근력 종목이 있는 세션을 대표로 고른다(유산소 전용 세션보다 우선). */
+  const main = list.find(function (w) { return w.exercises && w.exercises.length; }) || list[0];
+  const hasStrength = !!(main.exercises && main.exercises.length);
+  if (!hasStrength && list.some(function (w) { return w.cardio; })) return '유산소';
+
+  const title = String(main.title || '').trim();
+  if (title) {
+    const key = workoutTitleKey(title);
+    const head = key.replace(/\s+/g, '');
+    /* 2-1 — 옛 부위 나열 제목은 나열 순서 그대로(고정 우선순위로 '어깨'가 선점하던 문제 제거). */
+    if (key.indexOf(',') >= 0) {
+      const listed = key.split(',').map(_dayTagTokenPart).filter(function (p, i, a) { return !!p && a.indexOf(p) === i; });
+      if (listed.length) return listed.slice(0, 3).join('·');
+    }
+    /* 1 — 분할명 우선(괄호 앞). */
+    if (head.indexOf('팔') >= 0 && head.indexOf('하체') >= 0) return '팔·하체';
+    if (head.indexOf('전신') >= 0) return '전신';
+    if (head.indexOf('상체') >= 0) return '상체';
+    if (head.indexOf('하체') >= 0) return '하체';
+    if (head.indexOf('밀기') >= 0) return '밀기';
+    if (head.indexOf('당기기') >= 0) return '당기기';
+    if (head.indexOf('팔') >= 0) return '팔';
+    /* 2-2 — 자유 운동(…)/추천 운동(…) 등은 괄호 안 부위를 쓴다. */
+    const pm = title.match(/[\(\（]([^\)\）]*)[\)\）]/);
+    if (pm && pm[1]) {
+      const inner = pm[1].split(/[,\/·+]/).map(_dayTagTokenPart).filter(function (p, i, a) { return !!p && a.indexOf(p) === i; });
+      if (inner.length) return inner.slice(0, 3).join('·');
+    }
+  }
+  /* 2-3 — 제목 단서가 없으면 실제 본세트 최다 부위, 없으면 '운동'(빈 태그 방지). */
+  if (hasStrength) {
+    const dom = _dominantDayTag(main);
+    if (dom) return dom;
+  }
+  return '운동';
+}
+
+/* 달력 칸 표시용 — '팔·하체' 는 3글자라 칸에 그대로(팔만 남는 오표시 방지),
+   '가슴·삼두' 처럼 첫 토큰이 주동근인 태그는 첫 토큰만 쓴다. */
+function shortDayTagDisplay(tagFull) {
+  if (!tagFull) return '';
+  if (tagFull === '팔·하체') return tagFull;
+  return tagFull.split('·')[0];
 }
 
 function getWorkoutPrimaryMuscles(w) {
@@ -18753,7 +18880,7 @@ function renderCalendarView() {
       const iso = formatDate(cur);
       const sc = scoreMap[iso] || 0, kc = kcalMap[iso] || 0;
       const tagFull = shortDayWorkoutTag(dayListMap[iso]);
-      const tag = tagFull ? tagFull.split("·")[0] : "";
+      const tag = shortDayTagDisplay(tagFull);
       const lvl = sc >= 82 ? 'v4' : sc >= 64 ? 'v3' : sc >= 42 ? 'v2' : sc > 0 ? 'v1' : '';
       html += `<button class="cal-day week-mode ${lvl} ${sc>0?'has-w':''} ${iso===uiState.selectedCalDate?'selected':''} ${iso===today?'today':''}" onclick="selectCalDate('${iso}')" title="${tagFull ? tagFull + (kc > 0 ? ' · ' + kc + 'kcal' : '') : ''}"><span class="cal-day-num">${cur.getDate()}</span>${tag ? `<span class="cal-tag">${tag}</span>` : ''}${kc > 0 ? `<span class="cal-kcal">${kc}kcal</span>` : ''}</button>`;
     }
@@ -18764,7 +18891,7 @@ function renderCalendarView() {
     for (let d = 1; d <= lastD; d++) {
       const iso = `${ym}-${String(d).padStart(2,'0')}`, sc = scoreMap[iso] || 0, kc = kcalMap[iso] || 0;
       const tagFull = shortDayWorkoutTag(dayListMap[iso]);
-      const tag = tagFull ? tagFull.split("·")[0] : "";
+      const tag = shortDayTagDisplay(tagFull);
       const lvl = sc >= 82 ? 'v4' : sc >= 64 ? 'v3' : sc >= 42 ? 'v2' : sc > 0 ? 'v1' : '';
       html += `<button class="cal-day ${lvl} ${sc>0?'has-w':''} ${iso===uiState.selectedCalDate?'selected':''} ${iso===today?'today':''}" onclick="selectCalDate('${iso}')" title="${tagFull ? tagFull + (kc > 0 ? ' · ' + kc + 'kcal' : '') : ''}"><span class="cal-day-num">${d}</span>${tag ? `<span class="cal-tag">${tag}</span>` : ''}${kc > 0 ? `<span class="cal-kcal">${kc}kcal</span>` : ''}</button>`;
     }
@@ -23703,6 +23830,25 @@ function widgetShortTitle(raw) {
   return t;
 }
 
+/* v5.60 — 위젯 제목: 루틴 이름이면 루틴 short 를 우선한다.
+   '하체 A + 팔·전완 선배치' 는 괄호가 없어 widgetShortTitle 로는 그대로 길게 남으므로 '팔·하체 A' 로 줄인다. */
+function widgetRoutineAwareTitle(rawTitle, routineId) {
+  const title = String(rawTitle == null ? '' : rawTitle);
+  const routines = (state && state.routines) || [];
+  let rt = null;
+  if (routineId) rt = routines.find(function (r) { return r && String(r.id) === String(routineId); }) || null;
+  if (!rt && title) {
+    rt = routines.find(function (r) {
+      if (!r) return false;
+      if (r.name === title) return true;
+      if (r.short && workoutTitleKey(title) === r.short) return true;
+      return Array.isArray(r.legacyAliases) && r.legacyAliases.indexOf(title) >= 0;
+    }) || null;
+  }
+  if (rt && rt.short) return String(rt.short);
+  return widgetShortTitle(title || '운동');
+}
+
 /* v5.48 — 오늘 할 종목을 위젯 한 줄로: 앞 3개 + 남으면 '외 N'
    예) '바벨 벤치 프레스 · 펙 플라이 · 랫 풀다운 외 3' */
 function widgetExerciseLine(names) {
@@ -23751,7 +23897,7 @@ function buildWidgetSummary() {
       const mins = Math.floor(getCurrentElapsedSec() / 60);
       payload.state = 'live';
       payload.head = '운동 중';
-      payload.name = widgetShortTitle(activeSession.title || '운동');
+      payload.name = widgetRoutineAwareTitle(activeSession.title || '운동', activeSession.sourceRtId);
       /* v5.48 — 진행 중에도 무엇을 하는지 종목 목록을 함께 보여 준다 */
       payload.exList = widgetExerciseLine((activeSession.exercises || []).map(function (e) { return e && e.name; }));
       payload.meta = mins < 1 ? '방금 시작' : '경과 ' + mins + '분';
@@ -23770,7 +23916,7 @@ function buildWidgetSummary() {
       const durMin = Math.max(0, Math.round(Number(last.durationMin) || 0));
       payload.state = 'done';
       payload.head = '오늘 완료 ✓';
-      payload.name = widgetShortTitle(last.title || '오늘 운동');
+      payload.name = widgetRoutineAwareTitle(last.title || '오늘 운동', last.sourceRtId || last.routineId);
       /* v5.48 — 완료 카드에도 어느 Day 였는지 붙인다(위젯 제목 = 'Day N · 하체 A').
          종목 목록은 오늘 이미 끝냈으므로 비워 두고, 위젯은 그 줄을 숨긴다. */
       const lastRtIdx = routines.findIndex(function (r) {
