@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.60</title>
+  <title>SETARC v5.61</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -4462,6 +4462,58 @@
     .ib-chart-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
     .ib-chart-foot > .cap { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-weight: 600; }
 
+    /* ===== SETARC v5.61 — 성별·나이·키 기준 목표 수치 =====
+       · 변화 기록: KPI 아래 '선택 지표 기준 요약 1줄' + 그래프 점선 기준선
+       · 3대 카드: 합계 아래 기준 요약 + 4px 진행 바, 종목 칸 하단 운동 기준 1줄 + 2px 바 */
+    .ib-ref-row {
+      display: flex; align-items: center; gap: 5px; height: 24px; margin-bottom: 6px; padding: 0 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+      font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1;
+      white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums;
+    }
+    .ib-ref-row .ref-fit { color: var(--teal-text); }
+    .ib-ref-row .ref-target { color: var(--volt-text); }
+    .ib-ref-row .ref-item { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+    .ib-ref-row .ref-delta { margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+    .ib-ref-row .ref-delta.ref-done { color: var(--teal-text); }
+    .ib-ref-row .ref-sep, .b3-ref-row .b3-ref-sep { color: var(--ink-2); opacity: 0.55; }
+    .ib-weight-ref {
+      margin: -5px 0 10px; font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1.45;
+      font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+    }
+    .b3-ref { margin-top: 8px; }
+    .b3-ref-row {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 1px 6px;
+      font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .b3-ref-row .b3-ref-fit, .b3-ref-row .b3-ref-done { color: var(--teal-text); }
+    .b3-ref-bar {
+      position: relative; height: 4px; border-radius: 99px; background: var(--surface-3); margin-top: 6px;
+    }
+    .b3-ref-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--volt); }
+    .b3-ref-fill.fit { background: var(--teal); }
+    .b3-ref-tick {
+      position: absolute; top: -2px; width: 2px; height: 8px; border-radius: 1px;
+      background: var(--ink-2); opacity: 0.65; transform: translateX(-1px);
+    }
+    .big3-tile-ref {
+      display: block; font-size: 11px; font-weight: 700; color: var(--ink-2); line-height: 1.15;
+      margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .big3-tile-ref.done { color: var(--teal-text); }
+    .big3-tile-bar {
+      display: block; width: 100%; height: 2px; border-radius: 99px; background: var(--surface-3);
+      overflow: hidden; margin-top: 2px;
+    }
+    .big3-tile-bar > i { display: block; height: 100%; border-radius: 99px; background: var(--volt); }
+    .big3-tile-bar.done > i { background: var(--teal); }
+    @media (max-width: 359px) {
+      .ib-ref-row .ref-delta { display: none; }
+      .ib-ref-row .ref-range.has-target { display: none; }
+      .b3-ref-row .ref-mult { display: none; }
+    }
+
     /* =====================================================================
        SETARC v5.43 — ① 증량 넛지 칩 ② 터치 눌림·상태 확인 모션
        ③ 완료 직후 홈 카드 ④ 숫자 타이포 위계 + 동심원 라운드 통일
@@ -5058,6 +5110,7 @@
         <div class="h2">체중 · 체성분 기록</div>
         <span class="cap" id="ib-bmi-txt">BMI 23.0</span>
       </div>
+      <div class="ib-weight-ref num" id="ib-weight-ref" style="display:none;"></div>
       <div id="ib-next-rec-box" class="ib-rec-strip slim"></div>
       <div class="seg" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px;" id="ib-entry-mode-seg">
         <button type="button" class="seg-b active" data-ibmode="weight" onclick="setIbEntryMode('weight')">체중만</button>
@@ -5099,7 +5152,7 @@
         </div>
         <div class="ib-field">
           <label>목표 체중 (kg)</label>
-          <input type="number" step="0.1" id="ib-target-w" value="" placeholder="선택" oninput="previewInbodyCalc()" />
+          <input type="number" step="0.1" id="ib-target-w" value="" placeholder="선택" oninput="previewInbodyCalc()" onchange="onIbTargetWeightChange()" />
         </div>
         <div class="ib-field">
           <label>단백질 기준</label>
@@ -5172,6 +5225,7 @@
       </div>
       <div id="ib-hist-chart-wrap">
         <div class="ib-metric-grid" id="ib-metric-cards"></div>
+        <div class="ib-ref-row num" id="ib-hist-ref" style="display:none;"></div>
         <div class="ib-chart-box" id="ib-chart-box"></div>
       </div>
       <div id="ib-history-list" style="display:none;"></div>
@@ -5412,7 +5466,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.60 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.61 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5494,7 +5548,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.60';
+const APP_VERSION = '5.61';
 const APP_BUILD_DATE = '2026.12.18';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -10650,6 +10704,7 @@ function getNextInbodyRecommendation() {
 
 function renderBodyTab() {
   const ib = state.inbody;
+  uiState.ibTargetDraft = undefined; /* v5.61 — 저장된 목표 체중으로 기준선을 다시 맞춘다 */
   const dateEl = document.getElementById('ib-date');
   if (dateEl && !dateEl.value) dateEl.value = todayISO();
   if (document.getElementById('ib-age')) document.getElementById('ib-age').value = ib.age || 28;
@@ -10716,6 +10771,209 @@ function renderBodyTab() {
     `;
   }
   renderInbodyHistory();
+}
+
+/* =========================================================================
+   SETARC v5.61 — 성별·나이·키 기준 목표 수치 (제미나이 협의 확정안 · 2026-12-19)
+   · 하드코딩 없이 성별·나이·키·체중으로 동적 계산한다.
+   · 3대 기준은 기존 computeOnboardingStrengthCalibration 의 rel(0.95 중급)과
+     100% 일치하도록 나이 보정을 넣지 않는다(70kg 남 3대 refs 합 240kg = 3.4286×체중).
+   · 골격근량·체지방률은 나이 보정(35세 이후 -0.4%/년, 30세 이후 +0.12%p/년)을 반영한다. */
+const BODY_REF_B3_BASE = 240 / 70;
+const BODY_REF_B3_REL = { avg: 0.65, fit: 0.95, inter: 1.25, adv: 1.55 };
+function bodyRefRound1(v) { return Math.round(Number(v) * 10) / 10; }
+function bodyRefFmt1(v) { return bodyRefRound1(v).toFixed(1); }
+function bodyRefKg(v) {
+  const r = bodyRefRound1(v);
+  return (Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : r.toFixed(1)) + 'kg';
+}
+
+function computeBodyGoalReference(profile) {
+  const src = profile || {};
+  const isF = src.gender === 'F';
+  const gender = isF ? 'F' : 'M';
+  const age = Number(src.age) || 0;
+  const height = Number(src.height) || 0;
+  const weight = Number(src.weight) || 0;
+  if (!(height >= 100 && height <= 230) || !(weight >= 25 && weight <= 300)) return null;
+  const h2 = Math.pow(height / 100, 2);
+  const gAdj = isF ? 0.68 : 1.0;
+  const ageSmm = Math.max(0.80, 1 - Math.max(0, age - 35) * 0.004);
+  const ageBfp = Math.min(3.0, Math.max(0, age - 30) * 0.12);
+  const weightStd = (isF ? 21.0 : 22.0) * h2;
+  const weightFitLo = 18.5 * h2, weightFitHi = 23.0 * h2;
+  const weightMuscLo = (isF ? 20.0 : 22.5) * h2, weightMuscHi = (isF ? 22.5 : 24.5) * h2;
+  const smmAvg = weightStd * (isF ? 0.39 : 0.45) * ageSmm;
+  const smmFit = smmAvg * 1.12;
+  const bfpAvg = (isF ? 25.5 : 20.0) + ageBfp;
+  const bfpFit = (isF ? 20.5 : 15.0) + ageBfp;
+  const bfpAvgHalf = isF ? 2.5 : 2.0, bfpFitHalf = isF ? 1.5 : 2.0;
+  const big3 = {};
+  Object.keys(BODY_REF_B3_REL).forEach(function(k) {
+    const total = Math.round(BODY_REF_B3_BASE * BODY_REF_B3_REL[k] * weight * gAdj);
+    const squat = Math.round(total * 80 / 240);
+    const bench = Math.round(total * 60 / 240);
+    big3[k] = { total: total, squat: squat, bench: bench, deadlift: total - squat - bench };
+  });
+  const twRaw = Number(src.targetWeight);
+  return {
+    gender: gender, age: age, height: height, weight: weight, h2: h2, gAdj: gAdj,
+    ageSmm: ageSmm, ageBfp: ageBfp,
+    targetWeight: (isFinite(twRaw) && twRaw > 0) ? twRaw : null,
+    weightStd: weightStd, weightFitLo: weightFitLo, weightFitHi: weightFitHi,
+    weightMuscLo: weightMuscLo, weightMuscHi: weightMuscHi,
+    smmAvg: smmAvg, smmFit: smmFit,
+    bfpAvg: bfpAvg, bfpFit: bfpFit,
+    bfpAvgLo: bfpAvg - bfpAvgHalf, bfpAvgHi: bfpAvg + bfpAvgHalf,
+    bfpFitLo: bfpFit - bfpFitHalf, bfpFitHi: bfpFit + bfpFitHalf,
+    big3: big3
+  };
+}
+
+/* 변화 기록 카드가 쓰는 프로필: 저장된 신체 정보 + 목표 체중은 입력칸 초안(onchange)까지 반영 */
+function ibRefProfile() {
+  const ib = state.inbody || {};
+  let tw = (ib.targetWeight !== null && ib.targetWeight !== undefined && Number(ib.targetWeight) > 0) ? Number(ib.targetWeight) : null;
+  if (uiState.ibTargetDraft !== undefined) tw = uiState.ibTargetDraft;
+  return { gender: ib.gender, age: ib.age, height: ib.height, weight: ib.weight, targetWeight: tw };
+}
+
+function onIbTargetWeightChange() {
+  const el = document.getElementById('ib-target-w');
+  const raw = el ? el.value : '';
+  uiState.ibTargetDraft = (raw !== '' && Number(raw) > 0) ? Number(raw) : null;
+  previewInbodyCalc();
+  if (ibHistView() === 'chart') renderIbHistoryChart();
+}
+
+/* BMI 아래 기준 체중 한 줄 (체중·체성분 기록 카드) */
+function renderIbWeightRefLine(profile) {
+  const el = document.getElementById('ib-weight-ref');
+  if (!el) return;
+  const ref = computeBodyGoalReference(profile);
+  if (!ref) { el.style.display = 'none'; el.textContent = ''; return; }
+  const lo = bodyRefFmt1(ref.weightFitLo), hi = bodyRefFmt1(ref.weightFitHi);
+  const head = '표준 체중 ' + bodyRefFmt1(ref.weightStd) + 'kg';
+  let tail;
+  if (ref.targetWeight > 0) {
+    const inRange = ref.targetWeight >= ref.weightFitLo - 0.05 && ref.targetWeight <= ref.weightFitHi + 0.05;
+    tail = inRange
+      ? '(목표 ' + bodyRefKg(ref.targetWeight) + ' · 적정)'
+      : '(목표 ' + bodyRefKg(ref.targetWeight) + ' · 적정 ' + lo + '~' + hi + ')';
+  } else {
+    tail = '(적정 ' + lo + '~' + hi + 'kg)';
+  }
+  el.textContent = head + ' ' + tail;
+  el.style.display = 'block';
+}
+
+/* 변화 기록 그래프 기준선(선택 지표별) — kind: avg(평균/표준) · fit(운동) · target(목표) */
+function ibHistRefLines(key, ref) {
+  if (!ref) return [];
+  if (key === 'weight') {
+    const out = [{ kind: 'avg', label: '표준', value: bodyRefRound1(ref.weightStd) }];
+    if (ref.targetWeight > 0) out.push({ kind: 'target', label: '목표', value: bodyRefRound1(ref.targetWeight) });
+    return out;
+  }
+  if (key === 'smm') return [
+    { kind: 'avg', label: '평균', value: bodyRefRound1(ref.smmAvg) },
+    { kind: 'fit', label: '운동', value: bodyRefRound1(ref.smmFit) }
+  ];
+  if (key === 'bfp') return [
+    { kind: 'avg', label: '평균', value: bodyRefRound1(ref.bfpAvg) },
+    { kind: 'fit', label: '운동', value: bodyRefRound1(ref.bfpFit) }
+  ];
+  return [];
+}
+
+/* KPI 그리드 아래 기준 요약 1줄 */
+function renderIbHistRefRow(key, ref) {
+  const row = document.getElementById('ib-hist-ref');
+  if (!row) return;
+  if (ref === undefined) ref = computeBodyGoalReference(ibRefProfile());
+  if (!ref) { row.style.display = 'none'; row.innerHTML = ''; return; }
+  const st = ibHistMetricStat(key);
+  const sep = '<span class="ref-sep">·</span>';
+  const item = function(cls, txt) { return '<span class="ref-item ' + cls + '">' + sep + ' ' + txt + '</span>'; };
+  let html = '';
+  if (key === 'weight') {
+    html = '<span class="ref-avg">표준 ' + bodyRefFmt1(ref.weightStd) + 'kg</span>';
+    if (ref.targetWeight > 0) {
+      html += '<span class="ref-item ref-target">' + sep + ' 목표 ' + bodyRefFmt1(ref.targetWeight) + 'kg</span>';
+      html += '<span class="ref-item ref-range has-target">' + sep + ' 적정 ' + bodyRefFmt1(ref.weightFitLo) + '~' + bodyRefFmt1(ref.weightFitHi) + '</span>';
+    } else {
+      html += '<span class="ref-item ref-range">' + sep + ' 적정 ' + bodyRefFmt1(ref.weightFitLo) + '~' + bodyRefFmt1(ref.weightFitHi) + '</span>';
+    }
+  } else if (key === 'smm') {
+    html = '<span class="ref-avg">평균 ' + bodyRefFmt1(ref.smmAvg) + 'kg</span>'
+      + '<span class="ref-item ref-fit">' + sep + ' 운동 ' + bodyRefFmt1(ref.smmFit) + 'kg</span>';
+    if (st.latest !== null) {
+      if (st.latest >= ref.smmFit - 0.05) html += item('ref-delta ref-done', '운동 기준 충족');
+      else html += item('ref-delta', '운동까지 -' + (ref.smmFit - st.latest).toFixed(1) + 'kg');
+    }
+  } else if (key === 'bfp') {
+    html = '<span class="ref-avg">평균 ' + bodyRefFmt1(ref.bfpAvg) + '%</span>'
+      + '<span class="ref-item ref-fit">' + sep + ' 운동 ' + bodyRefFmt1(ref.bfpFit) + '%</span>';
+    if (st.latest !== null) {
+      if (st.latest <= ref.bfpFit + 0.05) html += item('ref-delta ref-done', '운동 기준 충족');
+      else html += item('ref-delta', '운동까지 -' + (st.latest - ref.bfpFit).toFixed(1) + '%p');
+    }
+  }
+  row.innerHTML = html;
+  row.style.display = html ? 'flex' : 'none';
+}
+
+/* 3대 카드 기준 요약 + 진행 바 + 종목별 운동 기준 */
+function big3RefBarHtml(total, end, ticks, reachedFit) {
+  if (!(end > 0)) return '';
+  const w = Math.max(0, Math.min(100, total / end * 100));
+  let html = '<div class="b3-ref-bar" aria-hidden="true"><span class="b3-ref-fill' + (reachedFit ? ' fit' : '') + '" style="width:' + w.toFixed(1) + '%;"></span>';
+  (ticks || []).forEach(function(t) {
+    if (!(t > 0) || t >= end) return;
+    html += '<span class="b3-ref-tick" style="left:' + (t / end * 100).toFixed(1) + '%;"></span>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function buildBig3RefHtml(b3, ref) {
+  if (!ref) return '';
+  const b3r = ref.big3;
+  const total = b3.total;
+  const bw = b3.bw > 0 ? b3.bw : 0;
+  const multTxt = function(v) { return bw > 0 ? ' <span class="ref-mult">(' + (v / bw).toFixed(2) + '배)</span>' : ''; };
+  const sep = '<span class="b3-ref-sep">·</span>';
+  let row = '', bar = '';
+  if (!(total > 0)) {
+    row = '<span class="b3-ref-avg">평균 ' + b3r.avg.total + 'kg</span>' + sep + '<span class="b3-ref-fit">운동 ' + b3r.fit.total + 'kg</span>';
+  } else if (total < b3r.fit.total) {
+    row = '<span class="b3-ref-avg">평균 ' + b3r.avg.total + 'kg' + multTxt(b3r.avg.total) + '</span>' + sep
+      + '<span class="b3-ref-fit">운동 기준 ' + b3r.fit.total + 'kg' + multTxt(b3r.fit.total) + '</span>';
+    bar = big3RefBarHtml(total, b3r.fit.total, [b3r.avg.total], false);
+  } else if (total < b3r.inter.total) {
+    row = '<span class="b3-ref-avg">평균 ' + b3r.avg.total + 'kg</span>' + sep
+      + '<span class="b3-ref-done">운동 ' + b3r.fit.total + 'kg ✓</span>' + sep
+      + '<span class="b3-ref-avg">중상급 ' + b3r.inter.total + 'kg</span>';
+    bar = big3RefBarHtml(total, b3r.inter.total, [b3r.avg.total, b3r.fit.total], true);
+  } else if (total < b3r.adv.total) {
+    row = '<span class="b3-ref-done">중상급 ' + b3r.inter.total + 'kg ✓</span>' + sep
+      + '<span class="b3-ref-avg">상급 ' + b3r.adv.total + 'kg</span>';
+    bar = big3RefBarHtml(total, b3r.adv.total, [b3r.inter.total], true);
+  } else {
+    row = '<span class="b3-ref-done">상급 ' + b3r.adv.total + 'kg ✓</span>';
+    bar = big3RefBarHtml(total, b3r.adv.total, [], true);
+  }
+  return '<div class="b3-ref"><div class="b3-ref-row num">' + row + '</div>' + bar + '</div>';
+}
+
+function big3RefTileHtml(it, ref) {
+  if (!ref || !it) return '';
+  const target = ref.big3.fit[it.key];
+  if (!(target > 0)) return '';
+  const reached = it.e1rm > 0 && it.e1rm >= target - 0.5;
+  const pct = Math.max(0, Math.min(100, (it.e1rm > 0 ? it.e1rm : 0) / target * 100));
+  return '<span class="big3-tile-ref' + (reached ? ' done' : '') + '">운동 ' + target + 'kg' + (reached ? ' ✓' : '') + '</span>'
+    + '<span class="big3-tile-bar' + (reached ? ' done' : '') + '"><i style="width:' + pct.toFixed(1) + '%;"></i></span>';
 }
 
 /* ===================== v5.42 — 체성분 변화 기록 그래프 ===================== */
@@ -10789,14 +11047,17 @@ function ibHistPath(pts) {
 }
 
 /* 순수 계산부 — DOM 없이 그래프 좌표·눈금·툴팁을 만든다(테스트 대상). */
-function ibHistChartModel(key, selIdx) {
+function ibHistChartModel(key, selIdx, refLines) {
   const def = ibHistMetricDef(key);
   const series = ibHistSeries(def.key);
   const n = series.length;
-  if (!n) return { empty: true, def, series, n: 0, points: [], sel: -1, selPoint: null, gridLines: [], xLabels: [], path: '', tooltip: null };
+  if (!n) return { empty: true, def, series, n: 0, points: [], sel: -1, selPoint: null, gridLines: [], xLabels: [], path: '', tooltip: null, refLines: [] };
 
   let lo = series[0].value, hi = series[0].value;
   for (let i = 1; i < n; i++) { lo = Math.min(lo, series[i].value); hi = Math.max(hi, series[i].value); }
+  /* v5.61 — 기준선(표준·평균·운동·목표)이 그래프 안에 보이도록 y 범위에 포함한다(기준선이 없으면 기존과 동일) */
+  const rls = (Array.isArray(refLines) ? refLines : []).filter(function(r) { return r && isFinite(r.value) && Number(r.value) > 0; });
+  rls.forEach(function(r) { const v = Number(r.value); lo = Math.min(lo, v); hi = Math.max(hi, v); });
   const pad = Math.max((hi - lo) * 0.18, def.key === 'weight' ? 0.6 : 0.5);
   lo -= pad; hi += pad;
   if (!(hi > lo)) hi = lo + 1; /* 방어: divide-by-zero 방지 */
@@ -10832,6 +11093,20 @@ function ibHistChartModel(key, selIdx) {
     });
   }
 
+  /* v5.61 — 기준선 좌표 + 라벨 겹침 방지(위→아래 11px 간격, 플롯 안쪽 클램프) */
+  const refOut = rls.map(function(r) {
+    const y = Math.round(yAt(Number(r.value)) * 100) / 100;
+    return { kind: r.kind, label: r.label, value: Number(r.value), y: y, labelY: y };
+  }).sort(function(a, b) { return a.y - b.y; });
+  let prevLabY = -Infinity;
+  refOut.forEach(function(r) {
+    let ly = r.y;
+    if (ly - prevLabY < 11) ly = prevLabY + 11;
+    ly = Math.max(IB_CHART_PT - 6, Math.min(IB_CHART_PB + 4, ly));
+    r.labelY = Math.round(ly * 100) / 100;
+    prevLabY = r.labelY;
+  });
+
   const labIdx = n === 1 ? [0] : (n === 2 ? [0, 1] : [0, Math.round((n - 1) / 2), n - 1]);
   const seen = {};
   const xLabels = [];
@@ -10855,7 +11130,8 @@ function ibHistChartModel(key, selIdx) {
     lo: Math.round(lo * 10) / 10, hi: Math.round(hi * 10) / 10,
     gridLines, points, xLabels, sel: si, selPoint: sp,
     path: ibHistPath(points),
-    tooltip: { text: tText, x: Math.round(tx * 10) / 10, y: Math.round(ty * 10) / 10, w: Math.round(tw * 10) / 10 }
+    tooltip: { text: tText, x: Math.round(tx * 10) / 10, y: Math.round(ty * 10) / 10, w: Math.round(tw * 10) / 10 },
+    refLines: refOut
   };
 }
 
@@ -10888,7 +11164,10 @@ function renderIbHistoryChart() {
   renderIbHistMetrics();
   const box = document.getElementById('ib-chart-box');
   if (!box) return;
-  const mdl = ibHistChartModel(ibHistMetricKey(), uiState.ibHistSel);
+  const metricKey = ibHistMetricKey();
+  const goalRef = computeBodyGoalReference(ibRefProfile());
+  renderIbHistRefRow(metricKey, goalRef);
+  const mdl = ibHistChartModel(metricKey, uiState.ibHistSel, ibHistRefLines(metricKey, goalRef));
   if (mdl.empty) {
     box.innerHTML = '<div class="ib-chart-empty">' + mdl.def.label + ' 기록이 없습니다.<br>체성분 탭에서 첫 기록을 남기면 변화를 그래프로 볼 수 있습니다.</div>';
     return;
@@ -10896,10 +11175,22 @@ function renderIbHistoryChart() {
   uiState.ibHistSel = mdl.sel;
   const def = mdl.def;
 
+  const rlines = mdl.refLines || [];
   let grid = '';
   mdl.gridLines.forEach(g => {
     grid += '<line x1="' + IB_CHART_PL + '" y1="' + g.y + '" x2="' + IB_CHART_PR + '" y2="' + g.y + '" stroke="var(--border)" stroke-width="1" />';
+    /* v5.61 — 기준선 라벨과 겹치는 눈금 숫자는 생략(선은 유지) */
+    if (rlines.some(r => Math.abs(r.labelY - g.y) < 10)) return;
     grid += '<text x="' + (IB_CHART_PR + 8) + '" y="' + (g.y + 3.2).toFixed(1) + '" font-size="9.4" fill="var(--ink-3)" text-anchor="start">' + g.v.toFixed(1) + '</text>';
+  });
+
+  /* v5.61 — 선택 지표의 기준선(표준/평균·목표/운동) 수평 점선 + 우측 끝 짧은 라벨 */
+  let refl = '', reflLbl = '';
+  rlines.forEach(r => {
+    const rc = r.kind === 'fit' ? 'var(--teal-text)' : (r.kind === 'target' ? 'var(--volt-text)' : 'var(--ink-2)');
+    const ro = r.kind === 'avg' ? '0.5' : '0.8';
+    refl += '<line x1="' + IB_CHART_PL + '" y1="' + r.y + '" x2="' + IB_CHART_PR + '" y2="' + r.y + '" stroke="' + rc + '" stroke-width="1" stroke-dasharray="3 3" opacity="' + ro + '" />';
+    reflLbl += '<text class="ib-ref-lbl" x="' + (IB_CHART_W - 4) + '" y="' + (r.labelY + 3.2).toFixed(1) + '" font-size="10" font-weight="700" fill="' + rc + '" text-anchor="end">' + r.label + '</text>';
   });
 
   let xlbl = '';
@@ -10937,7 +11228,7 @@ function renderIbHistoryChart() {
   });
 
   const svg = '<svg class="ib-chart-svg" viewBox="0 0 ' + IB_CHART_W + ' ' + IB_CHART_H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + def.label + ' 변화 그래프">'
-    + grid + xlbl + area + line + dots + guide + selDot + tooltip + hits + '</svg>';
+    + grid + xlbl + area + refl + line + dots + guide + selDot + tooltip + reflLbl + hits + '</svg>';
 
   const foot = '<div class="ib-chart-foot">'
     + '<span class="cap">' + mdl.n + '회 기록 · ' + sp.date.slice(5).replace('-', '.') + ' ' + def.label + ' <b style="color:var(--ink);">' + sp.value.toFixed(1) + def.unit + '</b></span>'
@@ -11096,6 +11387,8 @@ function previewInbodyCalc() {
 
   const bmi = Math.round((w / Math.pow(h / 100, 2)) * 10) / 10;
   document.getElementById('ib-bmi-txt').textContent = `BMI ${bmi}`;
+  /* v5.61 — BMI 아래 기준 체중 한 줄 (표준 체중 · 목표 · 적정 범위) */
+  renderIbWeightRefLine({ gender: gender, age: Number(document.getElementById('ib-age')?.value) || state.inbody?.age, height: h, weight: w, targetWeight: targetWeight });
   const gBadge = document.getElementById('ib-goal-badge');
   if (gBadge) {
     const highCut = gender === 'F' ? 28 : 22;
@@ -19416,6 +19709,10 @@ function renderBig3Card(selectedExName) {
   const noteText = b3.hasFallback
     ? '정식 바벨 기록이 없는 부위는 유사 종목 최고 추정 1RM으로 환산했습니다 · 항목을 눌러 추이 보기'
     : '바벨 스쿼트 · 바벨 벤치 프레스 · 컨벤셔널 데드리프트 최고 추정 1RM 합계 · 항목을 눌러 추이 보기';
+  /* v5.61 — 성별·나이·키·체중 기준 3대 기준선(평균·운동(중급)·중상급) */
+  const ibNow = state.inbody || {};
+  const goalRef = computeBodyGoalReference({ gender: ibNow.gender, age: ibNow.age, height: ibNow.height, weight: ibNow.weight });
+  const b3RefHtml = buildBig3RefHtml(b3, goalRef);
 
   box.innerHTML = `
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
@@ -19429,6 +19726,7 @@ function renderBig3Card(selectedExName) {
       <span class="badge b-volt" style="flex-shrink:0;">3대 추정</span>
     </div>
     <div class="cap" style="font-size:12.1px;color:var(--ink-3);margin-top:5px;line-height:1.4;">${noteText}</div>
+    ${b3RefHtml}
     <div class="big3-grid">
       ${b3.items.map(it => {
         const isActive = selectedExName === it.usedName;
@@ -19440,6 +19738,7 @@ function renderBig3Card(selectedExName) {
             <span class="big3-tile-lbl">${it.label}</span>
             <span class="big3-tile-val num">${it.e1rm > 0 ? Math.round(it.e1rm) + 'kg' : '-'}</span>
             <span class="big3-tile-sub" title="${it.usedName}">${subTxt}</span>
+            ${big3RefTileHtml(it, goalRef)}
           </button>`;
       }).join('')}
     </div>
