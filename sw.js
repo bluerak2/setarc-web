@@ -1,5 +1,5 @@
-// build 2026-12-19 · SETARC v5.65 (pure JSON setarc-apply · 30-day set detail report)
-const CACHE_NAME = 'setarc-v5.65';
+// build 2026-12-19 · SETARC v5.66 (cardio-only mode · 1RM history collapse · inbody hint 2 lines)
+const CACHE_NAME = 'setarc-v5.66';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192-v14.png', './icon-512-v14.png'];
 
 self.addEventListener('install', e => {

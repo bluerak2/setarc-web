@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192-v14.png?v=13" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=13" />
-  <title>SETARC v5.65</title>
+  <title>SETARC v5.66</title>
   <style>
     /* =======================================================================
        SETARC v1.0 DESIGN TOKEN SYSTEM (Primitive + Alias Tokens)
@@ -604,6 +604,10 @@
       font-size: 12.7px; font-weight: 700; text-align: left;
     }
     .cardio-preset-btn.active { background: var(--volt); border-color: var(--volt); color: var(--on-brand); font-weight: 600; }
+    /* v5.66 — 유산소만 하기 시간 프리셋 칩 (30분 / 40분 / 45분 / +15분) */
+    .cardio-time-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: -4px 0 10px; }
+    .cardio-time-btn { min-height: 34px; padding: 0 4px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); color: var(--ink-2); font-size: 12.7px; font-weight: 700; white-space: nowrap; }
+    .cardio-time-btn.active { background: var(--volt-soft); border-color: var(--volt-border); color: var(--volt-text); }
     .cardio-select {
       width: 100%; height: 40px; padding: 0 11px; border-radius: 10px;
       border: 1px solid var(--border-strong); background: var(--surface-2);
@@ -4938,6 +4942,9 @@
     .ib-ocr-btn { margin-top: 8px; min-height: 44px; font-size: 14.3px; gap: 7px; white-space: nowrap; }
     .ib-ocr-btn svg { flex-shrink: 0; }
     .ib-ocr-hint { margin-top: 6px; text-align: center; line-height: 1.45; font-size: 11.6px; color: var(--ink-3); }
+    /* v5.66 — 종목별 성장 · 1RM 기록 접기/펼치기 토글 */
+    .trend-hist-more { width: 100%; min-height: 38px; margin-top: 8px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-2); font-size: 12.7px; font-weight: 700; }
+    .trend-hist-more:active { background: var(--surface-3); }
     .ib-ocr-progress { margin-top: 8px; padding: 10px 11px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
     .ib-ocr-prog-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .ib-ocr-prog-txt { min-width: 0; font-size: 12.8px; font-weight: 700; color: var(--ink); line-height: 1.4; word-break: break-word; }
@@ -5430,7 +5437,7 @@
       </button>
       <input type="file" id="ib-ocr-file" accept="image/*" style="display:none;" onchange="onInbodyOcrFileChange(event)" />
       <div id="ib-ocr-progress" class="ib-ocr-progress" style="display:none;" aria-live="polite"></div>
-      <div id="ib-ocr-hint" class="cap ib-ocr-hint">인바디 앱 캡처 · InBody 결과지(사진) 모두 인식 · 잘못 읽힌 값은 다음 화면에서 수정</div>
+      <div id="ib-ocr-hint" class="cap ib-ocr-hint">인바디 앱 캡처 · InBody 결과지(사진) 모두 인식<br>잘못 읽힌 값은 다음 화면에서 수정</div>
     </div>
 
     <!-- 3. 운동 전략 (단일 설정 위치) -->
@@ -5726,7 +5733,7 @@
         <span class="badge b-solid-volt num" id="setup-ver-badge">v2.3</span>
       </div>
       <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);line-height:1.6;">
-        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.65 (완전 무료)</b></div>
+        <div style="display:flex;justify-content:space-between;"><span>버전</span><b style="color:var(--ink);" id="setup-ver-text">v5.66 (완전 무료)</b></div>
         <div style="display:flex;justify-content:space-between;"><span>빌드</span><b style="color:var(--ink);" id="setup-build-date">2026.12.11</b></div>
         <div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:12.7px;color:var(--ink-3);line-height:1.45;">
           일반 피트니스 참고용이며 의학적 진단·치료를 대체하지 않습니다.
@@ -5810,7 +5817,7 @@
     </nav>
   </div>
 <script>
-const APP_VERSION = '5.65';
+const APP_VERSION = '5.66';
 const APP_BUILD_DATE = '2026.12.19';
 const APP_EDITION = 'free_store'; // 100% Free · Play Store Submission Ready (No Ads, No IAP)
 const LEGAL_URLS = {
@@ -7041,8 +7048,8 @@ function getCardioRecommendations(routineTitle = '', isCardioOnly = false) {
   const cp = strat.cardioPlan;
   const maf = getCardioMafTarget();
   const adj = (m, minFloor = 10) => Math.max(minFloor, tired ? m - 5 : m);
-  const soloWalkMin = adj(cp.soloMin, 15);
-  const soloIntMin = adj(Math.max(15, cp.soloMin - 5), 15);
+  /* v5.66 — 단독 유산소('유산소만 하기')는 30~45분 Zone 2/MAF 기본 추천으로 clamp */
+  const soloWalkMin = Math.min(45, Math.max(30, adj(cp.soloMin, 15)));
   const postWalkMin = adj(cp.postMin, 10);
   const postJogMin = adj(cp.jogMin, 10);
   const legWalkMin = adj(cp.legMin, 10);
@@ -7077,11 +7084,12 @@ function getCardioRecommendations(routineTitle = '', isCardioOnly = false) {
   const stepPostMin = Math.max(10, Math.round(postWalkMin * 0.75));
   let presets = [];
   if (isCardioOnly) {
+    /* v5.66 — 단독 유산소: 30~45분 Zone 2/MAF. 기본 종목은 경사 걷기(스텝밀은 심박 상승이 빨라 뒤로). */
     presets = [
-      { label: `★ 스텝밀 (천국의 계단) ${stepSoloMin}분`, name: '스텝밀 (천국의 계단)', min: stepSoloMin, m1: 5, m2: stepSoloMin * 3 },
-      { label: `★ 트레드밀 경사 걷기 ${soloWalkMin}분`, name: '트레드밀 (런닝머신) 경사 걷기', min: soloWalkMin, m1: 5.5, m2: inc },
-      { label: `트레드밀 걷기·조깅 ${soloIntMin}분`, name: '트레드밀 (런닝머신) 걷기·조깅 인터벌', min: soloIntMin, m1: 6.8, m2: 2.0 },
-      { label: `실내 사이클 ${soloWalkMin}분`, name: '실내 사이클 (입식/스핀)', min: soloWalkMin, m1: 6, m2: 75 }
+      { label: `★ 트레드밀 경사 걷기 ${soloWalkMin}분`, short: '경사 걷기', name: '트레드밀 (런닝머신) 경사 걷기', min: soloWalkMin, m1: 5.5, m2: inc },
+      { label: `실내 사이클 ${soloWalkMin}분`, short: '실내 사이클', name: '실내 사이클 (입식/스핀)', min: soloWalkMin, m1: 6, m2: 75 },
+      { label: `스텝밀 (천국의 계단) ${soloWalkMin}분`, short: '스텝밀', name: '스텝밀 (천국의 계단)', min: soloWalkMin, m1: 5, m2: soloWalkMin * 3 },
+      { label: `트레드밀 Zone2 조깅 ${soloWalkMin}분`, short: 'Zone2 조깅', name: '트레드밀 (런닝머신) 조깅', min: soloWalkMin, m1: 7.2, m2: 1.5 }
     ];
   } else if (isLegDay) {
     presets = [
@@ -8879,6 +8887,17 @@ function getFunVolumeComparison(totalKg, seed) {
 function openWorkoutCelebrationSheet(savedW, newPrList, weekCompleted, big5Updated) {
   const info = calcWorkoutVolume(savedW);
   const cal = calcWorkoutCalories(savedW);
+  const isCardioOnlyW = info.effSets === 0 && cal.cardioMin > 0; /* v5.66 — 유산소만 하기: 0볼륨·0세트 대신 시간·kcal */
+  const tilesHtml = isCardioOnlyW
+    ? ('<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;">'
+        + '<div class="card" style="padding:12px 6px;margin:0;"><div style="font-size:18.7px;font-weight:700;color:var(--volt-text);" class="num">' + cal.cardioMin + '분</div><div class="cap">유산소 시간</div></div>'
+        + '<div class="card" style="padding:12px 6px;margin:0;"><div style="font-size:18.7px;font-weight:700;color:var(--teal-text);" class="num">~' + cal.total + '</div><div class="cap">소모 kcal</div></div>'
+        + '</div>')
+    : ('<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">'
+        + '<div class="card" style="padding:12px 6px;margin:0;"><div style="font-size:18.7px;font-weight:700;" class="num">' + info.vol.toLocaleString() + '</div><div class="cap">총 볼륨(kg)</div></div>'
+        + '<div class="card" style="padding:12px 6px;margin:0;"><div style="font-size:18.7px;font-weight:700;color:var(--volt-text);" class="num">' + info.effSets + '</div><div class="cap">완료 세트</div></div>'
+        + '<div class="card" style="padding:12px 6px;margin:0;"><div style="font-size:18.7px;font-weight:700;color:var(--teal-text);" class="num">~' + cal.total + '</div><div class="cap">소모 kcal</div></div>'
+        + '</div>');
   const funMsg = info.vol > 0 ? getFunVolumeComparison(info.vol) : '유산소 완주! 심폐 지구력이 한 단계 올라갔어요!';
   const prHtml = newPrList.length
     ? `<div class="card" style="background:var(--volt-soft);border-color:var(--volt-border);padding:11px 13px;margin-bottom:12px;text-align:left;">
@@ -8898,11 +8917,7 @@ function openWorkoutCelebrationSheet(savedW, newPrList, weekCompleted, big5Updat
       <div style="font-size:37.4px;line-height:1;margin-bottom:8px;">🎉</div>
       <h3 style="margin:0 0 4px;font-size:23.1px;font-weight:700;">운동 완료!</h3>
       <p class="sub" style="margin:0 0 14px;color:var(--volt-text);font-weight:600;">${funMsg}</p>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
-        <div class="card" style="padding:12px 6px;margin:0;"><div style="font-size:18.7px;font-weight:700;" class="num">${info.vol.toLocaleString()}</div><div class="cap">총 볼륨(kg)</div></div>
-        <div class="card" style="padding:12px 6px;margin:0;"><div style="font-size:18.7px;font-weight:700;color:var(--volt-text);" class="num">${info.effSets}</div><div class="cap">완료 세트</div></div>
-        <div class="card" style="padding:12px 6px;margin:0;"><div style="font-size:18.7px;font-weight:700;color:var(--teal-text);" class="num">~${cal.total}</div><div class="cap">소모 kcal</div></div>
-      </div>
+      ${tilesHtml}
       ${prHtml}
       ${big5Html}
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -16477,15 +16492,18 @@ function launchFreeWorkoutNow(forceEmpty = false) {
 function copyWorkoutAsSession(wId) { const w = state.workouts.find(x => x.id === wId); if (w) loadSessionDraft(w.title, w.exercises, todayISO(), `${w.date.slice(5)} 기록 따라하기`, null, { keepTemplateWeights: true }); }
 
 function startCardioOnlySession(dateISO = null) {
-  if (activeSession && activeSession.started) {
-    if (!confirm('현재 진행 중인 운동이 있습니다. 새 유산소 세션을 열까요?')) { switchTab('train'); return; }
+  /* v5.66 — 시작 전 루틴 미리보기 초안도 실수로 덮지 않게 확인 (진행 중 세션은 기존 문구) */
+  const draftRt = !!(activeSession && !activeSession.started && !activeSession.isFreeWorkout && !activeSession.isCardioOnly);
+  if (activeSession && (activeSession.started || draftRt)) {
+    const askMsg = activeSession.started ? '현재 진행 중인 운동이 있습니다. 새 유산소 세션을 열까요?' : '구성 중인 루틴이 있습니다. 유산소 세션을 열까요?';
+    if (!confirm(askMsg)) { switchTab('train'); return; }
     clearSession();
   }
   const rec = getCardioRecommendations('유산소 세션', true);
   const p = rec.presets[0];
   clearInterval(elapsedTimer); elapsedSec = 0; sessionAccumSec = 0; sessionResumedAt = 0; isPaused = false;
   activeSession = {
-    started: false, sourceRtId: null, isCardioOnly: true, title: '유산소 트레이닝',
+    started: false, sourceRtId: null, isCardioOnly: true, title: '유산소만 하기',
     date: dateISO || todayISO(), memo: '',
     cardioName: p.name, cardioMin: p.min, cardioSpeed: p.m1, cardioIncline: p.m2, cardioOpen: true,
     exercises: []
@@ -16565,9 +16583,20 @@ function startRoutineFromBar() {
   if (activeSession && !activeSession.started) startActiveWorkout();
 }
 function startFreeWorkoutFromBar() {
-  /* 빈 자유 운동 세션으로 바로 진입 — 원하는 종목을 추가해 자유롭게 구성·시작 */
-  launchFreeWorkoutNow(true);
-  updateStickyActionBar();
+  /* v5.66 — 자유 운동 진입 시 컴팩트 선택 시트: 웨이트 자유 운동 / 유산소만 하기 */
+  openSheet(`
+    <h3 style="margin:0 0 10px;font-size:20.9px;font-weight:700;">자유 운동</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" class="btn-out" style="min-height:52px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:8px 14px;text-align:left;" onclick="closeSheet();launchFreeWorkoutNow(true);updateStickyActionBar();">
+        <b style="font-size:15.4px;font-weight:700;color:var(--ink);">웨이트 자유 운동</b>
+        <span class="cap" style="font-size:11.6px;color:var(--ink-3);font-weight:600;">종목 직접 고르기</span>
+      </button>
+      <button type="button" class="btn-out" style="min-height:52px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:8px 14px;text-align:left;" onclick="closeSheet();startCardioOnlySession();">
+        <b style="font-size:15.4px;font-weight:700;color:var(--ink);">유산소만 하기</b>
+        <span class="cap" style="font-size:11.6px;color:var(--ink-3);font-weight:600;">30~45분 Zone 2 · MAF</span>
+      </button>
+    </div>
+  `);
 }
 
 function startActiveWorkout() {
@@ -16745,11 +16774,14 @@ function renderHomeDoneCard() {
     const exCnt = (last.exercises || []).length;
     const cardioMin = (last.cardio && Number(last.cardio.min) > 0) ? Number(last.cardio.min) : 0;
     const parts = [];
+    const isCardioOnlyLast = (exCnt === 0 && cardioMin > 0); /* v5.66 — 유산소만 하기 완료 카드 */
+    const calLast = isCardioOnlyLast ? calcWorkoutCalories(last) : null;
     if (exCnt) parts.push(exCnt + '종목 · ' + info.effSets + '세트');
     if (list.length > 1) parts.push('오늘 ' + list.length + '회');
     /* v5.46 — ④ durMin 은 '운동 시작 ~ 완료' 전체 경과 시간(유산소 포함)이다.
        '유산소 15분 · 60분' 처럼 나란히 두면 무엇이 전체인지 헷갈리므로 총 시간임을 명시한다. */
-    if (durMin) parts.push('총 ' + durMin + '분' + (cardioMin ? ' (유산소 ' + cardioMin + '분 포함)' : ''));
+    if (isCardioOnlyLast) parts.push('유산소 ' + cardioMin + '분');
+    else if (durMin) parts.push('총 ' + durMin + '분' + (cardioMin ? ' (유산소 ' + cardioMin + '분 포함)' : ''));
     else if (cardioMin) parts.push('유산소 ' + cardioMin + '분');
     let heat = '';
     try {
@@ -16760,7 +16792,9 @@ function renderHomeDoneCard() {
        'Day N 보기' 버튼은 없앴다. 카드 버튼은 [오늘 기록] [+ 자유 운동] 두 개만 둔다. */
     wrap.innerHTML = '<div class="home-done-head"><span class="badge b-teal">오늘 완료</span>'
       + '<span class="home-done-title">' + titleTxt + '</span></div>'
-      + '<div class="home-done-vol"><span class="home-done-num">' + info.vol.toLocaleString() + '</span><span class="home-done-unit">kg 볼륨</span></div>'
+      + (isCardioOnlyLast
+          ? '<div class="home-done-vol"><span class="home-done-num">~' + calLast.total.toLocaleString() + '</span><span class="home-done-unit">kcal</span></div>'
+          : '<div class="home-done-vol"><span class="home-done-num">' + info.vol.toLocaleString() + '</span><span class="home-done-unit">kg 볼륨</span></div>')
       + '<div class="home-done-sub">' + parts.join(' · ') + '</div>'
       + heat
       + '<div class="home-done-acts">'
@@ -16783,7 +16817,7 @@ function trainTitleInfo() {
   if (!activeSession) return base;
   if (activeSession.started) return base;
   if (activeSession.isFreeWorkout) return { text: '자유 운동', sub: '시작하면 오늘 기록으로 저장됩니다' };
-  if (activeSession.isCardioOnly) return { text: '유산소 운동', sub: '시작하면 오늘 기록으로 저장됩니다' };
+  if (activeSession.isCardioOnly) return { text: '유산소만 하기', sub: '시작하면 오늘 기록으로 저장됩니다' };
   const list = state.routines || [];
   const rtId = activeSession.sourceRtId;
   const idx = rtId ? list.findIndex(function (r) { return r && r.id === rtId; }) : -1;
@@ -16975,7 +17009,8 @@ function renderSessionStudio() {
   const metaLine = document.getElementById('hud-meta-line');
   if (metaLine) {
     const nEx = activeSession.exercises.length;
-    metaLine.textContent = started ? '' : `${nEx}종목 · ${totalWorkSets}세트`;
+    /* v5.66 — 유산소 단독은 '0종목 · 0세트' 대신 시간 한 줄 */
+    metaLine.textContent = started ? '' : (activeSession.isCardioOnly ? ('유산소 단독 · ' + (Number(activeSession.cardioMin) || 0) + '분') : `${nEx}종목 · ${totalWorkSets}세트`);
     metaLine.style.display = started ? 'none' : 'block';
   }
 
@@ -17203,7 +17238,7 @@ function renderSessionStudio() {
   /* v5.27b — 유산소는 종목 카드들과 같은 목록 항목으로 (목록 끝, 감량 목표는 맨 위) */
   cardsBox.innerHTML = stretchCardHtml + (putCardioFirst ? cardioCardHtml : '') + capWarnHtml + exCardsHtml
     + (putCardioFirst ? '' : cardioCardHtml)
-    + '<div style="margin-bottom:12px;"><button class="' + addExBtnCls + '" onclick="openExercisePickerSheet(\'add\')">+ 종목 추가하기</button></div>'
+    + (activeSession.isCardioOnly ? '' : '<div style="margin-bottom:12px;"><button class="' + addExBtnCls + '" onclick="openExercisePickerSheet(\'add\')">+ 종목 추가하기</button></div>')
     /* v5.4 — 세션 메모: 기본 1줄, 탭하면 입력창 */
     + '<div class="card" style="padding:11px 14px;">'
     + '<button type="button" onclick="toggleSessionMemo()" style="width:100%;display:flex;align-items:center;gap:8px;background:none;border:none;padding:0;text-align:left;cursor:pointer;">'
@@ -17308,11 +17343,22 @@ function renderSessionCardioCard() {
     + (maf.manual ? '<button type="button" class="step-chip on" style="min-height:28px;padding:0 8px;" onclick="event.stopPropagation();resetMafOffset()" aria-label="목표 심박 보정 초기화">0</button>' : '')
     + '</span></div>'
     + '<div class="cardio-preset-grid">'
-    + cRec.presets.map(p => {
-        const isOn = activeSession.cardioMin === p.min && curName === p.name;
-        return `<button type="button" class="cardio-preset-btn ${isOn?'active':''}" onclick="applyCardioPreset('${escJs(p.name)}', ${p.min}, ${p.m1}, ${p.m2})">${String(p.label || '').replace(/^★\s*/, '')}</button>`;
-      }).join('')
+    + (activeSession.isCardioOnly
+        ? cRec.presets.map(p => {
+            const isOn = curName === p.name;
+            return `<button type="button" class="cardio-preset-btn ${isOn?'active':''}" onclick="applyCardioOnlyPreset('${escJs(p.name)}')">${p.short || String(p.label || '').replace(/^★\s*/, '')}</button>`;
+          }).join('')
+        : cRec.presets.map(p => {
+            const isOn = activeSession.cardioMin === p.min && curName === p.name;
+            return `<button type="button" class="cardio-preset-btn ${isOn?'active':''}" onclick="applyCardioPreset('${escJs(p.name)}', ${p.min}, ${p.m1}, ${p.m2})">${String(p.label || '').replace(/^★\s*/, '')}</button>`;
+          }).join(''))
     + '</div>'
+    + (activeSession.isCardioOnly ? (
+        '<div class="cardio-time-grid">'
+        + [30, 40, 45].map(n => `<button type="button" class="cardio-time-btn ${Number(activeSession.cardioMin) === n ? 'active' : ''}" onclick="setCardioOnlyDuration(${n})">${n}분</button>`).join('')
+        + '<button type="button" class="cardio-time-btn" onclick="bumpCardioOnlyDuration(15)">+15분</button>'
+        + '</div>'
+      ) : '')
     + '<select class="cardio-select" onchange="selectCardioExercise(this.value)">' + optGroups + '</select>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;">'
     + '<div><div class="cap" style="margin-bottom:4px;">시간(분)</div>'
@@ -17383,6 +17429,46 @@ function applyCardioPreset(name, min, m1, m2) {
   showToast(min > 0 ? `${name} ${min}분 선택됨` : '오늘 유산소를 생략으로 설정했습니다');
 }
 
+/* v5.66 — 유산소만 하기: 종목 칩은 현재 시간 유지, 시간 칩은 현재 종목 유지(층수·거리 자동 보정, 수동 칼로리는 보존) */
+function cardioOnlyM2ForDuration(name, min, baseM2, speed) {
+  const meta = getCardioMeta(name);
+  const l2 = String(meta.lbl2 || '');
+  if (l2.indexOf('층수') >= 0) return Math.max(1, Math.round(min * 3));
+  if (l2.indexOf('거리') >= 0) return Math.max(0.1, Math.round((Number(speed) || 0) * min / 60 * 10) / 10);
+  return baseM2;
+}
+function applyCardioOnlyPreset(name) {
+  if (!activeSession) return;
+  const rec = getCardioRecommendations(activeSession.title || '', true);
+  const p = rec.presets.find(x => x.name === name) || rec.presets[0];
+  if (!p) return;
+  const keepMin = Number(activeSession.cardioMin) > 0 ? Number(activeSession.cardioMin) : p.min;
+  activeSession.cardioName = p.name;
+  activeSession.cardioMin = keepMin;
+  activeSession.cardioSpeed = p.m1;
+  activeSession.cardioIncline = cardioOnlyM2ForDuration(p.name, keepMin, p.m2, p.m1);
+  activeSession.cardioKcalManual = 0;
+  activeSession.cardioFloorsManual = false;
+  activeSession.cardioAvgHr = 0;
+  saveActiveSession();
+  renderSessionStudio();
+  updateStickyActionBar();
+}
+function setCardioOnlyDuration(min) {
+  if (!activeSession) return;
+  const m = Math.max(10, Math.min(120, Math.round(Number(min) || 0)));
+  const curName = activeSession.cardioName || '';
+  activeSession.cardioMin = m;
+  activeSession.cardioIncline = cardioOnlyM2ForDuration(curName, m, activeSession.cardioIncline, activeSession.cardioSpeed);
+  activeSession.cardioFloorsManual = false;
+  saveActiveSession();
+  renderSessionStudio();
+  updateStickyActionBar();
+}
+function bumpCardioOnlyDuration(addMin) {
+  if (!activeSession) return;
+  setCardioOnlyDuration((Number(activeSession.cardioMin) || 30) + Number(addMin || 0));
+}
 function selectCardioExercise(name) {
   if (!activeSession) return;
   const meta = getCardioMeta(name);
@@ -20275,7 +20361,12 @@ function renderTrendChart() {
   const noteHtml = excludedCount
     ? '<div class="cap" style="padding:6px 0 2px;color:var(--ink-2);line-height:1.45;font-weight:600;">※ e1RM 제외 ' + excludedCount + '건 — 13회 이상 · RIR 4 이상(여유) · 맨몸/시간 기록은 추정 1RM 그래프에서 제외됩니다.</div>'
     : '';
-  const rowsHtml = allRows.slice().reverse().map(function(p) {
+  /* v5.66 — 기록 목록 접기/펼치기: 최근 3건 기본 표시, 초과분은 하단 토글로 (펼친 종목 이름 기준) */
+  const histBase = 3;
+  const revRows = allRows.slice().reverse();
+  const histExpanded = (trendHistOpenEx === name);
+  const shownRows = histExpanded ? revRows : revRows.slice(0, histBase);
+  const rowsHtml = shownRows.map(function(p) {
     const setsTxt = p.isAssist
       ? p.sets.map(function(s) { return '보조' + s.w + 'kg(실부하' + getEffectivePullupLoad(name, s.w, p.weightKg) + 'kg)×' + s.r; }).join(', ')
       : p.sets.map(function(s) { return s.w + '×' + s.r; }).join(', ');
@@ -20286,11 +20377,14 @@ function renderTrendChart() {
       + '<div style="min-width:0;flex:1;"><b>' + p.date + '</b> · <span style="color:var(--ink-2);">' + setsTxt + '</span></div>'
       + right + '</div>';
   }).join('');
+  const moreHtml = revRows.length > histBase
+    ? '<button type="button" class="trend-hist-more" onclick="toggleTrendHistoryMore()" aria-expanded="' + (histExpanded ? 'true' : 'false') + '">' + (histExpanded ? '접기' : '이전 기록 더 보기 (' + (revRows.length - histBase) + '건)') + '</button>'
+    : '';
 
   if (!pts.length) {
     svg.innerHTML = '<text x="170" y="82" text-anchor="middle" font-size="12.5" fill="var(--ink-3)" font-weight="700">' + (allRows.length ? 'e1RM을 추정할 수 있는 기록이 없습니다' : '아직 수행 기록이 없는 종목입니다') + '</text>'
       + (allRows.length ? '<text x="170" y="102" text-anchor="middle" font-size="10.5" fill="var(--ink-3)" font-weight="600">13회 이하 · RIR 3 이하 세트가 있으면 표시됩니다</text>' : '');
-    histEl.innerHTML = noteHtml + rowsHtml + (allRows.length ? '' : '<div class="cap" style="text-align:center;padding:8px 0;color:var(--ink-3);">첫 기록을 저장하면 추정 1RM 그래프와 3대 중량에 자동 반영됩니다.</div>');
+    histEl.innerHTML = noteHtml + rowsHtml + moreHtml + (allRows.length ? '' : '<div class="cap" style="text-align:center;padding:8px 0;color:var(--ink-3);">첫 기록을 저장하면 추정 1RM 그래프와 3대 중량에 자동 반영됩니다.</div>');
     return;
   }
   const W = 340, H = 175, pL = 40, pR = 24, pT = 26, pB = 30;
@@ -20337,7 +20431,16 @@ function renderTrendChart() {
   });
   svg.innerHTML = out;
 
-  histEl.innerHTML = noteHtml + rowsHtml;
+  histEl.innerHTML = noteHtml + rowsHtml + moreHtml;
+}
+
+/* v5.66 — 종목별 성장 · 1RM 기록 접기/펼치기 토글 (펼친 종목 이름을 기억 → 다른 종목 선택 시 자동 접힘) */
+let trendHistOpenEx = '';
+function toggleTrendHistoryMore() {
+  const sel = document.getElementById('trend-ex-select');
+  const name = sel ? getCanonicalExName(sel.value) : '';
+  trendHistOpenEx = (trendHistOpenEx === name) ? '' : name;
+  renderTrendChart();
 }
 
 function setDefaultRest(sec) { state.prefs.defaultRest = sec; state.prefs.autoRest = false; saveState(); syncSetupUI(); if (activeSession) renderSessionStudio(); showToast(`고정 휴식: ${formatRestKor(sec)}`); }
